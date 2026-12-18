@@ -130,7 +130,7 @@ Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 42
 - Build command: `npm install && npm run build`. Start command: `npm start`. `next start` uses Render's `PORT` automatically.
 - Render asks for the values of `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `DEEPGRAM_API_KEY` and `BASETEN_API_KEY` when you create the service. The last two are optional.
 - Set `NEXT_PUBLIC_SITE_URL` with `https://`, for example `https://saythi.vizy-ai.com`. Set it and `NEXT_PUBLIC_CONTACT_EMAIL` before the first build. They are fixed at build time, so run a new deploy after you change them.
-- Use a Render Postgres internal database URL for `DATABASE_URL`. Without it, tests go to `data/tests.json` and are lost on each deploy.
+- Use a Postgres connection URL for `DATABASE_URL`. On Render Postgres, use the internal database URL. On Supabase, open Project Settings → Database → Connection string and copy the **Session pooler** URI (port 5432) or **Transaction pooler** URI (port 6543). Use the pooler host, not the direct host. Do not use the Supabase anon or service_role keys. Without `DATABASE_URL`, tests go to `data/tests.json` and are lost on each deploy.
 - `vercel.json` and Vercel Analytics do nothing on Render.
 - The blueprint uses the free plan. Free services sleep after 15 minutes with no traffic. Use a paid plan for real users.
 
