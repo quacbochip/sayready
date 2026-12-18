@@ -8,7 +8,7 @@ import { formatGuideDate, GUIDES_LIST, type Guide } from "@/lib/guides";
 import { buildGuideJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
 /** Props for a Vietnamese guide article page. */
-export interface GuidePageProps {
+interface GuidePageProps {
   guide: Guide;
   children: ReactNode;
 }

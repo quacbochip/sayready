@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: saythi
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_CONTACT_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # Optional. Leave blank to use browser speech and the practice estimator.
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: BASETEN_API_KEY
+        sync: false

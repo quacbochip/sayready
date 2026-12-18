@@ -124,6 +124,16 @@ Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 42
 - On the live site set `DATABASE_URL`, `ADMIN_PASSWORD` and the API keys you use. Also set `NEXT_PUBLIC_CONTACT_EMAIL` and confirm the legal pages (operator details and governing law).
 - The site works without `DEEPGRAM_API_KEY` or `BASETEN_API_KEY` using browser speech and the practice estimator.
 
+### Render
+
+- `render.yaml` defines a Node web service named `saythi` in the Singapore region.
+- Build command: `npm install && npm run build`. Start command: `npm start`. `next start` uses Render's `PORT` automatically.
+- Render asks for the values of `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `DEEPGRAM_API_KEY` and `BASETEN_API_KEY` when you create the service. The last two are optional.
+- Set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL` before the first build. They are fixed at build time, so run a new deploy after you change them.
+- Use a Render Postgres internal database URL for `DATABASE_URL`. Without it, tests go to `data/tests.json` and are lost on each deploy.
+- `vercel.json` and Vercel Analytics do nothing on Render.
+- The blueprint uses the free plan. Free services sleep after 15 minutes with no traffic. Use a paid plan for real users.
+
 ## Known limits
 
 - Browser speech recognition works best in Chrome and Edge. Other browsers need `DEEPGRAM_API_KEY` for voice transcription, or can use typing mode.

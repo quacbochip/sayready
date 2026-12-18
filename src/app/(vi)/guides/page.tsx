@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { formatGuideDate, GUIDES_LIST } from "@/lib/guides";
+import { SITE_URL } from "@/lib/site";
 import {
   buildGuidesIndexJsonLd,
   serializeJsonLd,
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
   title: "Hướng dẫn luyện thi IELTS Speaking",
   description:
     "Hướng dẫn tiếng Việt cho IELTS Speaking Part 1, 2, 3: cấu trúc, cách trả lời, lỗi phát âm của người Việt, chủ đề cue card và bài thi VSTEP.",
+  alternates: { canonical: `${SITE_URL}/guides` },
 };
 
 export default function GuidesPage(): ReactElement {

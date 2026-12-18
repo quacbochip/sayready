@@ -163,9 +163,11 @@ export function CueCardContent(): ReactElement {
         </ol>
         <p>
           Để luyện tập có giờ và nghe lại giọng mình, hãy thử một chủ đề trong{" "}
-          <Link href="/test">bài thi thử của SayThi</Link>. Bạn cũng có thể đọc hướng
-          dẫn chi tiết hơn về Part 2 để nắm rõ cách ghi chú trong 1 phút chuẩn
-          bị.
+          <Link href="/test">bài thi thử của SayThi</Link>. Bạn cũng có thể đọc{" "}
+          <Link href="/guides/ielts-speaking-part-2">
+            hướng dẫn chi tiết hơn về Part 2
+          </Link>{" "}
+          để nắm rõ cách ghi chú trong 1 phút chuẩn bị.
         </p>
       </section>
     </>

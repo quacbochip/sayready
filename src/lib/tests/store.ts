@@ -105,6 +105,12 @@ function isLegacyFileSeed(tests: PracticeTest[]): boolean {
   return tests.length === 1 && tests[0]?.id === "default";
 }
 
+/** Adds the new built-in tests to a legacy file and keeps edits to the old default test. */
+function upgradeLegacyFileTests(legacy: PracticeTest): PracticeTest[] {
+  const seeded = createBuiltInTests(legacy.createdAt);
+  return [legacy, ...seeded.filter((test) => test.id !== legacy.id)];
+}
+
 /** Lists every test, including hidden ones. Seeds the built-in tests on first use. */
 export async function listTests(): Promise<PracticeTest[]> {
   if (hasDatabase()) {
@@ -120,7 +126,7 @@ export async function listTests(): Promise<PracticeTest[]> {
   if (stored !== null) {
     if (!isLegacyFileSeed(stored)) return stored;
     // Upgrade the old local file once so the new built-in tests show up.
-    const upgraded = createBuiltInTests(stored[0].createdAt);
+    const upgraded = upgradeLegacyFileTests(stored[0]);
     try {
       await writeFileTests(upgraded);
     } catch {
@@ -142,15 +148,13 @@ export async function listTests(): Promise<PracticeTest[]> {
 export async function getTest(id: string): Promise<PracticeTest | null> {
   if (hasDatabase()) {
     await ensureSchema();
+    await seedDatabaseOnce();
     const result = await getPool().query<{ data: PracticeTest }>(
       "SELECT data FROM sayready_tests WHERE id = $1",
       [id],
     );
-    if (result.rows[0] && isStoredTest(result.rows[0].data)) {
-      return result.rows[0].data;
-    }
-    const all = await listTests();
-    return all.find((test) => test.id === id) ?? null;
+    const found = result.rows[0]?.data;
+    return isStoredTest(found) ? found : null;
   }
   const tests = await listTests();
   return tests.find((test) => test.id === id) ?? null;
@@ -173,7 +177,7 @@ export async function saveTest(test: PracticeTest): Promise<void> {
     stored === null
       ? createBuiltInTests()
       : isLegacyFileSeed(stored)
-        ? createBuiltInTests(stored[0].createdAt)
+        ? upgradeLegacyFileTests(stored[0])
         : stored;
   const index = tests.findIndex((item) => item.id === test.id);
   if (index >= 0) tests[index] = test;
