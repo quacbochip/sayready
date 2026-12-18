@@ -1,0 +1,72 @@
+import type { ReactElement } from "react";
+import { Info, Target } from "lucide-react";
+
+import { SCORE_CARDS } from "./home-content";
+
+/** Explanation of the four IELTS-style scoring criteria. */
+export function ScoringSection(): ReactElement {
+  return (
+    <section id="scoring" className="scroll-mt-24 py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div>
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="h-px w-8 bg-accent" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
+                How you&apos;re scored
+              </p>
+            </div>
+            <h2 className="mt-5 max-w-2xl font-display text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl">
+              Four things an examiner listens for.
+            </h2>
+          </div>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-4 py-2 text-xs font-semibold text-ink/70 ring-1 ring-line">
+            <Target size={14} className="text-accent" aria-hidden />
+            Band 0–9 · reported in 0.5 steps
+          </span>
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SCORE_CARDS.map((card, index) => {
+            const Icon = card.icon;
+            return (
+              <article
+                key={card.title}
+                className="flex flex-col rounded-[1.75rem] bg-cream p-6 ring-1 ring-line"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`grid h-10 w-10 place-items-center rounded-xl ${card.tile}`}
+                  >
+                    <Icon size={18} strokeWidth={2.1} aria-hidden />
+                  </span>
+                  <span className="text-[11px] font-bold tracking-[0.14em] text-muted/60">
+                    0{index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-xl font-semibold leading-tight tracking-[-0.015em] text-ink">
+                  {card.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  {card.body}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 flex items-start gap-3 rounded-2xl bg-sage/55 p-4 text-sm leading-relaxed text-ink/75 ring-1 ring-ink/5 sm:p-5">
+          <Info size={18} className="mt-0.5 shrink-0 text-ink/60" aria-hidden />
+          <p>
+            <span className="font-semibold text-ink">
+              A practice estimate, not an official result.
+            </span>{" "}
+            Each criterion counts for 25% of your overall band. Pronunciation is
+            estimated from pace, pausing and clarity signals; it is not a full
+            pronunciation assessment.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

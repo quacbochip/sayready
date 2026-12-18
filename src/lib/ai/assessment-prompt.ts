@@ -1,0 +1,158 @@
+import "server-only";
+
+import { getQuestion, getQuestionsForMode, type TestMode } from "@/lib/questions";
+import { CRITERION_KEYS, countWords } from "@/lib/report-utils";
+import { countFillers } from "@/lib/scoring";
+import type { AnswerRecord } from "@/lib/types";
+
+/** System instruction that defines the AI examiner role and output contract. */
+export const SYSTEM_PROMPT = `You are an experienced IELTS Speaking examiner and a careful speaking coach. Estimate IELTS Speaking band scores for this mock test using the four official criteria, each scored from 0 to 9 (whole or half bands):
+- fluency (Fluency and coherence)
+- vocabulary (Lexical resource)
+- grammar (Grammatical range and accuracy)
+- pronunciation (Pronunciation)
+
+Evidence limits:
+- You receive transcripts, not audio. Judge language from the words.
+- For pronunciation, use only the delivery signals provided: speaking time, words per minute, ASR word confidence, filler count and sentence flow. Estimate clarity and delivery cautiously.
+- If no answer was spoken (all are typed), set pronunciation band to null and state that it was not assessed.
+- Do not inflate scores. Most intermediate candidates score 5.0-6.5. Reserve 7.5 and above for consistently strong range, accuracy and development.
+- Very short, empty or off-topic answers must score low.
+- Part 2 is a long turn. If the Part 2 answer is under 60 seconds or under 80 words, the overall performance should not be rated above Band 6.0.
+- Judge the whole test, not one answer. Be specific and refer to the candidate's own words where useful.
+
+Return only a JSON object with this exact shape:
+{
+  "criteria": [
+    {"key": "fluency", "band": 6.5, "summary": "max 22 words", "tip": "max 24 words"},
+    {"key": "vocabulary", "band": 6.0, "summary": "...", "tip": "..."},
+    {"key": "grammar", "band": 6.0, "summary": "...", "tip": "..."},
+    {"key": "pronunciation", "band": 6.5, "summary": "...", "tip": "..."}
+  ],
+  "headline": "short encouraging headline, max 9 words",
+  "summary": "2-3 sentences summarising the performance with evidence from the answers",
+  "strengths": ["2-4 specific strengths, referencing the candidate's own words where possible"],
+  "tips": [
+    {"title": "max 6 words", "detail": "1-2 sentences specific to this candidate", "drill": "one short practice action"}
+  ],
+  "answers": [
+    {"questionId": "same id as input", "band": 6.0, "note": "specific feedback, max 26 words", "upgrade": "one natural phrase or sentence the candidate could say next time, max 24 words"}
+  ]
+}
+Rules for the output:
+- criteria must contain exactly one entry for each of the four keys, in order.
+- tips must contain exactly 3 highest-impact actions.
+- answers must contain exactly one entry per input answer, in input order.
+- Every summary, tip, note and upgrade must be specific to this candidate. Do not use generic filler.
+- The band field for each criterion is a number, or null only for pronunciation when all answers are typed.`;
+
+/** JSON schema requested from the model for structured assessment output. */
+export const RESPONSE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["criteria", "headline", "summary", "strengths", "tips", "answers"],
+  properties: {
+    criteria: {
+      type: "array",
+      minItems: 4,
+      maxItems: 4,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["key", "band", "summary", "tip"],
+        properties: {
+          key: { type: "string", enum: CRITERION_KEYS },
+          band: {
+            anyOf: [{ type: "number" }, { type: "null" }],
+          },
+          summary: { type: "string" },
+          tip: { type: "string" },
+        },
+      },
+    },
+    headline: { type: "string" },
+    summary: { type: "string" },
+    strengths: {
+      type: "array",
+      minItems: 2,
+      maxItems: 4,
+      items: { type: "string" },
+    },
+    tips: {
+      type: "array",
+      minItems: 3,
+      maxItems: 3,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "detail", "drill"],
+        properties: {
+          title: { type: "string" },
+          detail: { type: "string" },
+          drill: { type: "string" },
+        },
+      },
+    },
+    answers: {
+      type: "array",
+      minItems: 1,
+      maxItems: 10,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["questionId", "band", "note", "upgrade"],
+        properties: {
+          questionId: { type: "string" },
+          band: { type: "number" },
+          note: { type: "string" },
+          upgrade: { type: "string" },
+        },
+      },
+    },
+  },
+} as const;
+
+/** Builds the user payload sent to the scoring model for one test attempt. */
+export function buildPayload(mode: TestMode, answers: AnswerRecord[]): string {
+  const questions = getQuestionsForMode(mode);
+  const items = answers.map((answer) => {
+    const question = getQuestion(answer.questionId);
+    const wordCount = countWords(answer.transcript);
+    const spoken = answer.source === "voice";
+    const hasTiming = spoken && answer.durationSec >= 3 && wordCount > 0;
+    const fillerCount = countFillers(answer.transcript);
+    return {
+      questionId: answer.questionId,
+      part: question?.part ?? 1,
+      prompt: question?.prompt ?? "",
+      transcript: answer.transcript,
+      spoken,
+      durationSeconds: spoken ? Number(answer.durationSec.toFixed(1)) : 0,
+      wordCount,
+      wordsPerMinute: hasTiming
+        ? Math.round((wordCount / answer.durationSec) * 60)
+        : null,
+      asrConfidence:
+        typeof answer.confidence === "number"
+          ? Number(answer.confidence.toFixed(3))
+          : null,
+      sttProvider: answer.stt,
+      fillerCount,
+      editingNote:
+        answer.source === "typed"
+          ? "Typed by the candidate. Do not estimate pronunciation from this answer."
+          : undefined,
+    };
+  });
+
+  return JSON.stringify(
+    {
+      testMode: mode,
+      testQuestionCount: questions.length,
+      criteriaKeys: CRITERION_KEYS,
+      answers: items,
+    },
+    null,
+    2,
+  );
+}

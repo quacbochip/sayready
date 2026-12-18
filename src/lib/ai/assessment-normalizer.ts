@@ -1,0 +1,219 @@
+import "server-only";
+
+import type { TestMode } from "@/lib/questions";
+import {
+  CRITERIA,
+  averageBand,
+  bandDescriptor,
+  cefrForBand,
+  roundHalf,
+} from "@/lib/report-utils";
+import { computeReportStats } from "@/lib/scoring";
+import type {
+  AnswerFeedback,
+  AnswerRecord,
+  CriterionKey,
+  CriterionResult,
+  Report,
+  Tip,
+} from "@/lib/types";
+
+import { asString, isRecord, limitText } from "./guards";
+
+function localCriterion(local: Report, key: CriterionKey): CriterionResult {
+  const found = local.criteria.find((criterion) => criterion.key === key);
+  if (found) return found;
+  return {
+    key,
+    label: CRITERIA.find((criterion) => criterion.key === key)?.label ?? key,
+    band: 5,
+    summary: "",
+    tip: "",
+  };
+}
+
+function normalizeCriteria(
+  rawCriteria: unknown[],
+  local: Report,
+  hasSpoken: boolean,
+): CriterionResult[] {
+  const fallbackCriterion = localCriterion(local, "pronunciation");
+
+  return CRITERIA.map((criterion) => {
+    const found = rawCriteria.find(
+      (entry) => isRecord(entry) && entry.key === criterion.key,
+    );
+    const fallback = localCriterion(local, criterion.key);
+    if (!isRecord(found)) {
+      return fallback;
+    }
+    const rawBand = found.band;
+    let band: number | null;
+    if (criterion.key === "pronunciation") {
+      if (!hasSpoken) {
+        band = null;
+      } else if (typeof rawBand === "number" && Number.isFinite(rawBand)) {
+        band = roundHalf(rawBand);
+      } else {
+        band = fallbackCriterion.band ?? fallback.band;
+      }
+    } else {
+      if (typeof rawBand !== "number" || !Number.isFinite(rawBand)) {
+        throw new Error(`AI assessment had an invalid ${criterion.key} band.`);
+      }
+      band = roundHalf(rawBand);
+    }
+    return {
+      key: criterion.key,
+      label: criterion.label,
+      band,
+      summary: limitText(asString(found.summary) || fallback.summary, 400),
+      tip: limitText(asString(found.tip) || fallback.tip, 400),
+    };
+  });
+}
+
+function normalizeStrengths(
+  rawStrengths: unknown[],
+  localStrengths: string[],
+): string[] {
+  const strengths: string[] = [];
+  for (const item of rawStrengths) {
+    const text = limitText(asString(item), 300);
+    if (text && !strengths.includes(text)) strengths.push(text);
+    if (strengths.length === 4) break;
+  }
+  for (const fallback of localStrengths) {
+    if (strengths.length >= 2) break;
+    if (!strengths.includes(fallback)) strengths.push(fallback);
+  }
+  return strengths.slice(0, 4);
+}
+
+function normalizeTips(rawTips: unknown[], localTips: Tip[]): Tip[] {
+  const localTipByTitle = new Map(
+    localTips.map((tip) => [tip.title.toLowerCase(), tip]),
+  );
+  const tips: Tip[] = [];
+  const seenTitles = new Set<string>();
+
+  for (const item of rawTips) {
+    if (!isRecord(item)) continue;
+    const title = limitText(asString(item.title), 80);
+    const detail = limitText(asString(item.detail), 500);
+    const drill = limitText(asString(item.drill), 400);
+    if (!title || !detail || !drill) continue;
+    const key = title.toLowerCase();
+    if (seenTitles.has(key)) continue;
+    // Keep the practice frames from the local tip bank when titles match.
+    const fallback = localTipByTitle.get(key);
+    tips.push({
+      title,
+      detail,
+      drill: fallback?.drill ?? drill,
+    });
+    seenTitles.add(key);
+    if (tips.length === 3) break;
+  }
+
+  for (const fallback of localTips) {
+    if (tips.length >= 3) break;
+    const key = fallback.title.toLowerCase();
+    if (seenTitles.has(key)) continue;
+    tips.push(fallback);
+    seenTitles.add(key);
+  }
+
+  return tips.slice(0, 3);
+}
+
+function normalizeAnswerFeedback(
+  rawAnswers: unknown[],
+  answers: AnswerRecord[],
+  local: Report,
+): AnswerFeedback[] {
+  const localFeedbackByQuestion = new Map(
+    local.answers.map((feedback) => [feedback.questionId, feedback]),
+  );
+
+  return answers.map((answer) => {
+    const fallback: AnswerFeedback = localFeedbackByQuestion.get(
+      answer.questionId,
+    ) ?? {
+      questionId: answer.questionId,
+      band: 5,
+      note: "Give a clear answer with a reason and an example.",
+    };
+    const found = rawAnswers.find(
+      (entry) => isRecord(entry) && entry.questionId === answer.questionId,
+    );
+    if (!isRecord(found)) return fallback;
+    const band =
+      typeof found.band === "number" && Number.isFinite(found.band)
+        ? Math.max(0.5, roundHalf(found.band))
+        : fallback.band;
+    const note = limitText(asString(found.note) || fallback.note, 400);
+    const upgrade = limitText(asString(found.upgrade), 300);
+    return {
+      questionId: answer.questionId,
+      band,
+      note,
+      ...(upgrade ? { upgrade } : {}),
+    };
+  });
+}
+
+/**
+ * Converts raw AI output into a validated report.
+ * Missing or invalid optional fields fall back to the local practice report.
+ */
+export function normalizeAiReport(
+  raw: unknown,
+  mode: TestMode,
+  answers: AnswerRecord[],
+  local: Report,
+): Report {
+  if (!isRecord(raw)) throw new Error("AI assessment was not an object.");
+  const rawCriteria = Array.isArray(raw.criteria) ? raw.criteria : [];
+  if (rawCriteria.length === 0) throw new Error("AI assessment had no criteria.");
+
+  const hasSpoken = answers.some(
+    (answer) => answer.source === "voice" && answer.durationSec >= 5,
+  );
+  const criteria = normalizeCriteria(rawCriteria, local, hasSpoken);
+  const overall = averageBand(criteria.map((criterion) => criterion.band));
+  const strengths = normalizeStrengths(
+    Array.isArray(raw.strengths) ? raw.strengths : [],
+    local.strengths,
+  );
+  const tips = normalizeTips(
+    Array.isArray(raw.tips) ? raw.tips : [],
+    local.tips,
+  );
+  const answerFeedback = normalizeAnswerFeedback(
+    Array.isArray(raw.answers) ? raw.answers : [],
+    answers,
+    local,
+  );
+
+  return {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    mode,
+    source: "ai",
+    overall,
+    cefr: cefrForBand(overall),
+    levelLabel: bandDescriptor(overall),
+    headline:
+      limitText(asString(raw.headline) || local.headline, 120) ||
+      local.headline,
+    summary:
+      limitText(asString(raw.summary) || local.summary, 1200) ||
+      local.summary,
+    criteria,
+    strengths,
+    tips,
+    answers: answerFeedback,
+    stats: computeReportStats(answers),
+  };
+}
