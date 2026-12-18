@@ -48,10 +48,9 @@ export function TestSetup({
   const quickCount = selectedTest
     ? quickQuestionsForTest(selectedTest.questions).length
     : 0;
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [voiceConsent, setVoiceConsent] = useState(false);
   const canStart =
-    !loading && !error && Boolean(selectedTest) && ageConfirmed && voiceConsent;
+    !loading && !error && Boolean(selectedTest) && voiceConsent;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -247,15 +246,6 @@ export function TestSetup({
                 <p className="text-sm font-semibold text-ink">
                   Before you press start
                 </p>
-                <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
-                  <input
-                    type="checkbox"
-                    checked={ageConfirmed}
-                    onChange={(event) => setAgeConfirmed(event.target.checked)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-ink"
-                  />
-                  <span>I am 18 years old or older.</span>
-                </label>
                 <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
                   <input
                     type="checkbox"
