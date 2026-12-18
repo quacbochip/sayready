@@ -2,9 +2,29 @@ import { NextResponse } from "next/server";
 
 import { generateAssessmentReport } from "@/lib/assessment/service";
 import { parseAssessmentRequest } from "@/lib/assessment/validation";
+import {
+  clientIdentifier,
+  consumeLimit,
+  dailyAssessLimit,
+} from "@/lib/rate-limit";
 
 /** Handles POST /api/assess and returns a practice or AI speaking report. */
 export async function POST(request: Request): Promise<NextResponse> {
+  const limit = dailyAssessLimit();
+  const usage = await consumeLimit(
+    "assess-daily",
+    clientIdentifier(request),
+    limit,
+  );
+  if (!usage.allowed) {
+    return NextResponse.json(
+      {
+        error: `You have reached today's limit of ${limit} scored tests. Please try again tomorrow.`,
+      },
+      { status: 429 },
+    );
+  }
+
   const parsed = await parseAssessmentRequest(request);
   if (!parsed.ok) {
     return NextResponse.json(
@@ -16,6 +36,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   const report = await generateAssessmentReport(
     parsed.value.mode,
     parsed.value.answers,
+    {
+      testId: parsed.value.testId,
+      testTitle: parsed.value.testTitle,
+      questions: parsed.value.questions,
+    },
   );
   return NextResponse.json({ report });
 }

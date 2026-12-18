@@ -1,4 +1,4 @@
-import { getQuestion } from "../questions";
+import { QUESTIONS, type Question } from "../questions";
 import type { AnswerRecord, CriterionResult } from "../types";
 import type { AnswerMetrics } from "./types";
 
@@ -37,14 +37,17 @@ export function rankCriteria(criteria: CriterionResult[]): RankedCriteria {
  *
  * @param answers - Original answer records.
  * @param metrics - Metrics for each answer.
+ * @param questions - Questions of the test that was taken.
  * @returns The long turn entry and its length flags.
  */
 export function getLongTurnInsight(
   answers: AnswerRecord[],
   metrics: AnswerMetrics[],
+  questions: Question[] = QUESTIONS,
 ): LongTurnInsight {
   const answerIndex = answers.findIndex(
-    (answer) => getQuestion(answer.questionId)?.part === 2,
+    (answer) =>
+      questions.find((item) => item.id === answer.questionId)?.part === 2,
   );
   const answer = answerIndex >= 0 ? answers[answerIndex] : undefined;
   const longTurnMetrics = answerIndex >= 0 ? metrics[answerIndex] : undefined;

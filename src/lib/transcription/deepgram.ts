@@ -2,9 +2,9 @@ import "server-only";
 
 const DEEPGRAM_URL = "https://api.deepgram.com/v1/listen";
 const PRIMARY_QUERY =
-  "model=nova-3&smart_format=true&punctuate=true&filler_words=true&language=en";
+  "model=nova-3&smart_format=true&punctuate=true&filler_words=true&language=en&mip_opt_out=true";
 const FALLBACK_QUERY =
-  "model=nova-3&smart_format=true&punctuate=true&language=en";
+  "model=nova-3&smart_format=true&punctuate=true&language=en&mip_opt_out=true";
 const REQUEST_TIMEOUT_MS = 50_000;
 
 interface DeepgramAlternative {

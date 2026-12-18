@@ -47,8 +47,10 @@ export function ScoreOverviewCard({
           {report.levelLabel}
         </p>
         <p className="mt-1 text-sm leading-relaxed text-paper/60">
-          {mode === "quick" ? "3-question sample" : "7-question mock"} ·
-          estimated from your answers
+          {`${report.questions?.length ?? (mode === "quick" ? 3 : 7)}-question ${
+            mode === "quick" ? "sample" : "mock"
+          }`}{" "}
+          · estimated from your answers
         </p>
 
         <div className="mt-auto pt-8">

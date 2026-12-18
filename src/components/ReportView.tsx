@@ -1,8 +1,10 @@
 "use client";
 
 import type { ReactElement } from "react";
+import Link from "next/link";
 
 import { useReportPrint } from "@/hooks/useReportPrint";
+import { CONTACT_EMAIL, TRADEMARK_DISCLAIMER } from "@/lib/legal";
 import {
   getQuestionsForMode,
   type Question,
@@ -51,7 +53,10 @@ export function ReportView({
     )
     .sort((a, b) => a.band - b.band)[0]?.key;
 
-  const modeQuestions = getQuestionsForMode(mode);
+  const modeQuestions =
+    report.questions && report.questions.length > 0
+      ? report.questions
+      : getQuestionsForMode(mode);
   const answerByQuestion = new Map<string, AnswerFeedback>(
     report.answers.map((feedback) => [feedback.questionId, feedback]),
   );
@@ -77,7 +82,10 @@ export function ReportView({
 
   const handlePrint = useReportPrint();
   const dateLabel = formatDate(report.createdAt);
-  const modeLabel = mode === "quick" ? "Quick practice" : "Full mock test";
+  const modeName = mode === "quick" ? "Quick practice" : "Full mock test";
+  const modeLabel = report.testTitle
+    ? `${report.testTitle} · ${modeName}`
+    : modeName;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -107,6 +115,31 @@ export function ReportView({
           answerByQuestion={answerByQuestion}
         />
         <ReportFooterNote message={methodNote(report)} />
+        <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
+          <p>{TRADEMARK_DISCLAIMER}</p>
+          <p className="no-print">
+            <Link
+              href="/privacy"
+              className="underline-offset-2 hover:text-ink hover:underline"
+            >
+              Privacy Policy
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/terms"
+              className="underline-offset-2 hover:text-ink hover:underline"
+            >
+              Terms of Use
+            </Link>{" "}
+            ·{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="underline-offset-2 hover:text-ink hover:underline"
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+        </div>
         <ReportBottomCta />
       </main>
     </div>

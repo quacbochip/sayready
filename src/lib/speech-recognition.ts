@@ -30,6 +30,8 @@ export interface SpeechRecognitionLike {
   interimResults: boolean;
   lang: string;
   maxAlternatives: number;
+  /** Chrome on-device recognition flag. Not present in all browsers. */
+  processLocally?: boolean;
   onresult: ((event: SpeechEventLike) => void) | null;
   onerror: ((event: SpeechErrorEventLike) => void) | null;
   onend: (() => void) | null;

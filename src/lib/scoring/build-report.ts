@@ -1,4 +1,8 @@
-import { getQuestion, type TestMode } from "../questions";
+import {
+  getQuestionsForMode,
+  type Question,
+  type TestMode,
+} from "../questions";
 import { bandDescriptor, cefrForBand, countWords } from "../report-utils";
 import type { AnswerRecord, Report, ReportStats } from "../types";
 import { analyzeAnswer } from "./answer-metrics";
@@ -9,6 +13,13 @@ import { buildReportSummary } from "./report-summary";
 import { summarizeReportSignals } from "./report-signals";
 import { buildStrengths } from "./report-strengths";
 import { buildTips } from "./report-tips";
+
+/** Test details passed through the scoring pipeline. */
+export interface ReportTestContext {
+  testId?: string;
+  testTitle?: string;
+  questions?: Question[];
+}
 
 /**
  * Computes word count, speaking time, and average pace for a report.
@@ -55,25 +66,28 @@ export function computeReportStats(answers: AnswerRecord[]): ReportStats {
  * @param mode - Test mode.
  * @param answers - Submitted answer records in test order.
  * @param notice - Optional fallback notice shown with the report.
+ * @param context - Optional test id, title and questions for admin-managed tests.
  * @returns Practice report with scores, narrative, tips, and answer notes.
  */
 export function buildPracticeReport(
   mode: TestMode,
   answers: AnswerRecord[],
   notice?: string,
+  context: ReportTestContext = {},
 ): Report {
+  const questions = context.questions ?? getQuestionsForMode(mode);
   const metrics = answers.map((answer) => {
-    const question = getQuestion(answer.questionId);
+    const question = questions.find((item) => item.id === answer.questionId);
     return analyzeAnswer(answer, question?.part ?? 1);
   });
   const signals = summarizeReportSignals(answers, metrics);
   const { criteria, overall } = scoreCriteria(answers, metrics, signals);
   const ranking = rankCriteria(criteria);
-  const longTurn = getLongTurnInsight(answers, metrics);
+  const longTurn = getLongTurnInsight(answers, metrics, questions);
   const { headline, summary } = buildReportSummary(mode, overall, ranking);
   const strengths = buildStrengths(answers, ranking, signals, longTurn);
   const tips = buildTips(ranking, signals, longTurn);
-  const answersFeedback = buildAnswerFeedback(answers, metrics);
+  const answersFeedback = buildAnswerFeedback(answers, metrics, questions);
 
   return {
     id: crypto.randomUUID(),
@@ -90,6 +104,9 @@ export function buildPracticeReport(
     tips,
     answers: answersFeedback,
     stats: computeReportStats(answers),
+    ...(context.testId ? { testId: context.testId } : {}),
+    ...(context.testTitle ? { testTitle: context.testTitle } : {}),
+    ...(context.questions ? { questions } : {}),
     ...(notice ? { notice } : {}),
   };
 }

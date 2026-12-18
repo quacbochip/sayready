@@ -1,0 +1,171 @@
+import type { Metadata } from "next";
+
+import { LegalPage } from "@/components/LegalPage";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "How SayReady handles voice recordings, transcripts, scores and limited technical data.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      eyebrow="Legal"
+      title="Privacy Policy"
+      intro="This policy explains what SayReady collects when you practise a speaking test, where your voice goes, and how to delete your data."
+      updated={LEGAL_UPDATED}
+    >
+      <section>
+        <h2>Who we are</h2>
+        <p>
+          SayReady is an independent speaking practice tool. For privacy
+          questions or data requests, contact{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>What we collect</h2>
+        <ul>
+          <li>
+            <strong>Your answers.</strong> If you speak, we process your
+            recording and its transcript. If you type, we process the typed
+            text. We also record answer time and simple delivery signals such
+            as word count and pace.
+          </li>
+          <li>
+            <strong>Your report.</strong> Scores, feedback, transcripts and
+            tips are saved in your browser storage on this device. They are not
+            sent to our server after your test is scored.
+          </li>
+          <li>
+            <strong>Limited technical data.</strong> To stop abuse, we keep a
+            daily request counter linked to a one-way hash of your IP address,
+            not the raw IP address. Our hosting provider (Vercel) keeps basic
+            request logs such as IP address, time and browser type for a short
+            period.
+          </li>
+          <li>
+            <strong>No account needed.</strong> We do not ask for your name,
+            phone number or payment details.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Voice and microphone</h2>
+        <ul>
+          <li>
+            <strong>Typing mode collects no audio.</strong> If you type your
+            answers, your microphone is not used.
+          </li>
+          <li>
+            <strong>Temporary playback copy stays in your browser.</strong> After
+            transcription, a temporary copy of your recording stays in browser
+            memory so you can play it back and check the transcript. It is
+            deleted when you save the answer, re-record, move to the next
+            question, quit the test or leave the page.
+          </li>
+          <li>
+            <strong>Browser speech recognition.</strong> While you speak, live
+            captions use your browser&apos;s speech service. In Chrome, Edge
+            and Safari that service can send audio to the browser maker&apos;s
+            servers. In supported Chrome versions we first try on-device
+            recognition. The browser maker processes that audio under its own
+            privacy policy.
+          </li>
+          <li>
+            <strong>Server transcription and Deepgram.</strong> When a
+            recording is long enough, we send it to our server for the final
+            transcript. If Deepgram is configured, our server forwards the
+            recording to Deepgram and sends the data opt-out setting
+            (<code>mip_opt_out=true</code>) on every request, so Deepgram does
+            not use your audio to train its models. Our server handles the
+            recording in memory only. It does not write the recording to disk
+            and does not keep it after the transcription request finishes. If
+            server transcription fails or is not configured, we use the
+            browser speech result. We do not send your recording to the
+            scoring provider.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Scoring</h2>
+        <p>
+          When AI scoring is on, your transcripts and delivery signals are sent
+          to our AI scoring provider through Baseten. When AI scoring is off, a
+          practice estimator on our own server scores your answers and no
+          third-party scoring provider is used. We do not send your audio to
+          the scoring provider.
+        </p>
+      </section>
+
+      <section>
+        <h2>How long we keep data</h2>
+        <ul>
+          <li>
+            Recordings: our server does not write them to disk and does not
+            keep them after the transcription request finishes. Your browser
+            copy for playback is deleted when you save the answer, re-record,
+            go to the next question, quit the test or leave the page.
+          </li>
+          <li>
+            Reports and transcripts: kept in your browser until you clear site
+            data in your browser settings.
+          </li>
+          <li>Rate-limit counters: kept for up to 2 days.</li>
+          <li>
+            Server request logs: kept by our hosting provider for a short
+            period under its policy.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Sharing and selling</h2>
+        <p>
+          We do not sell your personal data. We share data only with the
+          service providers named above (hosting, speech recognition and AI
+          scoring) to run the app, or when the law requires it.
+        </p>
+      </section>
+
+      <section>
+        <h2>Children</h2>
+        <p>
+          SayReady is for people aged 18 or older. It is not directed to
+          children. Do not use it if you are under 18.
+        </p>
+      </section>
+
+      <section>
+        <h2>Your choices and deletion</h2>
+        <ul>
+          <li>
+            Clear your report and transcripts in this browser: open your
+            browser settings and delete site data for SayReady.
+          </li>
+          <li>
+            Use typing mode on any question if you do not want to record your
+            voice.
+          </li>
+          <li>
+            For other requests, email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Changes</h2>
+        <p>
+          We may update this policy when the app changes. The date at the top
+          shows the latest version.
+        </p>
+      </section>
+    </LegalPage>
+  );
+}

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { TestMode } from "@/lib/questions";
-import { buildPracticeReport } from "@/lib/scoring";
+import { buildPracticeReport, type ReportTestContext } from "@/lib/scoring";
 import type { AnswerRecord, Report } from "@/lib/types";
 
 import { normalizeAiReport } from "./assessment-normalizer";
@@ -25,9 +25,10 @@ function getErrorStatus(error: unknown): number | undefined {
 export async function assessWithAi(
   mode: TestMode,
   answers: AnswerRecord[],
+  context: ReportTestContext = {},
 ): Promise<Report> {
-  const local = buildPracticeReport(mode, answers);
-  const payload = buildPayload(mode, answers);
+  const local = buildPracticeReport(mode, answers, undefined, context);
+  const payload = buildPayload(mode, answers, context.questions);
 
   let raw: unknown;
   try {

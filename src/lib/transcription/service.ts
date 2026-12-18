@@ -1,6 +1,12 @@
 import "server-only";
 
 import {
+  clientIdentifier,
+  consumeLimit,
+  dailyTranscribeLimit,
+} from "@/lib/rate-limit";
+
+import {
   DeepgramHttpError,
   transcribeWithDeepgram,
   type TranscriptionOutput,
@@ -34,6 +40,20 @@ function failure(
 export async function transcribeRecording(
   request: Request,
 ): Promise<TranscriptionResult> {
+  const limit = dailyTranscribeLimit();
+  const usage = await consumeLimit(
+    "transcribe-daily",
+    clientIdentifier(request),
+    limit,
+  );
+  if (!usage.allowed) {
+    return failure(
+      429,
+      "You have reached today's transcription limit. Please try again tomorrow.",
+      "RATE_LIMITED",
+    );
+  }
+
   const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
   if (!apiKey) {
     return failure(

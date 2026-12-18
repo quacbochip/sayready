@@ -77,6 +77,7 @@ export function useAnswerRecorder(maxSeconds: number) {
   const browserInterimRef = useRef("");
   const audioUrlRef = useRef<string | null>(null);
   const tokenRef = useRef(0);
+  const localDisabledRef = useRef(false);
 
   useEffect(() => {
     limitRef.current = maxSeconds;
@@ -93,6 +94,7 @@ export function useAnswerRecorder(maxSeconds: number) {
     stoppingRef.current = false;
     recognitionWantedRef.current = false;
     recognitionRetriesRef.current = 0;
+    localDisabledRef.current = false;
 
     if (recognitionRestartTimerRef.current !== null) {
       window.clearTimeout(recognitionRestartTimerRef.current);
@@ -253,6 +255,16 @@ export function useAnswerRecorder(maxSeconds: number) {
 
     let sessionFinal = "";
     let sessionInterim = "";
+    // Try on-device recognition first in Chrome builds that support it.
+    let usingLocal = false;
+    if (!localDisabledRef.current && "processLocally" in recognition) {
+      try {
+        recognition.processLocally = true;
+        usingLocal = true;
+      } catch {
+        usingLocal = false;
+      }
+    }
 
     const commitSession = () => {
       const heard = [sessionFinal, sessionInterim]
@@ -309,7 +321,10 @@ export function useAnswerRecorder(maxSeconds: number) {
     };
     recognition.onerror = (event) => {
       const code = event?.error ?? "";
-      if (FATAL_RECOGNITION_ERRORS.has(code)) {
+      if (usingLocal && code === "language-not-supported") {
+        // No on-device language pack. Fall back to the browser speech service.
+        localDisabledRef.current = true;
+      } else if (FATAL_RECOGNITION_ERRORS.has(code)) {
         recognitionWantedRef.current = false;
       } else if (code === "network") {
         recognitionRetriesRef.current += 1;
@@ -336,14 +351,32 @@ export function useAnswerRecorder(maxSeconds: number) {
     };
 
     recognitionRef.current = recognition;
-    try {
-      const track = streamRef.current?.getAudioTracks()[0] ?? null;
-      if (track && track.readyState === "live") {
-        recognition.start(track);
-      } else {
-        recognition.start();
+    const track = streamRef.current?.getAudioTracks()[0] ?? null;
+    const startWith = (audioTrack: MediaStreamTrack | null): boolean => {
+      try {
+        if (audioTrack && audioTrack.readyState === "live") {
+          recognition.start(audioTrack);
+        } else {
+          recognition.start();
+        }
+        return true;
+      } catch {
+        return false;
       }
-    } catch {
+    };
+    let started = startWith(track);
+    if (!started && usingLocal) {
+      // On-device start failed. Disable it and use the browser speech service.
+      usingLocal = false;
+      localDisabledRef.current = true;
+      try {
+        recognition.processLocally = false;
+      } catch {
+        // Ignore browsers that do not allow the flag to change.
+      }
+      started = startWith(track);
+    }
+    if (!started) {
       try {
         recognition.start();
       } catch {
@@ -420,6 +453,7 @@ export function useAnswerRecorder(maxSeconds: number) {
       browserInterimRef.current = "";
       recognitionCommittedRef.current = "";
       recognitionRetriesRef.current = 0;
+      localDisabledRef.current = false;
       stoppingRef.current = false;
 
       recorder.ondataavailable = (event) => {

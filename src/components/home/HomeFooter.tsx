@@ -2,6 +2,11 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { Logo } from "@/components/Logo";
+import {
+  CONTACT_EMAIL,
+  LEGAL_UPDATED,
+  TRADEMARK_DISCLAIMER,
+} from "@/lib/legal";
 
 /** Site footer with navigation links and the independence disclaimer. */
 export function HomeFooter(): ReactElement {
@@ -18,7 +23,7 @@ export function HomeFooter(): ReactElement {
           </div>
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted"
+            className="flex max-w-md flex-wrap gap-x-6 gap-y-2 text-sm text-muted"
           >
             <Link
               href="/#how-it-works"
@@ -32,19 +37,54 @@ export function HomeFooter(): ReactElement {
             <Link href="/#scoring" className="transition-colors hover:text-ink">
               Scoring
             </Link>
-            <Link href="/report" className="transition-colors hover:text-ink">
-              My report
+            <Link href="/about" className="transition-colors hover:text-ink">
+              About
             </Link>
+            <Link href="/privacy" className="transition-colors hover:text-ink">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition-colors hover:text-ink">
+              Terms of Use
+            </Link>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="transition-colors hover:text-ink"
+            >
+              Contact
+            </a>
             <Link href="/test" className="transition-colors hover:text-ink">
               Start a mock test
             </Link>
           </nav>
         </div>
         <p className="mt-8 max-w-4xl border-t border-line pt-6 text-xs leading-relaxed text-muted/80">
-          SayReady is an independent practice tool. It is not affiliated with or
-          endorsed by IELTS, the British Council, IDP, or Cambridge University
-          Press &amp; Assessment. Band scores are practice estimates, not
-          official results.
+          <span className="font-semibold text-ink/70">Privacy:</span> Typing
+          mode records no audio. Live captions use your browser&apos;s speech
+          service. Our server sends recordings to Deepgram for transcription
+          when it is configured, and does not keep them after transcription. A
+          temporary copy stays in your browser for playback until you save the
+          answer, re-record or leave the question. Reports stay in your
+          browser.{" "}
+          <Link
+            href="/privacy"
+            className="font-semibold text-ink/70 underline-offset-2 hover:underline"
+          >
+            Read the Privacy Policy
+          </Link>
+          .
+        </p>
+        <p className="mt-3 max-w-4xl text-xs leading-relaxed text-muted/80">
+          {TRADEMARK_DISCLAIMER}
+        </p>
+        <p className="mt-3 text-xs text-muted/70">
+          Contact:{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="underline-offset-2 hover:underline"
+          >
+            {CONTACT_EMAIL}
+          </a>{" "}
+          · Policies updated {LEGAL_UPDATED}.
         </p>
       </div>
     </footer>

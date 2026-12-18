@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAnswerRecorder } from "@/hooks/useAnswerRecorder";
-import {
-  getQuestionsForMode,
-  type Question,
-  type TestMode,
-} from "@/lib/questions";
+import type { Question, TestMode } from "@/lib/questions";
+import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
 import { saveStoredReport } from "@/lib/report-store";
 import type { AnswerRecord, Report } from "@/lib/types";
@@ -20,14 +17,32 @@ import { TestRunning } from "./test/TestRunning";
 import { TestSetup } from "./test/TestSetup";
 import type { TestStage, TestStep } from "./test/types";
 
+async function fetchActiveTests(): Promise<PublicTest[]> {
+  const response = await fetch("/api/tests", { cache: "no-store" });
+  const data = (await response.json().catch(() => ({}))) as {
+    tests?: PublicTest[];
+    error?: string;
+  };
+  if (!response.ok || !Array.isArray(data.tests)) {
+    throw new Error(data.error || "We could not load the tests.");
+  }
+  return data.tests;
+}
+
 /** Stateful container that runs the test flow: setup, questions, and scoring. */
 export function TestExperience() {
   const router = useRouter();
   const [stage, setStage] = useState<TestStage>("setup");
   const [mode, setMode] = useState<TestMode>("full");
-  const [activeQuestions, setActiveQuestions] = useState<Question[]>(() =>
-    getQuestionsForMode("full"),
-  );
+  const [tests, setTests] = useState<PublicTest[]>([]);
+  const [testsLoading, setTestsLoading] = useState(true);
+  const [testsError, setTestsError] = useState<string | null>(null);
+  const [selectedTestId, setSelectedTestId] = useState("");
+  const [activeTest, setActiveTest] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [step, setStep] = useState<TestStep>("ready");
@@ -40,8 +55,64 @@ export function TestExperience() {
   const [gradingError, setGradingError] = useState<string | null>(null);
   const [gradingStep, setGradingStep] = useState(0);
 
+  const loadTests = async () => {
+    try {
+      const loaded = await fetchActiveTests();
+      setTests(loaded);
+      setTestsError(null);
+      setSelectedTestId((current) =>
+        loaded.some((test) => test.id === current)
+          ? current
+          : (loaded[0]?.id ?? ""),
+      );
+    } catch (error) {
+      setTestsError(
+        error instanceof Error
+          ? error.message
+          : "We could not load the tests. Please try again.",
+      );
+    } finally {
+      setTestsLoading(false);
+    }
+  };
+
+  const retryLoadTests = () => {
+    setTestsLoading(true);
+    setTestsError(null);
+    void loadTests();
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchActiveTests()
+      .then((loaded) => {
+        if (cancelled) return;
+        setTests(loaded);
+        setTestsError(null);
+        setSelectedTestId((current) =>
+          loaded.some((test) => test.id === current)
+            ? current
+            : (loaded[0]?.id ?? ""),
+        );
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setTestsError(
+          error instanceof Error
+            ? error.message
+            : "We could not load the tests. Please try again.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setTestsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const question = activeQuestions[currentIndex] ?? activeQuestions[0];
-  const recorder = useAnswerRecorder(question.answerSeconds);
+  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30);
   const isLastQuestion = currentIndex >= activeQuestions.length - 1;
   const answeredCount = answers.length;
 
@@ -81,8 +152,16 @@ export function TestExperience() {
   };
 
   const startTest = (selectedMode: TestMode) => {
-    const questions = getQuestionsForMode(selectedMode);
+    const test =
+      tests.find((item) => item.id === selectedTestId) ?? tests[0] ?? null;
+    if (!test) return;
+    const questions =
+      selectedMode === "quick"
+        ? quickQuestionsForTest(test.questions)
+        : test.questions;
+    if (questions.length === 0) return;
     setMode(selectedMode);
+    setActiveTest({ id: test.id, title: test.title });
     setActiveQuestions(questions);
     setAnswers([]);
     setCurrentIndex(0);
@@ -101,6 +180,7 @@ export function TestExperience() {
   };
 
   async function runAssessment(finalAnswers: AnswerRecord[]) {
+    if (!activeTest) return;
     setStage("grading");
     setGradingError(null);
     setGradingStep(0);
@@ -114,7 +194,11 @@ export function TestExperience() {
         fetch("/api/assess", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, answers: finalAnswers }),
+          body: JSON.stringify({
+            mode,
+            testId: activeTest.id,
+            answers: finalAnswers,
+          }),
           signal: controller.signal,
         }),
         new Promise((resolve) => window.setTimeout(resolve, 1200)),
@@ -153,6 +237,8 @@ export function TestExperience() {
     const nextAnswers = [...answers, record];
     setAnswers(nextAnswers);
     if (isLastQuestion) {
+      // Release the browser playback copy as soon as the last answer is saved.
+      recorder.reset();
       void runAssessment(nextAnswers);
       return;
     }
@@ -235,9 +321,19 @@ export function TestExperience() {
     setStep("ready");
   };
 
-  if (stage === "setup") {
+  if (stage === "setup" || !question) {
     return (
-      <TestSetup mode={mode} onSelectMode={setMode} onStart={startTest} />
+      <TestSetup
+        mode={mode}
+        tests={tests}
+        selectedTestId={selectedTestId}
+        loading={testsLoading}
+        error={testsError}
+        onSelectMode={setMode}
+        onSelectTest={setSelectedTestId}
+        onRetry={retryLoadTests}
+        onStart={startTest}
+      />
     );
   }
 
@@ -255,6 +351,7 @@ export function TestExperience() {
   return (
     <TestRunning
       mode={mode}
+      testTitle={activeTest?.title}
       questions={activeQuestions}
       question={question}
       currentIndex={currentIndex}

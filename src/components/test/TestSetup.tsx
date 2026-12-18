@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,18 +13,46 @@ import {
 
 import { Logo } from "@/components/Logo";
 import { TEST_MODES, type TestMode } from "@/lib/questions";
+import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 
 import { SETUP_POINTS } from "./constants";
-import { PRIMARY } from "./styles";
+import { PRIMARY, SECONDARY } from "./styles";
 
 export interface TestSetupProps {
   mode: TestMode;
+  tests: PublicTest[];
+  selectedTestId: string;
+  loading: boolean;
+  error: string | null;
   onSelectMode: (mode: TestMode) => void;
+  onSelectTest: (id: string) => void;
+  onRetry: () => void;
   onStart: (mode: TestMode) => void;
 }
 
-/** Setup screen where the candidate picks a test format before starting. */
-export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
+/** Setup screen where the candidate picks a test and format before starting. */
+export function TestSetup({
+  mode,
+  tests,
+  selectedTestId,
+  loading,
+  error,
+  onSelectMode,
+  onSelectTest,
+  onRetry,
+  onStart,
+}: TestSetupProps) {
+  const selectedTest =
+    tests.find((test) => test.id === selectedTestId) ?? tests[0] ?? null;
+  const fullCount = selectedTest?.questions.length ?? 0;
+  const quickCount = selectedTest
+    ? quickQuestionsForTest(selectedTest.questions).length
+    : 0;
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [voiceConsent, setVoiceConsent] = useState(false);
+  const canStart =
+    !loading && !error && Boolean(selectedTest) && ageConfirmed && voiceConsent;
+
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line/70">
@@ -59,17 +88,80 @@ export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
               <span className="italic text-accent">speaking.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Pick your format and work through the test at your own pace.
+              Pick a test and a format, then work through it at your own pace.
               Find a quiet spot and check your microphone first.
             </p>
           </div>
 
           <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="animate-fade-up [animation-delay:80ms]">
+              <div className="rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
+                <label
+                  htmlFor="test-select"
+                  className="flex items-center gap-2 text-sm font-semibold text-ink"
+                >
+                  <Lightbulb size={16} className="text-accent" aria-hidden />
+                  Choose a test
+                </label>
+                {loading ? (
+                  <p className="mt-3 text-sm text-muted">
+                    Loading tests…
+                  </p>
+                ) : error ? (
+                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <p className="text-sm leading-relaxed text-accent">
+                      {error}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onRetry}
+                      className={`${SECONDARY} px-4 py-2 text-xs`}
+                    >
+                      Try again
+                    </button>
+                  </div>
+                ) : tests.length === 0 ? (
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    No tests are open right now. Please check again later.
+                  </p>
+                ) : (
+                  <>
+                    <select
+                      id="test-select"
+                      value={selectedTest?.id ?? ""}
+                      onChange={(event) => onSelectTest(event.target.value)}
+                      className="mt-3 w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-[15px] font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
+                    >
+                      {tests.map((test) => (
+                        <option key={test.id} value={test.id}>
+                          {test.title} ({test.questions.length} questions)
+                        </option>
+                      ))}
+                    </select>
+                    {selectedTest ? (
+                      <div className="mt-3">
+                        <p className="text-sm leading-relaxed text-muted">
+                          {selectedTest.summary ||
+                            "A speaking mock test in three parts."}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
+                            {selectedTest.questions.length} questions
+                          </span>
+                          <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
+                            {tests.length} tests available
+                          </span>
+                        </div>
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </div>
+
               <div
                 role="radiogroup"
                 aria-label="Test format"
-                className="grid gap-4 sm:grid-cols-2"
+                className="mt-5 grid gap-4 sm:grid-cols-2"
               >
                 {(Object.keys(TEST_MODES) as TestMode[]).map((key) => {
                   const option = TEST_MODES[key];
@@ -122,7 +214,7 @@ export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
                           {option.minutes}
                         </span>
                         <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
-                          {option.questionCount} questions
+                          {key === "full" ? fullCount : quickCount} questions
                         </span>
                       </div>
                     </button>
@@ -135,9 +227,14 @@ export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
                   <Lightbulb size={16} className="text-accent" aria-hidden />
                   Before you start
                 </div>
-                <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-muted sm:grid-cols-3 sm:gap-5">
+                <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-muted sm:grid-cols-2 sm:gap-x-5 sm:gap-y-3">
                   <li>Find a quiet room with a stable internet connection.</li>
                   <li>Allow microphone access when your browser asks.</li>
+                  <li>
+                    The examiner reads each question aloud. Questions stay
+                    hidden until you press{" "}
+                    <span className="font-medium text-ink/80">Show question</span>.
+                  </li>
                   <li>
                     No mic? Choose{" "}
                     <span className="font-medium text-ink/80">Type instead</span>{" "}
@@ -146,9 +243,44 @@ export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
                 </ul>
               </div>
 
+              <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
+                <p className="text-sm font-semibold text-ink">
+                  Before you press start
+                </p>
+                <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
+                  <input
+                    type="checkbox"
+                    checked={ageConfirmed}
+                    onChange={(event) => setAgeConfirmed(event.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-ink"
+                  />
+                  <span>I am 18 years old or older.</span>
+                </label>
+                <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
+                  <input
+                    type="checkbox"
+                    checked={voiceConsent}
+                    onChange={(event) => setVoiceConsent(event.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-ink"
+                  />
+                  <span>
+                    I agree that my recorded voice is sent for transcription
+                    and my answers are used for scoring, as described in the{" "}
+                    <Link
+                      href="/privacy"
+                      className="font-semibold text-accent underline-offset-2 hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+              </div>
+
               <button
                 type="button"
                 onClick={() => onStart(mode)}
+                disabled={!canStart}
                 className={`${PRIMARY} mt-6 w-full py-4 text-base sm:w-auto sm:min-w-[270px]`}
               >
                 Start {mode === "full" ? "full mock test" : "quick practice"}
@@ -195,9 +327,18 @@ export function TestSetup({ mode, onSelectMode, onStart }: TestSetupProps) {
                 <div className="mt-7 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
                   <p className="text-xs leading-relaxed text-paper/65">
                     <span className="font-semibold text-paper">Privacy:</span>{" "}
-                    Audio goes to our speech-to-text provider only when that
-                    service is configured. When AI scoring is on, transcripts
-                    go to the scoring model. Reports stay in this browser.
+                    Typing records no audio. Live captions use your browser&apos;s
+                    speech service. Our server sends recordings to Deepgram for
+                    transcription when it is configured, and does not keep them
+                    after transcription. A temporary copy stays in your browser
+                    for playback until you save the answer, re-record or leave
+                    the question. Reports stay in this browser.{" "}
+                    <Link
+                      href="/privacy"
+                      className="font-semibold text-paper underline-offset-2 hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
                   </p>
                 </div>
               </div>

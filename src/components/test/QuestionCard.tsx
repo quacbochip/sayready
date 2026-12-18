@@ -1,4 +1,14 @@
-import { Clock, Lightbulb, NotebookPen } from "lucide-react";
+"use client";
+
+import {
+  Clock,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  NotebookPen,
+  Square,
+  Volume2,
+} from "lucide-react";
 
 import type { Question } from "@/lib/questions";
 
@@ -6,85 +16,172 @@ export interface QuestionCardProps {
   question: Question;
   notes: string;
   showNotes: boolean;
+  questionVisible: boolean;
+  speechSupported: boolean;
+  examinerSpeaking: boolean;
+  onToggleQuestion: () => void;
+  onSpeak: () => void;
 }
 
-/** Question or Part 2 cue card with an optional notes reminder. */
+const CARD_BTN =
+  "inline-flex items-center justify-center gap-1.5 rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream";
+
+/** Question or Part 2 cue card. Hidden by default; the examiner reads it aloud. */
 export function QuestionCard({
   question,
   notes,
   showNotes,
+  questionVisible,
+  speechSupported,
+  examinerSpeaking,
+  onToggleQuestion,
+  onSpeak,
 }: QuestionCardProps) {
   return (
     <>
       <section className="rounded-[2rem] bg-cream p-6 shadow-[0_20px_50px_-40px_rgba(20,38,31,0.45)] ring-1 ring-line sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
-            {question.topic}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
-            <Clock size={14} aria-hidden />
-            {question.part === 2
-              ? "1 min prep · up to 2 min speaking"
-              : `Up to ${question.answerSeconds} seconds`}
-          </span>
-        </div>
-
-        {question.part === 2 ? (
+        {questionVisible ? (
           <>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
-              Cue card
-            </p>
-            <h2 className="mt-2 font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.35rem]">
-              {question.prompt}
-            </h2>
-            <p className="mt-5 text-sm font-semibold text-ink/80">
-              You should say:
-            </p>
-            <ul className="mt-3 space-y-2.5">
-              {(question.bullets ?? []).map((bullet) => (
-                <li
-                  key={bullet}
-                  className="flex gap-3 text-[15px] leading-relaxed text-ink/80"
-                >
-                  <span
-                    aria-hidden
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                  />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-accent-soft/70 p-4 text-sm leading-relaxed text-ink/80 ring-1 ring-accent/10">
-              <Lightbulb
-                size={16}
-                className="mt-0.5 shrink-0 text-accent"
-                aria-hidden
-              />
-              <p>
-                <span className="font-semibold text-ink">Tip:</span>{" "}
-                {question.hint}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
+                {question.topic}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+                <Clock size={14} aria-hidden />
+                {question.part === 2
+                  ? "1 min prep · up to 2 min speaking"
+                  : `Up to ${question.answerSeconds} seconds`}
+              </span>
             </div>
+
+            {question.part === 2 ? (
+              <>
+                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+                  Cue card
+                </p>
+                <h2 className="mt-2 font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.35rem]">
+                  {question.prompt}
+                </h2>
+                {(question.bullets ?? []).length > 0 ? (
+                  <>
+                    <p className="mt-5 text-sm font-semibold text-ink/80">
+                      You should say:
+                    </p>
+                    <ul className="mt-3 space-y-2.5">
+                      {(question.bullets ?? []).map((bullet, index) => (
+                        <li
+                          key={`${index}-${bullet}`}
+                          className="flex gap-3 text-[15px] leading-relaxed text-ink/80"
+                        >
+                          <span
+                            aria-hidden
+                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                          />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {question.hint ? (
+                  <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-accent-soft/70 p-4 text-sm leading-relaxed text-ink/80 ring-1 ring-accent/10">
+                    <Lightbulb
+                      size={16}
+                      className="mt-0.5 shrink-0 text-accent"
+                      aria-hidden
+                    />
+                    <p>
+                      <span className="font-semibold text-ink">Tip:</span>{" "}
+                      {question.hint}
+                    </p>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <p className="mt-6 text-sm text-muted">The examiner asks:</p>
+                <h2 className="mt-3 font-display text-[2.05rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.65rem]">
+                  {question.prompt}
+                </h2>
+                {question.hint ? (
+                  <div className="mt-7 flex items-start gap-2.5 rounded-2xl bg-white/70 p-4 text-sm leading-relaxed text-ink/80 ring-1 ring-line">
+                    <Lightbulb
+                      size={16}
+                      className="mt-0.5 shrink-0 text-accent"
+                      aria-hidden
+                    />
+                    <p>
+                      <span className="font-semibold text-ink">Tip:</span>{" "}
+                      {question.hint}
+                    </p>
+                  </div>
+                ) : null}
+              </>
+            )}
           </>
         ) : (
           <>
-            <p className="mt-6 text-sm text-muted">The examiner asks:</p>
-            <h2 className="mt-3 font-display text-[2.05rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.65rem]">
-              {question.prompt}
-            </h2>
-            <div className="mt-7 flex items-start gap-2.5 rounded-2xl bg-white/70 p-4 text-sm leading-relaxed text-ink/80 ring-1 ring-line">
-              <Lightbulb
-                size={16}
-                className="mt-0.5 shrink-0 text-accent"
-                aria-hidden
-              />
-              <p>
-                <span className="font-semibold text-ink">Tip:</span>{" "}
-                {question.hint}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
+                {question.part === 2 ? "Part 2 cue card" : `Part ${question.part}`}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+                <Clock size={14} aria-hidden />
+                {question.part === 2
+                  ? "1 min prep · up to 2 min speaking"
+                  : `Up to ${question.answerSeconds} seconds`}
+              </span>
+            </div>
+            <div className="mt-7 flex items-start gap-3.5">
+              <span
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${
+                  examinerSpeaking
+                    ? "bg-accent text-white"
+                    : "bg-accent-soft text-accent"
+                }`}
+              >
+                <Volume2 size={19} aria-hidden />
+              </span>
+              <div>
+                <h2 className="font-display text-[1.7rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+                  {examinerSpeaking
+                    ? "The examiner is reading the question."
+                    : "The question is hidden."}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Listen to the examiner. Press{" "}
+                  <span className="font-semibold text-ink/80">Show question</span>{" "}
+                  if you want to read it.
+                </p>
+              </div>
             </div>
           </>
         )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleQuestion}
+            className={CARD_BTN}
+          >
+            {questionVisible ? (
+              <EyeOff size={15} aria-hidden />
+            ) : (
+              <Eye size={15} aria-hidden />
+            )}
+            {questionVisible ? "Hide question" : "Show question"}
+          </button>
+          {speechSupported ? (
+            <button type="button" onClick={onSpeak} className={CARD_BTN}>
+              {examinerSpeaking ? (
+                <Square size={12} fill="currentColor" aria-hidden />
+              ) : (
+                <Volume2 size={15} aria-hidden />
+              )}
+              {examinerSpeaking ? "Stop voice" : "Play question"}
+            </button>
+          ) : null}
+        </div>
       </section>
 
       {showNotes ? (

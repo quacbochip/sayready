@@ -1,6 +1,11 @@
 import "server-only";
 
-import { getQuestion, getQuestionsForMode, type TestMode } from "@/lib/questions";
+import {
+  getQuestion,
+  getQuestionsForMode,
+  type Question,
+  type TestMode,
+} from "@/lib/questions";
 import { CRITERION_KEYS, countWords } from "@/lib/report-utils";
 import { countFillers } from "@/lib/scoring";
 import type { AnswerRecord } from "@/lib/types";
@@ -113,10 +118,16 @@ export const RESPONSE_SCHEMA = {
 } as const;
 
 /** Builds the user payload sent to the scoring model for one test attempt. */
-export function buildPayload(mode: TestMode, answers: AnswerRecord[]): string {
-  const questions = getQuestionsForMode(mode);
+export function buildPayload(
+  mode: TestMode,
+  answers: AnswerRecord[],
+  testQuestions?: Question[],
+): string {
+  const questions = testQuestions ?? getQuestionsForMode(mode);
   const items = answers.map((answer) => {
-    const question = getQuestion(answer.questionId);
+    const question =
+      questions.find((item) => item.id === answer.questionId) ??
+      getQuestion(answer.questionId);
     const wordCount = countWords(answer.transcript);
     const spoken = answer.source === "voice";
     const hasTiming = spoken && answer.durationSec >= 3 && wordCount > 0;

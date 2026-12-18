@@ -42,7 +42,13 @@ export function LatestReport() {
               Estimated Band {formatBand(report.overall)} · {report.levelLabel}
             </p>
             <p className="mt-1 text-xs text-muted">
-              {report.mode === "quick" ? "Quick practice" : "Full mock test"}
+              {report.testTitle
+                ? `${report.testTitle} · ${
+                    report.mode === "quick" ? "Quick practice" : "Full mock"
+                  }`
+                : report.mode === "quick"
+                  ? "Quick practice"
+                  : "Full mock test"}
               {dateLabel ? ` · ${dateLabel}` : ""}
               {" · "}
               {report.source === "ai" ? "AI review" : "Practice estimate"}

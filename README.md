@@ -6,13 +6,16 @@ An IELTS-style speaking mock test. Answer seven timed questions across three par
 
 ## What it does
 
-- **Full mock test** — Part 1 interview (3 questions), Part 2 cue card (1 minute to prepare, up to 2 minutes to speak) and Part 3 discussion (3 questions).
+- **Full mock test** — Part 1 interview, Part 2 cue card (1 minute to prepare, up to 2 minutes to speak) and Part 3 discussion.
 - **Quick practice** — one question from each part when time is short.
+- **Many tests** — users pick a test on the setup screen. Each test is a full set of Part 1, Part 2 and Part 3 questions.
+- **Admin area** — `/admin` lets you add, edit, hide and delete tests, or import many tests from JSON.
 - **Voice answers** — timed recording with live captions where the browser supports them, audio playback, and an editable transcript before you save.
 - **Typing fallback** — type instead of speaking on any question. Typed-only reports leave pronunciation as "not assessed".
 - **Score report** — estimated overall band (0–9, 0.5 steps), CEFR level, four criterion scores, strengths, three practice tips with drills, and answer-by-answer notes and transcripts.
 - **Saved in this browser** — your latest report is kept on this device so you can return to it from the home page. No account is needed.
 - **Print or PDF** — "Download report" opens the browser print dialog with a print-friendly layout.
+- **Privacy and legal pages** — Privacy Policy, Terms of Use and About pages, a trademark disclaimer, an 18+ and voice-processing consent step before the test, and a microphone disclosure before recording.
 
 ## Tech stack
 
@@ -20,6 +23,7 @@ An IELTS-style speaking mock test. Answer seven timed questions across three par
 - Tailwind CSS 4
 - Deepgram (optional) for prerecorded speech-to-text
 - Baseten Model APIs (optional) for AI scoring
+- Postgres (optional) for test storage on a deployed site; local file storage in development
 - Browser `MediaRecorder` + SpeechRecognition (Chrome/Edge) for the no-key fallback
 
 ## Project structure
@@ -27,6 +31,8 @@ An IELTS-style speaking mock test. Answer seven timed questions across three par
 - `src/app/` — pages and thin API route handlers.
 - `src/components/home/` — landing page sections.
 - `src/components/test/` — test screens and answer panels. `TestExperience.tsx` owns state; child components render UI.
+- `src/components/admin/` — admin console and test editor.
+- `src/lib/tests/` — test schema, validation and storage (local JSON file or Postgres).
 - `src/components/report/` — report sections. `ReportView.tsx` composes them.
 - `src/lib/scoring/` — rule-based scoring pipeline, feedback copy, and report assembly.
 - `src/lib/ai/` — Baseten prompt, client, and response normalizer.
@@ -56,6 +62,12 @@ cp .env.example .env.local
 | `BASETEN_API_KEY` | AI examiner-style scoring and personalised feedback. Without it, the practice estimator runs. |
 | `BASETEN_MODEL_ID` | Optional. Defaults to `deepseek-ai/DeepSeek-V4.1-Flash-1017`. |
 | `BASETEN_API_URL` | Optional. Defaults to `https://inference.baseten.co/v1`. |
+| `ADMIN_PASSWORD` | Password for `/admin`. Required in production; local development uses `sayready-admin` when unset. |
+| `DATABASE_URL` | Postgres connection string for test storage and shared rate-limit counters. Optional locally (tests go to `data/tests.json`). Needed to save admin changes and keep shared limits on the deployed site. |
+| `DAILY_ASSESS_LIMIT` | Optional. Scored tests per IP per day. Defaults to `20`. |
+| `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
+| `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 
 Get keys from:
 
@@ -75,11 +87,16 @@ If Baseten is configured but a request fails or returns invalid data, the API fa
 
 Every report states whether it came from AI review or the practice estimator.
 
-## Privacy
+## Privacy and safety
 
-- Audio is sent to Deepgram only when `DEEPGRAM_API_KEY` is configured. Otherwise, browser speech recognition handles voice input.
+- Typing mode records no audio.
+- Live captions use the browser speech service (Chrome on-device recognition is tried first where supported). Recorded audio goes to our server for transcription; when `DEEPGRAM_API_KEY` is set, the server forwards it to Deepgram with `mip_opt_out=true` on every request. Our server handles audio in memory only, does not write it to disk and does not keep it after transcription. A temporary copy stays in the browser for playback until the answer is saved, re-recorded or the question is left.
 - Transcripts are sent to Baseten only when `BASETEN_API_KEY` is configured.
-- Reports are stored in `localStorage` under `sayready:v1:*`. There is no backend database and no analytics.
+- Reports are stored in `localStorage` under `sayready:v1:*`. Vercel Analytics is cookieless and only runs on Vercel.
+- Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
+- Users must confirm they are 18+ and agree to voice processing before starting a test. A microphone disclosure shows before each recording.
+- Per-IP daily limits apply to scoring and transcription. AI scoring has a hard monthly cap and falls back to the practice estimator when reached. Set a billing limit with your AI provider too.
+- All built-in practice questions are original SayReady questions.
 - Do not record other people's private information.
 
 ## Scripts
@@ -94,10 +111,18 @@ bun x tsc --noEmit  # typecheck
 
 ## API routes
 
+- `GET /api/tests` — returns the active tests for the test page.
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
-- `POST /api/assess` — JSON `{ mode: "full" | "quick", answers: AnswerRecord[] }`. Returns `{ report }`.
+- `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `{ report }`.
+- `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.
 
-Both routes keep API keys on the server.
+Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 429 when exceeded).
+
+## Deployment notes
+
+- `vercel.json` sets the function region to `sin1` (Singapore).
+- On the live site set `DATABASE_URL`, `ADMIN_PASSWORD` and the API keys you use. Also set `NEXT_PUBLIC_CONTACT_EMAIL` and confirm the legal pages (operator details and governing law).
+- The site works without `DEEPGRAM_API_KEY` or `BASETEN_API_KEY` using browser speech and the practice estimator.
 
 ## Known limits
 

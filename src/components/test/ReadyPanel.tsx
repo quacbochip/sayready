@@ -1,6 +1,7 @@
 "use client";
 
-import { Clock, Mic, Type } from "lucide-react";
+import Link from "next/link";
+import { Clock, Mic, ShieldCheck, Type } from "lucide-react";
 
 import type { Question } from "@/lib/questions";
 
@@ -59,6 +60,32 @@ export function ReadyPanel({
           {part === 2 ? "Up to 2 minutes" : `Up to ${answerSeconds} seconds`}{" "}
           · stops automatically
         </p>
+      </div>
+
+      <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-paper p-3.5 text-xs leading-relaxed text-muted ring-1 ring-line">
+        <ShieldCheck
+          size={15}
+          className="mt-0.5 shrink-0 text-accent"
+          aria-hidden
+        />
+        <span>
+          When you press the mic, you agree that your voice is recorded and
+          sent for transcription. Live captions use your browser&apos;s speech
+          service; Chrome tries on-device recognition first where supported.
+          For the final transcript, our server sends the recording to Deepgram
+          when Deepgram is configured, with data opt-out. Our server does not
+          keep your recording after transcription. A temporary copy stays in
+          your browser for playback, and it is deleted when you save the
+          answer, re-record, move on or leave the question. Only your
+          transcript is used for scoring. Do not record other people&apos;s
+          private information.{" "}
+          <Link
+            href="/privacy"
+            className="font-semibold text-ink/80 underline-offset-2 hover:underline"
+          >
+            Privacy Policy
+          </Link>
+        </span>
       </div>
 
       <div className="mt-4 flex justify-center">

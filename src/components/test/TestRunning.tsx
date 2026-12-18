@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Clock, X } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
+import { useExaminerVoice } from "@/hooks/useExaminerVoice";
 import {
   TEST_MODES,
   type Question,
@@ -15,6 +17,7 @@ import { TestProgress } from "./TestProgress";
 
 export interface TestRunningProps extends AnswerAreaProps {
   mode: TestMode;
+  testTitle?: string;
   questions: Question[];
   currentIndex: number;
   answeredCount: number;
@@ -24,6 +27,7 @@ export interface TestRunningProps extends AnswerAreaProps {
 /** Active test screen with progress, question card, and answer area. */
 export function TestRunning({
   mode,
+  testTitle,
   questions,
   question,
   currentIndex,
@@ -34,6 +38,22 @@ export function TestRunning({
   notes,
   ...answerAreaProps
 }: TestRunningProps) {
+  const { supported, speaking, speak, stop } = useExaminerVoice();
+  const [questionVisible, setQuestionVisible] = useState(false);
+
+  // The examiner reads each new question aloud. Questions stay hidden unless opened.
+  useEffect(() => {
+    if (!supported) return;
+    speak(question);
+  }, [question, supported, speak]);
+
+  // Stop the examiner voice before the microphone records.
+  useEffect(() => {
+    if (recorder.phase === "recording" || recorder.phase === "transcribing") {
+      stop();
+    }
+  }, [recorder.phase, stop]);
+
   const showNotes =
     question.part === 2 &&
     notes.trim() !== "" &&
@@ -48,9 +68,12 @@ export function TestRunning({
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <Logo compact />
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-xs font-medium text-muted ring-1 ring-line sm:inline-flex">
+            <span className="hidden max-w-[260px] items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-xs font-medium text-muted ring-1 ring-line sm:inline-flex">
               <Clock size={13} aria-hidden />
-              {TEST_MODES[mode].shortName} · {TEST_MODES[mode].minutes}
+              <span className="truncate">
+                {testTitle ? `${testTitle} · ` : ""}
+                {TEST_MODES[mode].shortName}
+              </span>
             </span>
             <button
               type="button"
@@ -78,6 +101,11 @@ export function TestRunning({
               question={question}
               notes={notes}
               showNotes={showNotes}
+              questionVisible={questionVisible}
+              speechSupported={supported}
+              examinerSpeaking={speaking}
+              onToggleQuestion={() => setQuestionVisible((current) => !current)}
+              onSpeak={() => (speaking ? stop() : speak(question))}
             />
           </div>
 

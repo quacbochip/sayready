@@ -215,5 +215,8 @@ export function normalizeAiReport(
     tips,
     answers: answerFeedback,
     stats: computeReportStats(answers),
+    ...(local.testId ? { testId: local.testId } : {}),
+    ...(local.testTitle ? { testTitle: local.testTitle } : {}),
+    ...(local.questions ? { questions: local.questions } : {}),
   };
 }

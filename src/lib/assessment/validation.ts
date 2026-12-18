@@ -1,5 +1,9 @@
-import { getQuestionsForMode, type TestMode } from "@/lib/questions";
+import "server-only";
+
+import type { Question, TestMode } from "@/lib/questions";
 import type { AnswerRecord, SttProvider } from "@/lib/types";
+import { quickQuestionsForTest } from "@/lib/tests/schema";
+import { getTest } from "@/lib/tests/store";
 
 const MAX_TRANSCRIPT_CHARS = 6000;
 const MAX_TOTAL_CHARS = 30_000;
@@ -13,6 +17,9 @@ const ALLOWED_STT: readonly SttProvider[] = [
 /** Validated input for the assessment endpoint. */
 export interface AssessmentRequest {
   mode: TestMode;
+  testId: string;
+  testTitle: string;
+  questions: Question[];
   answers: AnswerRecord[];
 }
 
@@ -71,61 +78,69 @@ function normalizeAnswer(item: Record<string, unknown>): AnswerRecord {
   };
 }
 
-/**
- * Validates a parsed JSON body for POST /api/assess.
- * Returns normalized answers in test order, or a status and error message.
- */
-export function validateAssessmentRequest(
-  body: unknown,
-): AssessmentValidationResult {
-  if (!isRecord(body)) return failure(400, "Send a valid JSON body.");
-
-  const mode = body.mode;
-  if (mode !== "full" && mode !== "quick") {
-    return failure(400, "Choose either the full mock test or quick practice.");
+function validateAnswers(
+  answers: unknown,
+  expectedIds: string[],
+): { ok: true; answers: AnswerRecord[] } | { ok: false; status: number; error: string } {
+  if (!Array.isArray(answers) || answers.length === 0) {
+    return { ok: false, status: 400, error: "Add at least one answer before scoring." };
   }
-  const testMode: TestMode = mode;
-
-  if (!Array.isArray(body.answers) || body.answers.length === 0) {
-    return failure(400, "Add at least one answer before scoring.");
-  }
-  if (body.answers.length > 10) {
-    return failure(400, "Too many answers.");
+  if (answers.length > expectedIds.length) {
+    return { ok: false, status: 400, error: "Too many answers." };
   }
 
-  const expected = getQuestionsForMode(testMode);
-  const expectedIds = expected.map((question) => question.id);
   const normalized: AnswerRecord[] = [];
   const seenIds = new Set<string>();
   let totalChars = 0;
 
-  for (const item of body.answers) {
+  for (const item of answers) {
     if (!isRecord(item)) {
-      return failure(400, "One of the answers is not valid.");
+      return {
+        ok: false,
+        status: 400,
+        error: "One of the answers is not valid.",
+      };
     }
     const questionId =
       typeof item.questionId === "string" ? item.questionId : "";
     if (!questionId || !expectedIds.includes(questionId)) {
-      return failure(400, "One of the questions is not part of this test.");
+      return {
+        ok: false,
+        status: 400,
+        error: "One of the questions is not part of this test.",
+      };
     }
     if (seenIds.has(questionId)) {
-      return failure(400, "Each question can only be answered once.");
+      return {
+        ok: false,
+        status: 400,
+        error: "Each question can only be answered once.",
+      };
     }
     seenIds.add(questionId);
 
     const answer = normalizeAnswer(item);
     if (!answer.transcript) {
-      return failure(400, "Every answer needs a transcript before scoring.");
+      return {
+        ok: false,
+        status: 400,
+        error: "Every answer needs a transcript before scoring.",
+      };
     }
     if (answer.transcript.length > MAX_TRANSCRIPT_CHARS) {
-      return failure(
-        400,
-        "One answer is too long. Keep answers under 6,000 characters.",
-      );
+      return {
+        ok: false,
+        status: 400,
+        error: "One answer is too long. Keep answers under 6,000 characters.",
+      };
     }
     totalChars += answer.transcript.length;
     if (totalChars > MAX_TOTAL_CHARS) {
-      return failure(413, "The combined answers are too long to score.");
+      return {
+        ok: false,
+        status: 413,
+        error: "The combined answers are too long to score.",
+      };
     }
     normalized.push(answer);
   }
@@ -134,7 +149,11 @@ export function validateAssessmentRequest(
     normalized.length !== expectedIds.length ||
     expectedIds.some((id) => !seenIds.has(id))
   ) {
-    return failure(400, "Please answer every question before scoring.");
+    return {
+      ok: false,
+      status: 400,
+      error: "Please answer every question before scoring.",
+    };
   }
 
   // Keep report feedback in test order.
@@ -145,12 +164,12 @@ export function validateAssessmentRequest(
     .map((id) => answersById.get(id))
     .filter((answer): answer is AnswerRecord => answer !== undefined);
 
-  return { ok: true, value: { mode: testMode, answers: ordered } };
+  return { ok: true, answers: ordered };
 }
 
 /**
- * Reads the JSON body from a Request and validates it for assessment.
- * Invalid JSON returns the same validation failure shape as bad fields.
+ * Reads and validates the JSON body for POST /api/assess.
+ * Loads the test from the store so admin-managed questions can be scored.
  */
 export async function parseAssessmentRequest(
   request: Request,
@@ -161,5 +180,51 @@ export async function parseAssessmentRequest(
   } catch {
     return failure(400, "Send a valid JSON body.");
   }
-  return validateAssessmentRequest(body);
+  if (!isRecord(body)) return failure(400, "Send a valid JSON body.");
+
+  const mode = body.mode;
+  if (mode !== "full" && mode !== "quick") {
+    return failure(400, "Choose either the full mock test or quick practice.");
+  }
+  const testMode: TestMode = mode;
+
+  const testId = typeof body.testId === "string" ? body.testId.trim() : "";
+  if (!testId) {
+    return failure(400, "Choose a test before starting.");
+  }
+
+  let test;
+  try {
+    test = await getTest(testId);
+  } catch (error) {
+    console.error(
+      "Could not load the test for scoring.",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+    return failure(503, "We could not load this test. Please try again.");
+  }
+  if (!test) {
+    return failure(400, "This test is no longer available. Pick another test.");
+  }
+
+  const questions =
+    testMode === "quick"
+      ? quickQuestionsForTest(test.questions)
+      : test.questions;
+  const expectedIds = questions.map((question) => question.id);
+  const checked = validateAnswers(body.answers, expectedIds);
+  if (!checked.ok) {
+    return failure(checked.status, checked.error);
+  }
+
+  return {
+    ok: true,
+    value: {
+      mode: testMode,
+      testId: test.id,
+      testTitle: test.title,
+      questions,
+      answers: checked.answers,
+    },
+  };
 }

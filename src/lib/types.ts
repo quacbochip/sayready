@@ -1,4 +1,4 @@
-import type { TestMode } from "./questions";
+import type { Question, TestMode } from "./questions";
 
 export type CriterionKey = "fluency" | "vocabulary" | "grammar" | "pronunciation";
 
@@ -57,6 +57,9 @@ export interface Report {
   tips: Tip[];
   answers: AnswerFeedback[];
   stats: ReportStats;
+  testId?: string;
+  testTitle?: string;
+  questions?: Question[];
   notice?: string;
 }
 
