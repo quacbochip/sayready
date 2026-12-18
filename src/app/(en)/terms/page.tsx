@@ -5,7 +5,7 @@ import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The rules for using SayReady speaking practice tests.",
+  description: "The rules for using SayThi speaking practice tests.",
 };
 
 export default function TermsPage() {
@@ -13,22 +13,22 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Legal"
       title="Terms of Use"
-      intro="These terms set out what SayReady is, what you agree to when you use it, and the limits of our service."
+      intro="These terms set out what SayThi is, what you agree to when you use it, and the limits of our service."
       updated={LEGAL_UPDATED}
     >
       <section>
-        <h2>Using SayReady</h2>
+        <h2>Using SayThi</h2>
         <p>
-          By using SayReady, you agree to these terms and our Privacy Policy. If
+          By using SayThi, you agree to these terms and our Privacy Policy. If
           you do not agree, do not use the app. You must be 18 years old or
-          older to use SayReady.
+          older to use SayThi.
         </p>
       </section>
 
       <section>
         <h2>What the service is</h2>
         <p>
-          SayReady is an independent practice tool for English speaking tests.
+          SayThi is an independent practice tool for English speaking tests.
           It is not affiliated with or endorsed by the British Council, IDP
           Education, or Cambridge University Press &amp; Assessment. IELTS is a
           registered trademark of its owners and is used only to describe the
@@ -74,7 +74,7 @@ export default function TermsPage() {
       <section>
         <h2>Availability and changes</h2>
         <p>
-          We run SayReady as a free service and may change, pause or stop any
+          We run SayThi as a free service and may change, pause or stop any
           part of it at any time. We try to keep the app available but do not
           promise that it will always work or be free of errors. Daily limits
           apply to keep the service fair for everyone.
@@ -94,8 +94,8 @@ export default function TermsPage() {
       <section>
         <h2>Intellectual property</h2>
         <p>
-          The SayReady name, design, text and practice questions belong to the
-          SayReady project or its licensors. Test names and trademarks belong
+          The SayThi name, design, text and practice questions belong to the
+          SayThi project or its licensors. Test names and trademarks belong
           to their owners.
         </p>
       </section>

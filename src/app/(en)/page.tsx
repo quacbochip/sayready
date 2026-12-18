@@ -10,7 +10,7 @@ import { TestFormatSection } from "@/components/home/TestFormatSection";
 import { LatestReport } from "@/components/LatestReport";
 import { SiteHeader } from "@/components/SiteHeader";
 
-/** Landing page for the SayReady IELTS-style speaking mock test. */
+/** Landing page for the SayThi IELTS-style speaking mock test. */
 export default function Home(): ReactElement {
   return (
     <>

@@ -6,7 +6,7 @@ import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How SayReady handles voice recordings, transcripts, scores and limited technical data.",
+    "How SayThi handles voice recordings, transcripts, scores and limited technical data.",
 };
 
 export default function PrivacyPage() {
@@ -14,13 +14,13 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Legal"
       title="Privacy Policy"
-      intro="This policy explains what SayReady collects when you practise a speaking test, where your voice goes, and how to delete your data."
+      intro="This policy explains what SayThi collects when you practise a speaking test, where your voice goes, and how to delete your data."
       updated={LEGAL_UPDATED}
     >
       <section>
         <h2>Who we are</h2>
         <p>
-          SayReady is an independent speaking practice tool. For privacy
+          SayThi is an independent speaking practice tool. For privacy
           questions or data requests, contact{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Children</h2>
         <p>
-          SayReady is for people aged 18 or older. It is not directed to
+          SayThi is for people aged 18 or older. It is not directed to
           children. Do not use it if you are under 18.
         </p>
       </section>
@@ -146,7 +146,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             Clear your report and transcripts in this browser: open your
-            browser settings and delete site data for SayReady.
+            browser settings and delete site data for SayThi.
           </li>
           <li>
             Use typing mode on any question if you do not want to record your

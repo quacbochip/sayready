@@ -37,6 +37,9 @@ export function HomeFooter(): ReactElement {
             <Link href="/#scoring" className="transition-colors hover:text-ink">
               Scoring
             </Link>
+            <Link href="/guides" className="transition-colors hover:text-ink">
+              Hướng dẫn
+            </Link>
             <Link href="/about" className="transition-colors hover:text-ink">
               About
             </Link>

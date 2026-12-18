@@ -5,7 +5,8 @@ import path from "node:path";
 
 import { getPool, hasDatabase } from "@/lib/db";
 
-import { createDefaultTest, type PracticeTest } from "./schema";
+import { BUILTIN_SEED_VERSION, createBuiltInTests } from "./builtinTests";
+import type { PracticeTest } from "./schema";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "tests.json");
@@ -28,6 +29,12 @@ async function ensureSchema(): Promise<void> {
           id text PRIMARY KEY,
           data jsonb NOT NULL,
           created_at timestamptz NOT NULL DEFAULT now()
+        )
+      `);
+      await getPool().query(`
+        CREATE TABLE IF NOT EXISTS sayready_meta (
+          key text PRIMARY KEY,
+          value text NOT NULL
         )
       `);
     })().catch((error) => {
@@ -70,37 +77,63 @@ async function writeFileTests(tests: PracticeTest[]): Promise<void> {
   }
 }
 
-async function seedDatabase(): Promise<void> {
-  const seed = createDefaultTest();
+/** Adds new built-in tests once per database, without touching admin edits. */
+async function seedDatabaseOnce(): Promise<void> {
+  const result = await getPool().query<{ value: string }>(
+    "SELECT value FROM sayready_meta WHERE key = $1",
+    ["builtin_tests_version"],
+  );
+  const current = Number(result.rows[0]?.value ?? "0");
+  if (current >= Number(BUILTIN_SEED_VERSION)) return;
+
+  for (const seed of createBuiltInTests()) {
+    await getPool().query(
+      `INSERT INTO sayready_tests (id, data) VALUES ($1, $2::jsonb)
+       ON CONFLICT (id) DO NOTHING`,
+      [seed.id, JSON.stringify(seed)],
+    );
+  }
   await getPool().query(
-    `INSERT INTO sayready_tests (id, data) VALUES ($1, $2::jsonb)
-     ON CONFLICT (id) DO NOTHING`,
-    [seed.id, JSON.stringify(seed)],
+    `INSERT INTO sayready_meta (key, value) VALUES ($1, $2)
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    ["builtin_tests_version", BUILTIN_SEED_VERSION],
   );
 }
 
-/** Lists every test, including hidden ones. Seeds the default test on first use. */
+/** True when the file holds only the old single default test. */
+function isLegacyFileSeed(tests: PracticeTest[]): boolean {
+  return tests.length === 1 && tests[0]?.id === "default";
+}
+
+/** Lists every test, including hidden ones. Seeds the built-in tests on first use. */
 export async function listTests(): Promise<PracticeTest[]> {
   if (hasDatabase()) {
     await ensureSchema();
+    await seedDatabaseOnce();
     const result = await getPool().query<{ data: PracticeTest }>(
       "SELECT data FROM sayready_tests ORDER BY created_at ASC",
     );
-    if (result.rows.length === 0) {
-      await seedDatabase();
-      return [createDefaultTest()];
-    }
     return result.rows.map((row) => row.data).filter(isStoredTest);
   }
 
   const stored = await readFileTests();
-  if (stored !== null) return stored;
+  if (stored !== null) {
+    if (!isLegacyFileSeed(stored)) return stored;
+    // Upgrade the old local file once so the new built-in tests show up.
+    const upgraded = createBuiltInTests(stored[0].createdAt);
+    try {
+      await writeFileTests(upgraded);
+    } catch {
+      // Read-only hosts still serve the tests from memory.
+    }
+    return upgraded;
+  }
 
-  const seed = [createDefaultTest()];
+  const seed = createBuiltInTests();
   try {
     await writeFileTests(seed);
   } catch {
-    // Read-only hosts still serve the built-in test until a database is set.
+    // Read-only hosts still serve the built-in tests until a database is set.
   }
   return seed;
 }
@@ -135,7 +168,13 @@ export async function saveTest(test: PracticeTest): Promise<void> {
     return;
   }
 
-  const tests = (await readFileTests()) ?? [createDefaultTest()];
+  const stored = await readFileTests();
+  const tests =
+    stored === null
+      ? createBuiltInTests()
+      : isLegacyFileSeed(stored)
+        ? createBuiltInTests(stored[0].createdAt)
+        : stored;
   const index = tests.findIndex((item) => item.id === test.id);
   if (index >= 0) tests[index] = test;
   else tests.push(test);

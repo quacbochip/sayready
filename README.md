@@ -1,8 +1,8 @@
-# SayReady
+# SayThi
 
 An IELTS-style speaking mock test. Answer seven timed questions across three parts by voice (or typing), then get an estimated band score on four criteria plus concrete tips to improve.
 
-> SayReady is an independent practice tool. It is not affiliated with or endorsed by IELTS, the British Council, IDP, or Cambridge University Press & Assessment. Band scores are practice estimates, not official results.
+> SayThi is an independent practice tool. It is not affiliated with or endorsed by IELTS, the British Council, IDP, or Cambridge University Press & Assessment. Band scores are practice estimates, not official results.
 
 ## What it does
 
@@ -96,7 +96,7 @@ Every report states whether it came from AI review or the practice estimator.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
 - Users must confirm they are 18+ and agree to voice processing before starting a test. A microphone disclosure shows before each recording.
 - Per-IP daily limits apply to scoring and transcription. AI scoring has a hard monthly cap and falls back to the practice estimator when reached. Set a billing limit with your AI provider too.
-- All built-in practice questions are original SayReady questions.
+- All built-in practice questions are original SayThi questions.
 - Do not record other people's private information.
 
 ## Scripts

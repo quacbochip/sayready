@@ -5,7 +5,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       href="/"
-      aria-label="SayReady home"
+      aria-label="SayThi home"
       className="group inline-flex items-center gap-2.5 rounded-xl"
     >
       <span
@@ -20,7 +20,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           compact ? "text-[1.35rem]" : "text-[1.55rem]"
         }`}
       >
-        SayReady<span className="text-accent">.</span>
+        SayThi<span className="text-accent">.</span>
       </span>
     </Link>
   );

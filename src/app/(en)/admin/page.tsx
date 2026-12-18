@@ -4,7 +4,7 @@ import { AdminConsole } from "@/components/admin/AdminConsole";
 
 export const metadata: Metadata = {
   title: "Admin",
-  description: "Manage speaking practice tests for SayReady.",
+  description: "Manage speaking practice tests for SayThi.",
   robots: { index: false, follow: false },
 };
 

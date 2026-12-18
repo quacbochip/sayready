@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "What SayReady is, how it works, and how to contact the team.",
+    "What SayThi is, how it works, and how to contact the team.",
 };
 
 export default function AboutPage() {
@@ -14,10 +14,10 @@ export default function AboutPage() {
     <LegalPage
       eyebrow="About"
       title="Practice that tells you what to fix next."
-      intro="SayReady is an independent project for English speaking practice. It gives you a realistic three-part mock test and clear feedback in a few minutes."
+      intro="SayThi is an independent project for English speaking practice. It gives you a realistic three-part mock test and clear feedback in a few minutes."
     >
       <section>
-        <h2>What SayReady does</h2>
+        <h2>What SayThi does</h2>
         <p>
           You answer speaking questions by voice or by typing. You get an
           estimated band on four IELTS-style criteria, answer-by-answer notes,
@@ -41,11 +41,11 @@ export default function AboutPage() {
           </li>
           <li>
             <strong>Original practice questions.</strong> Our built-in
-            questions are written for SayReady and are not copied from
+            questions are written for SayThi and are not copied from
             published test papers.
           </li>
           <li>
-            <strong>Independent.</strong> SayReady is not affiliated with the
+            <strong>Independent.</strong> SayThi is not affiliated with the
             British Council, IDP Education, or Cambridge University Press &amp;
             Assessment.
           </li>
