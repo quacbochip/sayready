@@ -5,7 +5,12 @@ import { isRecord } from "./guards";
 
 const DEFAULT_BASE_URL = "https://inference.baseten.co/v1";
 const DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
-const REQUEST_TIMEOUT_MS = 70_000;
+// The model reasons by default. A long reasoning pass pushed scoring past the
+// old 70s timeout, so keep reasoning short and cap its token budget.
+const REASONING_EFFORT = "low";
+const REASONING_MAX_TOKENS = 800;
+const MAX_OUTPUT_TOKENS = 4000;
+const REQUEST_TIMEOUT_MS = 45_000;
 
 interface StatusError extends Error {
   status?: number;
@@ -80,7 +85,9 @@ export async function requestAssessment(
         { role: "user", content: payload },
       ],
       temperature: 0.2,
-      max_tokens: 7000,
+      max_tokens: MAX_OUTPUT_TOKENS,
+      reasoning_effort: REASONING_EFFORT,
+      reasoning: { max_tokens: REASONING_MAX_TOKENS },
       response_format: format,
     }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

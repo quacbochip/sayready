@@ -73,7 +73,11 @@ export async function generateAssessmentReport(
     return await dependencies.assessWithAi(mode, answers, context);
   } catch (error) {
     const name = error instanceof Error ? error.name : "UnknownError";
-    console.error("AI assessment failed; using the practice estimator.", name);
+    const message =
+      error instanceof Error ? error.message.slice(0, 200) : "Unknown error";
+    console.error(
+      `AI assessment failed; using the practice estimator. ${name}: ${message}`,
+    );
     return dependencies.buildPracticeReport(
       mode,
       answers,
