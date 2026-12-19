@@ -119,3 +119,32 @@ export async function requestAssessment(
   }
   return extractJson(content);
 }
+
+/** Temporary diagnostics: sends a tiny request and reports status and timing. */
+export async function diagnoseBaseten(): Promise<string> {
+  const apiKey = process.env.BASETEN_API_KEY?.trim();
+  const model = process.env.BASETEN_MODEL_ID?.trim() || DEFAULT_MODEL;
+  const url = `${resolveBaseUrl()}/chat/completions`;
+  const started = Date.now();
+  if (!apiKey) return "diagnose: no API key";
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "user", content: "Reply with the word OK." }],
+        max_tokens: 5,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const text = await response.text();
+    return `diagnose: status=${response.status} ms=${Date.now() - started} url=${url} model=${model} body=${text.slice(0, 160)}`;
+  } catch (error) {
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
+    return `diagnose: error=${detail} ms=${Date.now() - started} url=${url} model=${model}`;
+  }
+}

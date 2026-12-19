@@ -1,6 +1,10 @@
 import "server-only";
 
-import { assessWithAi, isAiScoringConfigured } from "@/lib/ai";
+import {
+  assessWithAi,
+  diagnoseBaseten,
+  isAiScoringConfigured,
+} from "@/lib/ai";
 import type { TestMode } from "@/lib/questions";
 import {
   consumeLimit,
@@ -87,6 +91,7 @@ export async function generateAssessmentReport(
       `AI assessment failed; using the practice estimator. ${name}: ${message}`,
     );
     lastAiError = `${name}: ${message}`;
+    lastAiError += ` | ${await diagnoseBaseten()}`;
     return dependencies.buildPracticeReport(
       mode,
       answers,
