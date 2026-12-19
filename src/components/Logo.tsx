@@ -15,14 +15,14 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     >
       <span
         className={`grid place-items-center rounded-[13px] bg-ink text-paper transition-transform duration-200 group-hover:-rotate-6 ${
-          compact ? "h-8 w-8" : "h-9 w-9"
+          compact ? "h-8 w-8" : "h-8 w-8 sm:h-9 sm:w-9"
         }`}
       >
         <AudioLines size={compact ? 16 : 18} strokeWidth={2.4} aria-hidden />
       </span>
       <span
         className={`font-display font-semibold leading-none tracking-[-0.025em] text-ink ${
-          compact ? "text-[1.35rem]" : "text-[1.55rem]"
+          compact ? "text-[1.35rem]" : "text-[1.35rem] sm:text-[1.55rem]"
         }`}
       >
         SayThi<span className="text-accent">.</span>

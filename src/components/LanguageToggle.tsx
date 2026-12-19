@@ -25,7 +25,7 @@ export function LanguageToggle({ dark = false }: { dark?: boolean }) {
             type="button"
             onClick={() => setLang(option)}
             aria-pressed={active}
-            className={`rounded-full px-2.5 py-1 transition-colors ${
+            className={`rounded-full px-3 py-1.5 transition-colors ${
               active
                 ? "bg-ink text-paper"
                 : dark

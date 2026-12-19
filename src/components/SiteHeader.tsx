@@ -13,7 +13,7 @@ export function SiteHeader() {
   const { t } = useI18n();
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8">
         <Logo />
         <nav
           aria-label={t("nav.main")}
@@ -37,11 +37,11 @@ export function SiteHeader() {
           <LanguageToggle />
           <Link
             href="/test"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-all hover:bg-ink-2 sm:px-5"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-3.5 py-2.5 text-sm font-semibold text-paper transition-all hover:bg-ink-2 sm:px-5"
           >
             <span className="sm:hidden">{t("nav.startTest")}</span>
             <span className="hidden sm:inline">{t("nav.startTestLong")}</span>
-            <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
+            <ArrowRight size={15} strokeWidth={2.2} aria-hidden className="hidden sm:block" />
           </Link>
         </div>
       </div>

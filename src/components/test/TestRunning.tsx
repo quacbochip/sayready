@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock, X } from "lucide-react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -43,6 +43,22 @@ export function TestRunning({
   const { t } = useI18n();
   const { supported, speaking, speak, stop } = useExaminerVoice();
   const [questionVisible, setQuestionVisible] = useState(false);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const prevIndexRef = useRef(currentIndex);
+  const prevPanelRef = useRef(`${step}:${recorder.phase}`);
+
+  // On phones, scroll the answer panel into view when its state changes, so
+  // the stop button or the transcript is not left below the screen.
+  useEffect(() => {
+    const panel = `${step}:${recorder.phase}`;
+    const questionChanged = prevIndexRef.current !== currentIndex;
+    prevIndexRef.current = currentIndex;
+    const panelChanged = prevPanelRef.current !== panel;
+    prevPanelRef.current = panel;
+    if (questionChanged || !panelChanged) return;
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [currentIndex, step, recorder.phase]);
 
   // The examiner reads each new question aloud. Questions stay hidden unless opened.
   useEffect(() => {
@@ -113,7 +129,7 @@ export function TestRunning({
             <button
               type="button"
               onClick={onQuit}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
             >
               <X size={14} aria-hidden />
               {t("run.quit")}
@@ -144,7 +160,7 @@ export function TestRunning({
             />
           </div>
 
-          <div>
+          <div ref={answerRef} className="scroll-mt-20">
             <AnswerArea
               question={question}
               step={step}

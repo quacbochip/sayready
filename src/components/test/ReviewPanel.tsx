@@ -64,14 +64,7 @@ export function ReviewPanel({
         />
       ) : null}
 
-      {error ? (
-        <>
-          <p role="alert" className="mb-2 text-sm font-semibold text-accent">
-            {t("rec.micError")}
-          </p>
-          <ErrorCallout message={error} />
-        </>
-      ) : null}
+      {error ? <ErrorCallout message={error} /> : null}
 
       <label htmlFor="review-transcript" className="sr-only">
         {t("review.transcriptAria")}
@@ -82,7 +75,7 @@ export function ReviewPanel({
         onChange={(event) => onTranscriptChange(event.target.value)}
         rows={7}
         placeholder={t("review.placeholder")}
-        className="w-full resize-y rounded-2xl border-0 bg-cream p-4 text-[15px] leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
+        className="w-full resize-y rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
         <span>

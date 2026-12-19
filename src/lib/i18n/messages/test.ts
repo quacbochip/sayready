@@ -10,7 +10,6 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["setup.loading", "Loading tests…", "Đang tải bộ đề…"],
   ["setup.tryAgain", "Try again", "Thử lại"],
   ["setup.noTests", "No tests are open right now. Please check again later.", "Hiện chưa có bộ đề nào. Vui lòng quay lại sau."],
-  ["setup.optionTitle", "{title} ({count} questions)", "{title} ({count} câu hỏi)"],
   ["setup.defaultSummary", "A speaking mock test in three parts.", "Bài thi nói thử gồm 3 phần."],
   ["setup.questionCount", "{count} questions", "{count} câu hỏi"],
   ["setup.testsAvailable", "{count} tests available", "Có {count} bộ đề"],

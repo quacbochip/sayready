@@ -78,7 +78,7 @@ export function PrepPanel({
         rows={4}
         maxLength={500}
         placeholder={t("prep.notesPlaceholder")}
-        className="mt-2 w-full resize-none rounded-2xl border-0 bg-cream p-4 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
+        className="mt-2 w-full resize-none rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-5 flex flex-col gap-2.5">
         <button

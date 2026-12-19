@@ -84,7 +84,7 @@ export function EmailReportCard({ report }: { report: Report }) {
             if (status !== "sending") setStatus("idle");
           }}
           placeholder={t("report.emailPlaceholder")}
-          className="w-full flex-1 rounded-full border-0 bg-paper px-4 py-3 text-sm text-ink ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent sm:max-w-sm"
+          className="w-full flex-1 rounded-full border-0 bg-paper px-4 py-3 text-base text-ink ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent sm:max-w-sm"
         />
         <button
           type="submit"

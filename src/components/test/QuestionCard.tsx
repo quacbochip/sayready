@@ -25,7 +25,7 @@ export interface QuestionCardProps {
 }
 
 const CARD_BTN =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream";
+  "inline-flex items-center justify-center gap-1.5 rounded-full bg-white/70 px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream";
 
 /** Question or Part 2 cue card. Hidden by default; the examiner reads it aloud. */
 export function QuestionCard({

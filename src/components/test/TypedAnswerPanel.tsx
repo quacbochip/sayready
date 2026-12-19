@@ -49,7 +49,7 @@ export function TypedAnswerPanel({
         maxLength={6000}
         placeholder={t("typed.placeholder")}
         autoFocus
-        className="mt-4 w-full resize-y rounded-2xl border-0 bg-cream p-4 text-[15px] leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
+        className="mt-4 w-full resize-y rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
         <span>{t("typed.wordCount", { count: countWords(text) })}</span>

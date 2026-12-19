@@ -148,14 +148,11 @@ export function TestSetup({
                       id="test-select"
                       value={selectedTest?.id ?? ""}
                       onChange={(event) => onSelectTest(event.target.value)}
-                      className="mt-3 w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-[15px] font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
+                      className="mt-3 w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-base font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
                     >
                       {tests.map((test) => (
                         <option key={test.id} value={test.id}>
-                          {t("setup.optionTitle", {
-                            title: test.title,
-                            count: test.questions.length,
-                          })}
+                          {test.title}
                         </option>
                       ))}
                     </select>
@@ -268,7 +265,7 @@ export function TestSetup({
                     type="checkbox"
                     checked={voiceConsent}
                     onChange={(event) => setVoiceConsent(event.target.checked)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-ink"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-ink"
                   />
                   <span>
                     {t("setup.consentBefore")}{" "}
