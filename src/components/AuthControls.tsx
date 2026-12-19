@@ -22,7 +22,7 @@ function ClerkControls() {
         captureEvent("sign_in_clicked", { place: "header" });
         openSignIn();
       }}
-      className="rounded-full px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream"
+      className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream sm:inline-flex"
     >
       {t("nav.signIn")}
     </button>

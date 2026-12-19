@@ -37,7 +37,7 @@ export function SiteHeader() {
           <LanguageToggle />
           <Link
             href="/test"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-all hover:bg-ink-2 sm:px-5"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-all hover:bg-ink-2 sm:px-5"
           >
             <span className="sm:hidden">{t("nav.startTest")}</span>
             <span className="hidden sm:inline">{t("nav.startTestLong")}</span>
