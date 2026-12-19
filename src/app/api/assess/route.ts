@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { generateAssessmentReport } from "@/lib/assessment/service";
+import {
+  generateAssessmentReport,
+  getLastAiError,
+} from "@/lib/assessment/service";
 import { parseAssessmentRequest } from "@/lib/assessment/validation";
 import {
   clientIdentifier,
@@ -43,5 +46,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       lang: parsed.value.lang,
     },
   );
-  return NextResponse.json({ report });
+  const response = NextResponse.json({ report });
+  const aiError = getLastAiError();
+  if (aiError) {
+    response.headers.set("X-SayThi-AI-Debug", aiError.slice(0, 200));
+  }
+  return response;
 }

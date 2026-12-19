@@ -34,6 +34,13 @@ const defaultDependencies: AssessmentDependencies = {
   buildPracticeReport,
 };
 
+let lastAiError = "";
+
+/** Temporary diagnostics: last AI scoring error for the response header. */
+export function getLastAiError(): string {
+  return lastAiError;
+}
+
 /**
  * Generates a report with AI scoring when configured.
  * Falls back to the practice estimator with a notice when AI scoring fails.
@@ -70,6 +77,7 @@ export async function generateAssessmentReport(
   }
 
   try {
+    lastAiError = "";
     return await dependencies.assessWithAi(mode, answers, context);
   } catch (error) {
     const name = error instanceof Error ? error.name : "UnknownError";
@@ -78,6 +86,7 @@ export async function generateAssessmentReport(
     console.error(
       `AI assessment failed; using the practice estimator. ${name}: ${message}`,
     );
+    lastAiError = `${name}: ${message}`;
     return dependencies.buildPracticeReport(
       mode,
       answers,
