@@ -1,10 +1,6 @@
 import "server-only";
 
-import {
-  assessWithAi,
-  diagnoseBaseten,
-  isAiScoringConfigured,
-} from "@/lib/ai";
+import { assessWithAi, isAiScoringConfigured } from "@/lib/ai";
 import type { TestMode } from "@/lib/questions";
 import {
   consumeLimit,
@@ -37,13 +33,6 @@ const defaultDependencies: AssessmentDependencies = {
   assessWithAi,
   buildPracticeReport,
 };
-
-let lastAiError = "";
-
-/** Temporary diagnostics: last AI scoring error for the response header. */
-export function getLastAiError(): string {
-  return lastAiError;
-}
 
 /**
  * Generates a report with AI scoring when configured.
@@ -81,7 +70,6 @@ export async function generateAssessmentReport(
   }
 
   try {
-    lastAiError = "";
     return await dependencies.assessWithAi(mode, answers, context);
   } catch (error) {
     const name = error instanceof Error ? error.name : "UnknownError";
@@ -90,8 +78,7 @@ export async function generateAssessmentReport(
     console.error(
       `AI assessment failed; using the practice estimator. ${name}: ${message}`,
     );
-    lastAiError = `${name}: ${message}`;
-    lastAiError += ` | ${await diagnoseBaseten()}`;
+
     return dependencies.buildPracticeReport(
       mode,
       answers,

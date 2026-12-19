@@ -13,10 +13,7 @@ import {
 } from "./assessment-prompt";
 import { requestAssessment } from "./baseten-client";
 
-export {
-  diagnoseBaseten,
-  isAiScoringConfigured,
-} from "./baseten-client";
+export { isAiScoringConfigured } from "./baseten-client";
 
 function getErrorStatus(error: unknown): number | undefined {
   if (typeof error !== "object" || error === null || !("status" in error)) {
