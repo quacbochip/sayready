@@ -24,6 +24,7 @@ import type {
 import { AnswersSection } from "./report/AnswersSection";
 import { CoachTakeCard } from "./report/CoachTakeCard";
 import { CriteriaBreakdownSection } from "./report/CriteriaBreakdownSection";
+import { EmailReportCard } from "./report/EmailReportCard";
 import { PracticePlanSection } from "./report/PracticePlanSection";
 import { ReportBottomCta } from "./report/ReportBottomCta";
 import { ReportFooterNote } from "./report/ReportFooterNote";
@@ -171,6 +172,7 @@ export function ReportView({
         />
         <ReportFooterNote message={methodNote(report, t)} />
         <SaveReportPrompt />
+        <EmailReportCard report={report} />
         <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
           <p>{t("footer.trademark")}</p>
           <p className="no-print">

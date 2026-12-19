@@ -2,8 +2,46 @@
 
 import { useState } from "react";
 import { Bookmark, Info } from "lucide-react";
+import { useAuth, useClerk } from "@clerk/nextjs";
 
+import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
+
+const CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+function ClerkSaveActions({ onLater }: { onLater: () => void }) {
+  const { t } = useI18n();
+  const { isLoaded, isSignedIn } = useAuth();
+  const { openSignIn } = useClerk();
+
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+      {isLoaded && isSignedIn ? (
+        <span className="rounded-full bg-paper px-4 py-3 text-sm font-semibold text-ink ring-1 ring-line">
+          {t("report.accountConnected")}
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            captureEvent("sign_in_clicked", { place: "save_prompt" });
+            openSignIn();
+          }}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
+        >
+          {t("report.googleLogin")}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onLater}
+        className="inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream"
+      >
+        {t("report.later")}
+      </button>
+    </div>
+  );
+}
 
 /**
  * Optional save prompt shown only after the full report.
@@ -28,22 +66,26 @@ export function SaveReportPrompt() {
             {t("report.savedPromptBody")}
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowLoginNotice(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
-          >
-            {t("report.googleLogin")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setDismissed(true)}
-            className="inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream"
-          >
-            {t("report.later")}
-          </button>
-        </div>
+        {CLERK_ENABLED ? (
+          <ClerkSaveActions onLater={() => setDismissed(true)} />
+        ) : (
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowLoginNotice(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
+            >
+              {t("report.googleLogin")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              className="inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream"
+            >
+              {t("report.later")}
+            </button>
+          </div>
+        )}
       </div>
       {showLoginNotice ? (
         <p

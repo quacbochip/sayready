@@ -51,7 +51,23 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>No account needed.</strong> We do not ask for your name,
-            phone number or payment details.
+            phone number or payment details. If you choose to sign in, Clerk
+            handles the sign-in and shares your email address and name with
+            us. Sign-in is optional.
+          </li>
+          <li>
+            <strong>Analytics and error reports.</strong> When enabled, we use
+            PostHog to count page views and test events (test started, test
+            completed, report emailed, sign-in clicked). We do not send your
+            transcripts or answers to PostHog. When enabled, Sentry receives
+            error reports and technical details such as browser type and the
+            page address where an error occurred. Both stay off when not
+            configured.
+          </li>
+          <li>
+            <strong>Report email.</strong> If you ask us to email your report,
+            we use Resend to send it to the address you enter. We do not keep
+            that address for other uses.
           </li>
         </ul>
       </section>
@@ -131,8 +147,10 @@ export default function PrivacyPage() {
         <p>
           We do not sell your personal data. We share data only with the
           service providers named above (hosting on Render, database on
-          Supabase, speech recognition on Deepgram and AI scoring through
-          Baseten) to run the app, or when the law requires it.
+          Supabase, speech recognition on Deepgram, AI scoring through
+          Baseten, sign-in on Clerk, analytics on PostHog, error monitoring on
+          Sentry and email delivery on Resend, when each is enabled) to run the
+          app, or when the law requires it.
         </p>
       </section>
 

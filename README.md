@@ -23,6 +23,7 @@ An IELTS-style speaking mock test. Answer seven timed questions across three par
 - Tailwind CSS 4
 - Deepgram (optional) for prerecorded speech-to-text
 - Baseten Model APIs (optional) for AI scoring
+- Clerk (optional) for sign-in, PostHog (optional) for product analytics, Sentry (optional) for error reports, Resend (optional) for emailing the report
 - Postgres (optional) for test storage on a deployed site; local file storage in development
 - Browser `MediaRecorder` + SpeechRecognition (Chrome/Edge) for the no-key fallback
 
@@ -68,6 +69,11 @@ cp .env.example .env.local
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed` and `sign_in_clicked`). Without a token, nothing is sent. |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN` | Optional. Enables Sentry error reporting in the browser and on the server. Without a DSN, nothing is sent. |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional. Uploads source maps during a build. Error reporting works without them. |
+| `RESEND_API_KEY`, `RESEND_FROM` | Optional. Enables the "Email me this report" form on the report page. `RESEND_FROM` must use a domain verified in Resend. Without a key the API returns `email_unavailable`. |
 
 Get keys from:
 
@@ -92,7 +98,8 @@ Every report states whether it came from AI review or the practice estimator.
 - Typing mode records no audio.
 - Live captions use the browser speech service (Chrome on-device recognition is tried first where supported). Recorded audio goes to our server for transcription; when `DEEPGRAM_API_KEY` is set, the server forwards it to Deepgram with `mip_opt_out=true` on every request. Our server handles audio in memory only, does not write it to disk and does not keep it after transcription. A temporary copy stays in the browser for playback until the answer is saved, re-recorded or the question is left.
 - Transcripts are sent to Baseten only when `BASETEN_API_KEY` is configured.
-- Reports are stored in `localStorage` under `sayready:v1:*`. Vercel Analytics is cookieless and only runs on Vercel.
+- Reports are stored in `localStorage` under `sayready:v1:*`.
+- When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
 - Users must confirm they are 18+ and agree to voice processing before starting a test. A microphone disclosure shows before each recording.
 - Per-IP daily limits apply to scoring and transcription. AI scoring has a hard monthly cap and falls back to the practice estimator when reached. Set a billing limit with your AI provider too.
@@ -114,6 +121,7 @@ bun x tsc --noEmit  # typecheck
 - `GET /api/tests` — returns the active tests for the test page.
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `{ report }`.
+- `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day.
 - `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.
 
 Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 429 when exceeded).
@@ -131,7 +139,7 @@ Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 42
 - Render asks for the values of `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `DEEPGRAM_API_KEY` and `BASETEN_API_KEY` when you create the service. The last two are optional.
 - Set `NEXT_PUBLIC_SITE_URL` with `https://`, for example `https://saythi.vizy-ai.com`. Set it and `NEXT_PUBLIC_CONTACT_EMAIL` before the first build. They are fixed at build time, so run a new deploy after you change them.
 - Use a Postgres connection URL for `DATABASE_URL`. On Render Postgres, use the internal database URL. On Supabase, open Project Settings → Database → Connection string and copy the **Session pooler** URI (port 5432) or **Transaction pooler** URI (port 6543). Use the pooler host, not the direct host. Do not use the Supabase anon or service_role keys. Without `DATABASE_URL`, tests go to `data/tests.json` and are lost on each deploy.
-- `vercel.json` and Vercel Analytics do nothing on Render.
+- `vercel.json` does nothing on Render.
 - The blueprint uses the free plan. Free services sleep after 15 minutes with no traffic. Use a paid plan for real users.
 
 ## Known limits

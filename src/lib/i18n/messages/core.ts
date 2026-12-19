@@ -6,6 +6,7 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["nav.scoring", "Scoring", "Cách chấm điểm"],
   ["nav.myReport", "My report", "Báo cáo của tôi"],
   ["nav.startTest", "Start test", "Thi thử"],
+  ["nav.signIn", "Sign in", "Đăng nhập"],
   ["nav.startTestLong", "Start a mock test", "Bắt đầu thi thử"],
   ["nav.main", "Main navigation", "Điều hướng chính"],
   ["nav.footer", "Footer navigation", "Điều hướng chân trang"],

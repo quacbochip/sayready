@@ -1,6 +1,7 @@
 import "server-only";
 
 import { assessWithAi, isAiScoringConfigured } from "@/lib/ai";
+import { captureServerError } from "@/lib/observability";
 import type { TestMode } from "@/lib/questions";
 import {
   consumeLimit,
@@ -78,6 +79,7 @@ export async function generateAssessmentReport(
     console.error(
       `AI assessment failed; using the practice estimator. ${name}: ${message}`,
     );
+    captureServerError(error, { area: "assessWithAi", mode });
 
     return dependencies.buildPracticeReport(
       mode,

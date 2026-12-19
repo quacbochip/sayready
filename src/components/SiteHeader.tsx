@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { AuthControls } from "@/components/AuthControls";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -32,6 +33,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
+          <AuthControls />
           <LanguageToggle />
           <Link
             href="/test"

@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
+import { captureEvent } from "@/lib/analytics";
 import { saveStoredReport } from "@/lib/report-store";
 import type { AnswerRecord, Report } from "@/lib/types";
 
@@ -189,6 +190,11 @@ export function TestExperience() {
     setGradingStep(0);
     resetQuestionState(questions[0]);
     setStage("running");
+    captureEvent("test_started", {
+      mode: selectedMode,
+      testId: test.id,
+      questionCount: questions.length,
+    });
     window.scrollTo(0, 0);
   };
 
@@ -246,6 +252,12 @@ export function TestExperience() {
       if (!saved) {
         throw new Error(t("error.saveReport"));
       }
+      captureEvent("test_completed", {
+        mode,
+        source: data.report.source,
+        overall: data.report.overall,
+        questionCount: finalAnswers.length,
+      });
       router.push("/report");
     } catch (error) {
       setGradingError(gradingErrorMessage(error, t));
