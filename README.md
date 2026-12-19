@@ -121,7 +121,7 @@ bun x tsc --noEmit  # typecheck
 - `GET /api/tests` — returns the active tests for the test page.
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `{ report }`.
-- `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day.
+- `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day. On a 502, `code` is one of `email_sender_domain_unverified`, `email_recipient_not_allowed`, `email_key_invalid` or `email_send_failed`; the Render log also lists the Resend domains and their status.
 - `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.
 
 Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 429 when exceeded).

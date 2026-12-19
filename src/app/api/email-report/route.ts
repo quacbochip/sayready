@@ -102,9 +102,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!result.ok) {
     captureServerError(new Error("Report email failed"), {
       route: "/api/email-report",
+      code: result.code,
     });
     return NextResponse.json(
-      { error: "We could not send the email. Please try again." },
+      {
+        error: "We could not send the email. Please try again.",
+        code: result.code,
+      },
       { status: 502 },
     );
   }

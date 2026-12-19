@@ -6,6 +6,53 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 import { formatBand } from "@/lib/report-utils";
 import type { Report } from "@/lib/types";
 
+export type EmailFailureCode =
+  | "email_sender_domain_unverified"
+  | "email_recipient_not_allowed"
+  | "email_key_invalid"
+  | "email_send_failed";
+
+/** Maps a Resend error message to a short cause code. */
+function failureCodeFor(message: string): EmailFailureCode {
+  const lower = message.toLowerCase();
+  if (lower.includes("only send testing emails")) {
+    return "email_recipient_not_allowed";
+  }
+  if (lower.includes("not verified") || lower.includes("domain mismatch")) {
+    return "email_sender_domain_unverified";
+  }
+  if (lower.includes("api key") || lower.includes("not active")) {
+    return "email_key_invalid";
+  }
+  return "email_send_failed";
+}
+
+/** Logs which domains are verified in this Resend account. */
+async function logResendDomains(
+  resend: Resend,
+  senderDomain: string,
+): Promise<void> {
+  try {
+    const { data, error } = await resend.domains.list();
+    if (error || !data) {
+      console.error(
+        "Resend domain list failed:",
+        error?.message ?? "No data",
+      );
+      return;
+    }
+    const domains = data.data.map((item) => `${item.name}=${item.status}`);
+    console.error(
+      `Resend domains: ${domains.join(", ") || "none"}; sender domain: ${senderDomain}`,
+    );
+  } catch (error) {
+    console.error(
+      "Resend domain list threw:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+  }
+}
+
 /** Returns true when Resend is configured with an API key. */
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim());
@@ -72,9 +119,11 @@ export async function sendReportEmail({
   to: string;
   lang: "vi" | "en";
   report: Report;
-}): Promise<{ ok: true; id: string | null } | { ok: false }> {
+}): Promise<
+  { ok: true; id: string | null } | { ok: false; code: EmailFailureCode }
+> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) return { ok: false };
+  if (!apiKey) return { ok: false, code: "email_key_invalid" };
 
   const vi = lang === "vi";
   const band = formatBand(report.overall);
@@ -96,10 +145,14 @@ export async function sendReportEmail({
     ? CONTACT_EMAIL
     : undefined;
 
+  const sender =
+    process.env.RESEND_FROM?.trim() || "SayThi <onboarding@resend.dev>";
+  const senderDomain = sender.match(/@([^>\s]+)/)?.[1] ?? "unknown";
+  const resend = new Resend(apiKey);
+
   try {
-    const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send({
-      from: process.env.RESEND_FROM?.trim() || "SayThi <onboarding@resend.dev>",
+      from: sender,
       to: [to],
       subject,
       text,
@@ -107,8 +160,11 @@ export async function sendReportEmail({
       ...(replyTo ? { replyTo } : {}),
     });
     if (error) {
-      console.error("Resend report email failed:", error.message);
-      return { ok: false };
+      console.error(
+        `Resend report email failed: ${error.message} (name=${error.name}, status=${error.statusCode ?? "none"}, from=${sender}, toDomain=${to.split("@")[1] ?? "unknown"})`,
+      );
+      await logResendDomains(resend, senderDomain);
+      return { ok: false, code: failureCodeFor(error.message) };
     }
     return { ok: true, id: data?.id ?? null };
   } catch (error) {
@@ -116,6 +172,6 @@ export async function sendReportEmail({
       "Resend report email threw:",
       error instanceof Error ? error.name : "UnknownError",
     );
-    return { ok: false };
+    return { ok: false, code: "email_send_failed" };
   }
 }
