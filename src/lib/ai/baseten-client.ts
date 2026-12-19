@@ -8,8 +8,8 @@ const DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
 // The model reasons by default. A long reasoning pass pushed scoring past the
 // old 70s timeout, so keep reasoning short and cap its token budget.
 const REASONING_EFFORT = "none";
-const MAX_OUTPUT_TOKENS = 4000;
-const REQUEST_TIMEOUT_MS = 45_000;
+const MAX_OUTPUT_TOKENS = 2500;
+const REQUEST_TIMEOUT_MS = 120_000;
 
 interface StatusError extends Error {
   status?: number;
