@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Sparkles } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
 import { formatBand } from "@/lib/report-utils";
 import type { CriterionKey, Report } from "@/lib/types";
 
@@ -17,11 +18,12 @@ export function CoachTakeCard({
   report,
   lowestAssessedKey,
 }: CoachTakeCardProps): ReactElement {
+  const { t } = useI18n();
   return (
     <div className="print-card flex flex-col rounded-[2.25rem] bg-cream p-7 ring-1 ring-line sm:p-8">
       <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-accent">
         <Sparkles size={14} aria-hidden />
-        Coach&apos;s take
+        {t("report.coachTake")}
       </div>
       <h2 className="mt-3 max-w-xl font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.35rem]">
         {report.headline}
@@ -45,7 +47,7 @@ export function CoachTakeCard({
                   }`}
                 >
                   {criterion.band === null
-                    ? "Not assessed"
+                    ? t("report.notAssessed")
                     : formatBand(criterion.band)}
                 </span>
               </div>

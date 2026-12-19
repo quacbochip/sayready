@@ -1,28 +1,27 @@
 import type { Report } from "@/lib/types";
 
+type Translate = (key: string, vars?: Record<string, string | number>) => string;
+
 /**
  * Builds the notice that explains how to read the report estimate.
  */
-export function noticeForReport(report: Report): string {
+export function noticeForReport(report: Report, t: Translate): string {
   const base =
     report.source === "ai"
-      ? "AI review. Scores are estimated from your transcripts and delivery signals by an AI reviewer. They are not official IELTS results."
-      : `Practice estimate. ${
-          report.notice ??
-          "This report uses our practice estimator, which reads your words, pace and word choice. It is not a human examiner's review."
-        }`;
+      ? t("report.noticeAi")
+      : report.notice
+        ? t("report.noticePractice", { notice: report.notice })
+        : t("report.noticeDefault");
   const quickNote =
-    report.mode === "quick"
-      ? " Quick practice uses a three-question sample, so treat the band as a rough guide."
-      : "";
+    report.mode === "quick" ? t("report.noticeQuick") : "";
   return `${base}${quickNote}`;
 }
 
 /**
  * Builds the short method note at the end of the report.
  */
-export function methodNote(report: Report): string {
+export function methodNote(report: Report, t: Translate): string {
   return report.source === "ai"
-    ? "This report was written by an AI reviewer from your transcripts and delivery signals. It is a practice estimate, not an official IELTS result."
-    : "This report uses our practice estimator, which reads your words, pace and word choice. It is a practice estimate, not an official IELTS result.";
+    ? t("report.methodAi")
+    : t("report.methodPractice");
 }

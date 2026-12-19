@@ -1,3 +1,4 @@
+import type { Lang } from "../i18n";
 import {
   getQuestionsForMode,
   type Question,
@@ -19,6 +20,7 @@ export interface ReportTestContext {
   testId?: string;
   testTitle?: string;
   questions?: Question[];
+  lang?: Lang;
 }
 
 /**
@@ -80,14 +82,15 @@ export function buildPracticeReport(
     const question = questions.find((item) => item.id === answer.questionId);
     return analyzeAnswer(answer, question?.part ?? 1);
   });
+  const lang: Lang = context.lang ?? "en";
   const signals = summarizeReportSignals(answers, metrics);
-  const { criteria, overall } = scoreCriteria(answers, metrics, signals);
+  const { criteria, overall } = scoreCriteria(answers, metrics, signals, lang);
   const ranking = rankCriteria(criteria);
   const longTurn = getLongTurnInsight(answers, metrics, questions);
-  const { headline, summary } = buildReportSummary(mode, overall, ranking);
-  const strengths = buildStrengths(answers, ranking, signals, longTurn);
-  const tips = buildTips(ranking, signals, longTurn);
-  const answersFeedback = buildAnswerFeedback(answers, metrics, questions);
+  const { headline, summary } = buildReportSummary(mode, overall, ranking, lang);
+  const strengths = buildStrengths(answers, ranking, signals, longTurn, lang);
+  const tips = buildTips(ranking, signals, longTurn, lang);
+  const answersFeedback = buildAnswerFeedback(answers, metrics, questions, lang);
 
   return {
     id: crypto.randomUUID(),

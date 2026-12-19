@@ -40,6 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       testId: parsed.value.testId,
       testTitle: parsed.value.testTitle,
       questions: parsed.value.questions,
+      lang: parsed.value.lang,
     },
   );
   return NextResponse.json({ report });

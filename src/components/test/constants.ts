@@ -5,13 +5,8 @@ import {
   NotebookPen,
 } from "lucide-react";
 
-/** Status lines rotated while the test is being scored. */
-export const GRADING_STEPS = [
-  "Reading your answers...",
-  "Checking fluency and vocabulary...",
-  "Looking at grammar and sentence range...",
-  "Writing your next steps...",
-];
+/** Number of scoring steps shown while the test is being scored. */
+export const GRADING_STEP_COUNT = 5;
 
 /** Static waveform heights used by the recording and transcribing panels. */
 export const RECORDING_BARS = [
@@ -21,30 +16,30 @@ export const RECORDING_BARS = [
 
 export interface SetupPoint {
   icon: typeof ChartColumn;
-  title: string;
-  text: string;
+  titleKey: string;
+  textKey: string;
 }
 
 /** Benefits listed in the setup sidebar. */
 export const SETUP_POINTS: SetupPoint[] = [
   {
     icon: ChartColumn,
-    title: "Estimated overall band",
-    text: "A 0–9 band plus your CEFR level.",
+    titleKey: "setup.point1.title",
+    textKey: "setup.point1.text",
   },
   {
     icon: ListChecks,
-    title: "Four criterion scores",
-    text: "Fluency, vocabulary, grammar and pronunciation.",
+    titleKey: "setup.point2.title",
+    textKey: "setup.point2.text",
   },
   {
     icon: Lightbulb,
-    title: "Three personal tips",
-    text: "Each one comes with a short practice drill.",
+    titleKey: "setup.point3.title",
+    textKey: "setup.point3.text",
   },
   {
     icon: NotebookPen,
-    title: "Answer-by-answer notes",
-    text: "See your transcript and what to improve next.",
+    titleKey: "setup.point4.title",
+    textKey: "setup.point4.text",
   },
 ];

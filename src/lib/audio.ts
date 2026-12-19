@@ -22,3 +22,40 @@ export function getMicrophoneErrorMessage(error: unknown): string {
   }
   return "We could not start the microphone. Check your device settings, or type your answer instead.";
 }
+
+/** Gives a gentle sound and a light vibration when a timer runs out. Never throws. */
+export function notifyTimerEnd(): void {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(120);
+    }
+  } catch {
+    // Vibration can be blocked; the screen still moves on.
+  }
+  try {
+    const AudioCtor =
+      typeof window !== "undefined"
+        ? window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext
+        : undefined;
+    if (!AudioCtor) return;
+    const context = new AudioCtor();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.08, context.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.25);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.26);
+    window.setTimeout(() => {
+      void context.close().catch(() => {});
+    }, 500);
+  } catch {
+    // Sound is optional.
+  }
+}

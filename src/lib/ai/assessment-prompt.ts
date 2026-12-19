@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Lang } from "@/lib/i18n";
 import {
   getQuestion,
   getQuestionsForMode,
@@ -50,6 +51,24 @@ Rules for the output:
 - answers must contain exactly one entry per input answer, in input order.
 - Every summary, tip, note and upgrade must be specific to this candidate. Do not use generic filler.
 - The band field for each criterion is a number, or null only for pronunciation when all answers are typed.`;
+
+/** Extra system instruction for Vietnamese feedback. Criterion keys stay English. */
+export const VIETNAMESE_FEEDBACK_INSTRUCTION = `
+
+Feedback language:
+- Write these text fields in Vietnamese: criteria summary and tip, headline, summary, strengths, tips (title, detail, drill) and answers note.
+- Use simple, everyday Vietnamese and short sentences. Explain any English term you use.
+- The learner is around IELTS band 4.5-6.0. Avoid linguistic jargon. Say clearly what to do next.
+- Keep criterion keys in English (fluency, vocabulary, grammar, pronunciation).
+- Keep the "upgrade" field in English. It is a model phrase the learner can say in the test.
+- Keep the "questionId" field exactly as in the input.`;
+
+/** Returns the system prompt for the chosen feedback language. */
+export function systemPromptFor(lang: Lang): string {
+  return lang === "vi"
+    ? `${SYSTEM_PROMPT}${VIETNAMESE_FEEDBACK_INSTRUCTION}`
+    : SYSTEM_PROMPT;
+}
 
 /** JSON schema requested from the model for structured assessment output. */
 export const RESPONSE_SCHEMA = {
@@ -122,6 +141,7 @@ export function buildPayload(
   mode: TestMode,
   answers: AnswerRecord[],
   testQuestions?: Question[],
+  lang: Lang = "en",
 ): string {
   const questions = testQuestions ?? getQuestionsForMode(mode);
   const items = answers.map((answer) => {
@@ -160,6 +180,7 @@ export function buildPayload(
     {
       testMode: mode,
       testQuestionCount: questions.length,
+      feedbackLanguage: lang === "vi" ? "vi" : "en",
       criteriaKeys: CRITERION_KEYS,
       answers: items,
     },

@@ -1,7 +1,9 @@
+"use client";
+
 import type { ReactElement } from "react";
 import { ChevronDown, MessageCircle, Mic, Type } from "lucide-react";
 
-import { PART_META } from "@/lib/questions";
+import { useI18n } from "@/lib/i18n/provider";
 import { formatBand, formatTime } from "@/lib/report-utils";
 import type { AnswerFeedback } from "@/lib/types";
 
@@ -20,21 +22,21 @@ export function AnswersSection({
   entries,
   answerByQuestion,
 }: AnswersSectionProps): ReactElement {
+  const { t } = useI18n();
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-          Answer by answer
+          {t("report.answersEyebrow")}
         </p>
       </div>
       <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-4xl">
-          Your answers, one by one.
+          {t("report.answersTitle")}
         </h2>
         <p className="max-w-sm text-sm leading-relaxed text-muted">
-          Open an answer to see the transcript we scored and a note from your
-          coach.
+          {t("report.answersSubtitle")}
         </p>
       </div>
 
@@ -43,8 +45,8 @@ export function AnswersSection({
           const { question, answer } = entry;
           const feedback = answerByQuestion.get(answer.questionId);
           const part = question?.part ?? 1;
-          const topic = question?.topic ?? "Speaking answer";
-          const prompt = question?.prompt ?? "Your answer";
+          const topic = question?.topic ?? t("report.speakingAnswer");
+          const prompt = question?.prompt ?? t("report.yourAnswer");
           return (
             <details
               key={answer.questionId}
@@ -57,7 +59,7 @@ export function AnswersSection({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                    {PART_META[part].label} · {topic}
+                    {t(`run.part${part}`)} · {topic}
                   </p>
                   <p className="mt-1 font-medium leading-snug text-ink sm:text-[17px]">
                     {prompt}
@@ -66,7 +68,7 @@ export function AnswersSection({
                 <div className="flex shrink-0 items-center gap-3">
                   {feedback ? (
                     <span className="rounded-full bg-paper px-3 py-1.5 text-xs font-bold text-ink ring-1 ring-line">
-                      Band {formatBand(feedback.band)}
+                      {t("report.band", { band: formatBand(feedback.band) })}
                     </span>
                   ) : null}
                   <ChevronDown
@@ -90,7 +92,7 @@ export function AnswersSection({
                     {feedback.upgrade ? (
                       <div className="rounded-xl bg-paper p-3.5 text-sm leading-relaxed text-ink/75 ring-1 ring-line">
                         <span className="font-semibold text-ink">
-                          Try saying:
+                          {t("report.trySaying")}
                         </span>{" "}
                         <span className="italic">
                           &ldquo;{feedback.upgrade}&rdquo;
@@ -102,20 +104,23 @@ export function AnswersSection({
 
                 <div className="mt-4">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                    <span>What we scored</span>
+                    <span>{t("report.whatWeScored")}</span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-semibold normal-case tracking-normal text-ink/60 ring-1 ring-line">
                       {answer.source === "voice" ? (
                         <>
                           <Mic size={11} aria-hidden />
-                          Spoken · {formatTime(answer.durationSec)} ·{" "}
-                          {answer.stt === "deepgram"
-                            ? "AI transcript"
-                            : "browser transcript"}
+                          {t("report.spoken", {
+                            time: formatTime(answer.durationSec),
+                            stt:
+                              answer.stt === "deepgram"
+                                ? t("report.aiTranscript")
+                                : t("report.browserTranscript"),
+                          })}
                         </>
                       ) : (
                         <>
                           <Type size={11} aria-hidden />
-                          Typed answer
+                          {t("report.typedAnswer")}
                         </>
                       )}
                     </span>

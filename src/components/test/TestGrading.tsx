@@ -3,14 +3,16 @@
 import Link from "next/link";
 import {
   AudioLines,
+  Check,
   CircleAlert,
   LoaderCircle,
   RotateCcw,
 } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
+import { useI18n } from "@/lib/i18n/provider";
 
-import { GRADING_STEPS } from "./constants";
+import { GRADING_STEP_COUNT } from "./constants";
 import { PRIMARY, SECONDARY } from "./styles";
 
 export interface TestGradingProps {
@@ -27,6 +29,12 @@ export function TestGrading({
   questionCount,
   onRetry,
 }: TestGradingProps) {
+  const { t } = useI18n();
+  const activeStep = Math.min(gradingStep, GRADING_STEP_COUNT - 1);
+  const steps = Array.from({ length: GRADING_STEP_COUNT }, (_, index) =>
+    t(`grading.step${index + 1}`),
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-paper">
       <header className="border-b border-line/70">
@@ -42,22 +50,21 @@ export function TestGrading({
                 <CircleAlert size={28} aria-hidden />
               </span>
               <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-                One more try
+                {t("grading.errorEyebrow")}
               </p>
               <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
-                We couldn&apos;t finish your report.
+                {t("grading.errorTitle")}
               </h1>
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-                {gradingError} Your answers are still here, so you can try
-                again.
+                {t("grading.errorBody", { error: gradingError })}
               </p>
               <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <button type="button" onClick={onRetry} className={PRIMARY}>
-                  Try scoring again
+                  {t("grading.retry")}
                   <RotateCcw size={15} aria-hidden />
                 </button>
                 <Link href="/" className={SECONDARY}>
-                  Back to home
+                  {t("grading.backHome")}
                 </Link>
               </div>
             </div>
@@ -74,36 +81,65 @@ export function TestGrading({
                 </div>
               </div>
               <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-                Scoring your test
+                {t("grading.eyebrow")}
               </p>
               <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
-                Reading between your words.
+                {t("grading.title")}
               </h1>
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-                We&apos;re reviewing all {questionCount} answers and writing
-                your personal tips. This usually takes a few seconds.
+                {t("grading.body", { count: questionCount })}
               </p>
               <div className="mx-auto mt-8 max-w-sm rounded-[1.75rem] bg-cream p-5 text-left ring-1 ring-line">
-                <div className="flex items-center gap-3">
-                  <LoaderCircle
-                    size={18}
-                    className="shrink-0 animate-spin text-accent"
-                    aria-hidden
-                  />
-                  <p
-                    key={gradingStep}
-                    className="animate-fade-in text-sm font-semibold text-ink"
-                    aria-live="polite"
-                  >
-                    {GRADING_STEPS[gradingStep % GRADING_STEPS.length]}
-                  </p>
-                </div>
+                <ul className="space-y-2.5">
+                  {steps.map((label, index) => {
+                    const done = index < activeStep;
+                    const current = index === activeStep;
+                    return (
+                      <li
+                        key={label}
+                        className={`flex items-center gap-3 text-sm ${
+                          current
+                            ? "font-semibold text-ink"
+                            : done
+                              ? "font-medium text-ink/60"
+                              : "text-muted/70"
+                        }`}
+                      >
+                        {done ? (
+                          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-paper">
+                            <Check size={12} strokeWidth={3} aria-hidden />
+                          </span>
+                        ) : current ? (
+                          <LoaderCircle
+                            size={18}
+                            className="shrink-0 animate-spin text-accent"
+                            aria-hidden
+                          />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className="grid h-5 w-5 shrink-0 place-items-center"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-line" />
+                          </span>
+                        )}
+                        <span aria-live={current ? "polite" : undefined}>
+                          {label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
                 <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line">
-                  <div className="h-full w-1/2 animate-pulse rounded-full bg-ink/60" />
+                  <div
+                    className="h-full rounded-full bg-ink/60 transition-[width] duration-700"
+                    style={{
+                      width: `${((activeStep + 1) / GRADING_STEP_COUNT) * 100}%`,
+                    }}
+                  />
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-muted">
-                  With AI scoring on, this can take up to a minute. Keep this
-                  tab open.
+                  {t("grading.waitNote")}
                 </p>
               </div>
             </>

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Lang } from "@/lib/i18n";
 import type { Question, TestMode } from "@/lib/questions";
 import type { AnswerRecord, SttProvider } from "@/lib/types";
 import { quickQuestionsForTest } from "@/lib/tests/schema";
@@ -21,6 +22,7 @@ export interface AssessmentRequest {
   testTitle: string;
   questions: Question[];
   answers: AnswerRecord[];
+  lang: Lang;
 }
 
 /** Result of validating an assessment request body. */
@@ -225,6 +227,7 @@ export async function parseAssessmentRequest(
       testTitle: test.title,
       questions,
       answers: checked.answers,
+      lang: body.lang === "vi" ? "vi" : "en",
     },
   };
 }

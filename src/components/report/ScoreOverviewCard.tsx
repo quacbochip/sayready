@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { levelLabelForBand } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
 import type { TestMode } from "@/lib/questions";
 import { formatBand, formatTime } from "@/lib/report-utils";
 import type { Report } from "@/lib/types";
@@ -17,6 +19,8 @@ export function ScoreOverviewCard({
   report,
   mode,
 }: ScoreOverviewCardProps): ReactElement {
+  const { lang, t } = useI18n();
+  const count = report.questions?.length ?? (mode === "quick" ? 3 : 7);
   return (
     <div className="print-card relative overflow-hidden rounded-[2.25rem] bg-ink p-7 text-paper sm:p-8">
       <div
@@ -30,10 +34,10 @@ export function ScoreOverviewCard({
       <div className="relative flex h-full flex-col">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-paper/55">
-            Estimated overall band
+            {t("report.overallLabel")}
           </p>
           <span className="rounded-full bg-lime px-3 py-1 text-[11px] font-bold text-ink">
-            CEFR {report.cefr}
+            {t("hero.cefr")} {report.cefr}
           </span>
         </div>
 
@@ -44,13 +48,14 @@ export function ScoreOverviewCard({
           <span className="pb-2 text-sm text-paper/50">/ 9.0</span>
         </div>
         <p className="mt-4 text-lg font-semibold text-lime">
-          {report.levelLabel}
+          {levelLabelForBand(report.overall, lang)}
         </p>
         <p className="mt-1 text-sm leading-relaxed text-paper/60">
-          {`${report.questions?.length ?? (mode === "quick" ? 3 : 7)}-question ${
-            mode === "quick" ? "sample" : "mock"
-          }`}{" "}
-          · estimated from your answers
+          {t("report.estimatedFrom", {
+            count,
+            mode:
+              mode === "quick" ? t("report.sample") : t("report.mock"),
+          })}
         </p>
 
         <div className="mt-auto pt-8">
@@ -76,7 +81,7 @@ export function ScoreOverviewCard({
           <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
-                Words
+                {t("report.words")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">
                 {report.stats.totalWords}
@@ -84,7 +89,7 @@ export function ScoreOverviewCard({
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
-                Speaking time
+                {t("report.speakingTime")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">
                 {report.stats.speakingTimeSec > 0
@@ -94,10 +99,10 @@ export function ScoreOverviewCard({
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
-                Pace
+                {t("report.pace")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">
-                {report.stats.wpm ? `${report.stats.wpm} wpm` : "—"}
+                {report.stats.wpm ? t("report.wpm", { wpm: report.stats.wpm }) : "—"}
               </p>
             </div>
           </div>

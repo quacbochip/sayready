@@ -60,6 +60,7 @@ function messageText(message: unknown): string {
 export async function requestAssessment(
   payload: string,
   format: Record<string, unknown>,
+  systemPrompt: string = SYSTEM_PROMPT,
 ): Promise<unknown> {
   const apiKey = process.env.BASETEN_API_KEY?.trim();
   if (!apiKey) throw new Error("BASETEN_API_KEY is missing.");
@@ -75,7 +76,7 @@ export async function requestAssessment(
     body: JSON.stringify({
       model,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: payload },
       ],
       temperature: 0.2,

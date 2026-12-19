@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 
 import { ReportView } from "@/components/ReportView";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   getStoredReportSnapshot,
   subscribeStoredReport,
@@ -32,6 +33,7 @@ function ReportSkeleton() {
 }
 
 export function ReportPageClient() {
+  const { t } = useI18n();
   const stored = useSyncExternalStore<StoredReport | null | undefined>(
     subscribeStoredReport,
     getStoredReportSnapshot,
@@ -47,22 +49,20 @@ export function ReportPageClient() {
           <FileText size={26} aria-hidden />
         </span>
         <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-          No report yet
+          {t("report.noReportEyebrow")}
         </p>
         <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl">
-          Your report will appear here.
+          {t("report.noReportTitle")}
         </h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-          Take a full mock or quick practice test. When you finish, you&apos;ll
-          get an estimated band, four criterion scores and a plan for what to
-          practise next.
+          {t("report.noReportBody")}
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
           <Link
             href="/test"
             className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
           >
-            Start a mock test
+            {t("report.startTest")}
             <ArrowRight size={16} aria-hidden />
           </Link>
           <Link
@@ -70,7 +70,7 @@ export function ReportPageClient() {
             className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-ink/70 transition-colors hover:text-ink"
           >
             <ArrowLeft size={15} aria-hidden />
-            Back to home
+            {t("report.backHome")}
           </Link>
         </div>
       </main>

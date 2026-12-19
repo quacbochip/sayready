@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { useI18n } from "@/lib/i18n/provider";
 import type { Report } from "@/lib/types";
 
 /** Props for the report title header. */
@@ -17,11 +18,12 @@ export function ReportHeader({
   modeLabel,
   dateLabel,
 }: ReportHeaderProps): ReactElement {
+  const { t } = useI18n();
   return (
     <header className="print-card mt-7">
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink/70">
-          IELTS-style speaking mock
+          {t("report.headerBadge")}
         </span>
         <span
           className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${
@@ -30,7 +32,7 @@ export function ReportHeader({
               : "bg-accent-soft text-accent"
           }`}
         >
-          {source === "ai" ? "AI review" : "Practice estimate"}
+          {source === "ai" ? t("report.aiReview") : t("report.practiceEstimate")}
         </span>
         <span className="text-xs text-muted">
           {modeLabel}
@@ -38,10 +40,10 @@ export function ReportHeader({
         </span>
       </div>
       <h1 className="mt-4 font-display text-[2.65rem] font-semibold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl">
-        Your speaking report.
+        {t("report.title")}
       </h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-        A clear look at what worked, what to fix, and where to start.
+        {t("report.subtitle")}
       </p>
     </header>
   );

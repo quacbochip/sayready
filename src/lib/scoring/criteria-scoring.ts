@@ -1,3 +1,4 @@
+import type { Lang } from "../i18n";
 import {
   CRITERIA,
   averageBand,
@@ -32,6 +33,7 @@ export function scoreCriteria(
   answers: AnswerRecord[],
   metrics: AnswerMetrics[],
   signals: ReportSignals,
+  lang: Lang = "en",
 ): CriterionScores {
   const {
     totalWords,
@@ -161,7 +163,7 @@ export function scoreCriteria(
 
   const criteria: CriterionResult[] = CRITERIA.map((criterion) => {
     const band = rawBands[criterion.key];
-    const copy = getCopy(criterion.key, band);
+    const copy = getCopy(criterion.key, band, lang);
     return {
       key: criterion.key,
       label: criterion.label,

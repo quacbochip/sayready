@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { Check } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
+
 /** Props for the strengths section. */
 export interface StrengthsSectionProps {
   strengths: string[];
@@ -12,20 +14,19 @@ export interface StrengthsSectionProps {
 export function StrengthsSection({
   strengths,
 }: StrengthsSectionProps): ReactElement {
+  const { t } = useI18n();
   return (
     <section className="print-card mt-10 rounded-[2rem] bg-cream p-6 ring-1 ring-line sm:p-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-accent">
-            What&apos;s working
+            {t("report.strengthsEyebrow")}
           </p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
-            Keep doing these.
+            {t("report.strengthsTitle")}
           </h2>
         </div>
-        <p className="text-sm text-muted">
-          Your strengths are the base to build on.
-        </p>
+        <p className="text-sm text-muted">{t("report.strengthsSubtitle")}</p>
       </div>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {strengths.map((strength) => (

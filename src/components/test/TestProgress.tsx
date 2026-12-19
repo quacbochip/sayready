@@ -1,6 +1,9 @@
+"use client";
+
 import { Check } from "lucide-react";
 
-import { PART_META, type Question } from "@/lib/questions";
+import type { Question } from "@/lib/questions";
+import { useI18n } from "@/lib/i18n/provider";
 
 export interface TestProgressProps {
   questions: Question[];
@@ -16,35 +19,48 @@ export function TestProgress({
   currentIndex,
   answeredCount,
 }: TestProgressProps) {
-  const partMeta = PART_META[currentQuestion.part];
+  const { t } = useI18n();
+  const part = currentQuestion.part;
+  const partLabel = t(`run.part${part}`);
+  const partTitle = t(`run.part${part}Title`);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
-            IELTS-style speaking mock
+            {t("report.headerBadge")}
           </p>
           <h1 className="mt-1.5 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-4xl">
-            {partMeta.label}: {partMeta.title}
+            {partLabel}: {partTitle}
           </h1>
         </div>
-        <p className="text-sm text-muted">
-          <span className="font-semibold text-ink">{currentIndex + 1}</span> /{" "}
-          {questions.length} questions
+        <p className="rounded-full bg-cream px-4 py-1.5 text-sm font-semibold text-ink ring-1 ring-line">
+          {t("run.partQuestion", {
+            part,
+            index: currentIndex + 1,
+            total: questions.length,
+          })}
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-4" aria-label="Test progress">
-        {([1, 2, 3] as const).map((part) => {
-          const partQuestions = questions.filter((item) => item.part === part);
-          const firstIndex = questions.findIndex((item) => item.part === part);
+      <div
+        className="grid grid-cols-3 gap-2 sm:gap-4"
+        aria-label={t("run.progressLabel")}
+      >
+        {([1, 2, 3] as const).map((partNumber) => {
+          const partQuestions = questions.filter(
+            (item) => item.part === partNumber,
+          );
+          const firstIndex = questions.findIndex(
+            (item) => item.part === partNumber,
+          );
           const lastIndex = firstIndex + partQuestions.length - 1;
-          const isActive = currentQuestion.part === part;
+          const isActive = part === partNumber;
           const isDone = answeredCount > lastIndex;
           return (
             <div
-              key={part}
+              key={partNumber}
               className={`rounded-2xl px-3 py-2.5 ring-1 transition-colors sm:px-4 sm:py-3 ${
                 isActive
                   ? "bg-cream ring-ink/20 shadow-[0_12px_30px_-24px_rgba(20,38,31,0.55)]"
@@ -63,7 +79,7 @@ export function TestProgress({
                         : "text-muted/65"
                   }`}
                 >
-                  {PART_META[part].label}
+                  {t(`run.part${partNumber}`)}
                 </span>
                 {isDone ? (
                   <Check size={13} className="text-ink/45" aria-hidden />
@@ -76,11 +92,11 @@ export function TestProgress({
                   isActive ? "font-medium text-ink" : "text-muted"
                 }`}
               >
-                {PART_META[part].title}
+                {t(`run.part${partNumber}Title`)}
               </p>
               <div className="mt-2 flex gap-1">
                 {questions.map((item, index) => {
-                  if (item.part !== part) return null;
+                  if (item.part !== partNumber) return null;
                   const done = index < currentIndex;
                   const active = index === currentIndex;
                   return (
@@ -102,7 +118,11 @@ export function TestProgress({
         })}
       </div>
       <span className="sr-only" aria-live="polite">
-        {`Part ${currentQuestion.part}, question ${currentIndex + 1} of ${questions.length}`}
+        {t("run.progressSr", {
+          part,
+          index: currentIndex + 1,
+          total: questions.length,
+        })}
       </span>
     </div>
   );

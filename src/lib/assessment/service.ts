@@ -44,6 +44,7 @@ export async function generateAssessmentReport(
   context: ReportTestContext = {},
   dependencies: AssessmentDependencies = defaultDependencies,
 ): Promise<Report> {
+  const vi = context.lang === "vi";
   if (!dependencies.isAiConfigured()) {
     return dependencies.buildPracticeReport(mode, answers, undefined, context);
   }
@@ -56,7 +57,9 @@ export async function generateAssessmentReport(
     return dependencies.buildPracticeReport(
       mode,
       answers,
-      "AI scoring is paused because the monthly limit was reached. This report uses our practice estimator. Your answers are still scored on the four criteria.",
+      vi
+        ? "AI chấm điểm đang tạm dừng vì đã hết lượt trong tháng. Báo cáo này dùng cách ước lượng luyện tập. Câu trả lời của bạn vẫn được chấm theo 4 tiêu chí."
+        : "AI scoring is paused because the monthly limit was reached. This report uses our practice estimator. Your answers are still scored on the four criteria.",
       context,
     );
   }
@@ -74,7 +77,9 @@ export async function generateAssessmentReport(
     return dependencies.buildPracticeReport(
       mode,
       answers,
-      "AI scoring was unavailable just now, so this report uses our practice estimator. Your answers are still scored on the four criteria.",
+      vi
+        ? "Vừa rồi AI chấm điểm không khả dụng, nên báo cáo này dùng cách ước lượng luyện tập. Câu trả lời của bạn vẫn được chấm theo 4 tiêu chí."
+        : "AI scoring was unavailable just now, so this report uses our practice estimator. Your answers are still scored on the four criteria.",
       context,
     );
   }

@@ -1,11 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { AudioLines } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
+
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
   return (
     <Link
       href="/"
-      aria-label="SayThi home"
+      aria-label={t("logo.home")}
       className="group inline-flex items-center gap-2.5 rounded-xl"
     >
       <span

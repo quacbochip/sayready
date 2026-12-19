@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAnswerRecorder } from "@/hooks/useAnswerRecorder";
+import { notifyTimerEnd } from "@/lib/audio";
+import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
@@ -11,7 +13,7 @@ import { saveStoredReport } from "@/lib/report-store";
 import type { AnswerRecord, Report } from "@/lib/types";
 
 import { gradingErrorMessage } from "./test/assessment-error";
-import { GRADING_STEPS } from "./test/constants";
+import { GRADING_STEP_COUNT } from "./test/constants";
 import { TestGrading } from "./test/TestGrading";
 import { TestRunning } from "./test/TestRunning";
 import { TestSetup } from "./test/TestSetup";
@@ -24,7 +26,7 @@ async function fetchActiveTests(): Promise<PublicTest[]> {
     error?: string;
   };
   if (!response.ok || !Array.isArray(data.tests)) {
-    throw new Error(data.error || "We could not load the tests.");
+    throw new Error(data.error || "load_failed");
   }
   return data.tests;
 }
@@ -32,6 +34,7 @@ async function fetchActiveTests(): Promise<PublicTest[]> {
 /** Stateful container that runs the test flow: setup, questions, and scoring. */
 export function TestExperience() {
   const router = useRouter();
+  const { lang, t } = useI18n();
   const [stage, setStage] = useState<TestStage>("setup");
   const [mode, setMode] = useState<TestMode>("full");
   const [tests, setTests] = useState<PublicTest[]>([]);
@@ -65,12 +68,8 @@ export function TestExperience() {
           ? current
           : (loaded[0]?.id ?? ""),
       );
-    } catch (error) {
-      setTestsError(
-        error instanceof Error
-          ? error.message
-          : "We could not load the tests. Please try again.",
-      );
+    } catch {
+      setTestsError(t("error.loadTests"));
     } finally {
       setTestsLoading(false);
     }
@@ -87,6 +86,13 @@ export function TestExperience() {
     fetchActiveTests()
       .then((loaded) => {
         if (cancelled) return;
+        // The hero's quick-practice link opens /test?mode=quick.
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("mode") === "quick") setMode("quick");
+        } catch {
+          // Ignore a missing location.
+        }
         setTests(loaded);
         setTestsError(null);
         setSelectedTestId((current) =>
@@ -95,13 +101,9 @@ export function TestExperience() {
             : (loaded[0]?.id ?? ""),
         );
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (cancelled) return;
-        setTestsError(
-          error instanceof Error
-            ? error.message
-            : "We could not load the tests. Please try again.",
-        );
+        setTestsError(t("error.loadTests"));
       })
       .finally(() => {
         if (!cancelled) setTestsLoading(false);
@@ -109,12 +111,25 @@ export function TestExperience() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const question = activeQuestions[currentIndex] ?? activeQuestions[0];
-  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30);
+  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30, lang);
   const isLastQuestion = currentIndex >= activeQuestions.length - 1;
   const answeredCount = answers.length;
+
+  // Warn before leaving the page in the middle of a test.
+  useEffect(() => {
+    if (stage !== "running") return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = t("run.leaveConfirm");
+      return t("run.leaveConfirm");
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [stage, t]);
 
   // Count down the Part 2 preparation minute.
   useEffect(() => {
@@ -125,19 +140,24 @@ export function TestExperience() {
         Math.ceil((prepEndsAtRef.current - Date.now()) / 1000),
       );
       setPrepRemaining(remaining);
-      if (remaining <= 0) setStep("ready");
+      if (remaining <= 0) {
+        notifyTimerEnd();
+        setStep("ready");
+      }
     };
     tick();
     const interval = window.setInterval(tick, 200);
     return () => window.clearInterval(interval);
   }, [stage, step]);
 
-  // Rotate the grading status lines while the score is on its way.
+  // Move through the grading steps while the score is on its way.
   useEffect(() => {
     if (stage !== "grading" || gradingError) return;
     const interval = window.setInterval(() => {
-      setGradingStep((current) => (current + 1) % GRADING_STEPS.length);
-    }, 1900);
+      setGradingStep((current) =>
+        Math.min(current + 1, GRADING_STEP_COUNT - 1),
+      );
+    }, 2400);
     return () => window.clearInterval(interval);
   }, [stage, gradingError]);
 
@@ -173,7 +193,7 @@ export function TestExperience() {
   };
 
   const handleQuit = () => {
-    if (window.confirm("Leave this test? Your answers so far will be lost.")) {
+    if (window.confirm(t("run.quitConfirm"))) {
       recorder.reset();
       router.push("/");
     }
@@ -198,6 +218,7 @@ export function TestExperience() {
             mode,
             testId: activeTest.id,
             answers: finalAnswers,
+            lang,
           }),
           signal: controller.signal,
         }),
@@ -210,10 +231,11 @@ export function TestExperience() {
       } catch {
         data = null;
       }
+      if (response.status === 429) {
+        throw new Error(t("grading.dailyLimit"));
+      }
       if (!response.ok || !data?.report) {
-        throw new Error(
-          data?.error || "We could not score your test. Please try again.",
-        );
+        throw new Error(data?.error || t("error.scoreGeneric"));
       }
 
       const saved = saveStoredReport({
@@ -221,13 +243,11 @@ export function TestExperience() {
         answers: finalAnswers,
       });
       if (!saved) {
-        throw new Error(
-          "Your report could not be saved in this browser. Check that site storage is enabled, then try again.",
-        );
+        throw new Error(t("error.saveReport"));
       }
       router.push("/report");
     } catch (error) {
-      setGradingError(gradingErrorMessage(error));
+      setGradingError(gradingErrorMessage(error, t));
     } finally {
       window.clearTimeout(timeout);
     }
@@ -262,9 +282,7 @@ export function TestExperience() {
   const handleSaveReview = () => {
     const clean = recorder.transcript.replace(/\s+/g, " ").trim();
     if (countWords(clean) < 5) {
-      setAnswerError(
-        "Add at least 5 words so we can score your answer. Re-record, or fill in the transcript box.",
-      );
+      setAnswerError(t("error.minWordsVoice"));
       return;
     }
     const meta = recorder.meta;
@@ -281,7 +299,7 @@ export function TestExperience() {
   const handleSaveTyped = () => {
     const clean = typedText.replace(/\s+/g, " ").trim();
     if (countWords(clean) < 5) {
-      setTypedError("Write at least 5 words so we can score your answer.");
+      setTypedError(t("error.minWordsTyped"));
       return;
     }
     completeAnswer({
@@ -301,10 +319,26 @@ export function TestExperience() {
     setStep("prep");
   };
 
+  /** Switches to typing without losing what the candidate already answered. */
   const beginTyped = () => {
-    setTypedText("");
     setTypedError(null);
     setAnswerError(null);
+    if (recorder.phase === "recording") {
+      const live = [recorder.liveFinal, recorder.liveInterim]
+        .filter(Boolean)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (live) {
+        setTypedText((current) => (current.trim() ? current : live));
+      }
+      recorder.abortRecording();
+    } else if (recorder.phase === "review") {
+      const spoken = recorder.transcript;
+      if (spoken) {
+        setTypedText((current) => (current.trim() ? current : spoken));
+      }
+    }
     setStep("typed");
   };
 

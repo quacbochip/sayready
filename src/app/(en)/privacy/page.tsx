@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
-      title="Privacy Policy"
-      intro="This policy explains what SayThi collects when you practise a speaking test, where your voice goes, and how to delete your data."
+      eyebrowKey="legal.eyebrow"
+      titleKey="legal.privacy.title"
+      introKey="legal.privacy.intro"
+      summaryKey="legal.privacy.summary"
       updated={LEGAL_UPDATED}
     >
       <section>
@@ -43,9 +44,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Limited technical data.</strong> To stop abuse, we keep a
             daily request counter linked to a one-way hash of your IP address,
-            not the raw IP address. Our hosting provider (Vercel) keeps basic
-            request logs such as IP address, time and browser type for a short
-            period.
+            not the raw IP address. Test question content and these counters
+            are stored in a Supabase Postgres database. Our hosting provider
+            (Render) keeps basic request logs such as IP address, time and
+            browser type for a short period.
           </li>
           <li>
             <strong>No account needed.</strong> We do not ask for your name,
@@ -128,8 +130,9 @@ export default function PrivacyPage() {
         <h2>Sharing and selling</h2>
         <p>
           We do not sell your personal data. We share data only with the
-          service providers named above (hosting, speech recognition and AI
-          scoring) to run the app, or when the law requires it.
+          service providers named above (hosting on Render, database on
+          Supabase, speech recognition on Deepgram and AI scoring through
+          Baseten) to run the app, or when the law requires it.
         </p>
       </section>
 

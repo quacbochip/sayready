@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <LegalPage
-      eyebrow="About"
-      title="Practice that tells you what to fix next."
-      intro="SayThi is an independent project for English speaking practice. It gives you a realistic three-part mock test and clear feedback in a few minutes."
+      eyebrowKey="legal.about.title"
+      titleKey="legal.about.heading"
+      introKey="legal.about.intro"
+      summaryKey="legal.about.summary"
+      summaryVars={{ email: CONTACT_EMAIL }}
     >
       <section>
         <h2>What SayThi does</h2>

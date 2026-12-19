@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
-      title="Terms of Use"
-      intro="These terms set out what SayThi is, what you agree to when you use it, and the limits of our service."
+      eyebrowKey="legal.eyebrow"
+      titleKey="legal.terms.title"
+      introKey="legal.terms.intro"
+      summaryKey="legal.terms.summary"
       updated={LEGAL_UPDATED}
     >
       <section>

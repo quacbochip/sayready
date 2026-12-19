@@ -1,39 +1,47 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Clock, Mic, NotebookPen } from "lucide-react";
 
-import { PART_META } from "@/lib/questions";
-
-import { FORMAT_CHIPS, PART_TIMINGS } from "./home-content";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Overview of the three test parts and their timings. */
 export function TestFormatSection(): ReactElement {
+  const { t } = useI18n();
+  const chips = [
+    { icon: Clock, label: t("format.chip.time") },
+    { icon: Mic, label: t("format.chip.mic") },
+    { icon: NotebookPen, label: t("format.chip.notes") },
+  ];
+  const parts = ([1, 2, 3] as const).map((part) => ({
+    part,
+    label: t(`run.part${part}`),
+    title: t(`format.part${part}.title`),
+    blurb: t(`format.part${part}.blurb`),
+    timing: t(`format.timing${part}`),
+  }));
   return (
-    <section
-      id="format"
-      className="scroll-mt-24 border-y border-line bg-cream py-20 sm:py-24"
-    >
+    <section id="format" className="scroll-mt-24 border-y border-line bg-cream py-20 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div>
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px w-8 bg-accent" />
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-              The test format
+              {t("format.eyebrow")}
             </p>
           </div>
           <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl">
-            Three parts.
+            {t("format.title1")}
             <br />
-            One confident you.
+            {t("format.title2")}
           </h2>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base">
-            The flow follows the IELTS Speaking test: a short interview, a
-            prepared long turn, then a deeper discussion. You can stop any
-            answer early, or let the timer stop it for you.
+            {t("format.subtitle")}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2">
-            {FORMAT_CHIPS.map((item) => {
+            {chips.map((item) => {
               const Icon = item.icon;
               return (
                 <span
@@ -52,24 +60,20 @@ export function TestFormatSection(): ReactElement {
               href="/test"
               className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
             >
-              Take the full mock
+              {t("format.cta")}
               <ArrowRight
                 size={16}
                 className="transition-transform group-hover:translate-x-0.5"
                 aria-hidden
               />
             </Link>
-            <span className="text-sm text-muted">
-              Or choose quick practice on the next screen.
-            </span>
+            <span className="text-sm text-muted">{t("format.orQuick")}</span>
           </div>
         </div>
 
         <div className="space-y-4">
-          {([1, 2, 3] as const).map((part) => {
-            const meta = PART_META[part];
+          {parts.map(({ part, label, title, blurb, timing }) => {
             const isLongTurn = part === 2;
-            const timing = PART_TIMINGS[part];
             return (
               <article
                 key={part}
@@ -90,31 +94,25 @@ export function TestFormatSection(): ReactElement {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-display text-xl font-semibold leading-tight tracking-[-0.015em] sm:text-[1.4rem]">
-                        {meta.label}{" "}
+                        {label}{" "}
                         <span
                           className={`font-sans text-[13px] font-medium ${
                             isLongTurn ? "text-paper/60" : "text-muted"
                           }`}
                         >
-                          · {meta.title}
+                          · {title}
                         </span>
                       </h3>
                       <span
                         className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                          isLongTurn
-                            ? "bg-white/10 text-lime"
-                            : "bg-sage/70 text-ink/75"
+                          isLongTurn ? "bg-white/10 text-lime" : "bg-sage/70 text-ink/75"
                         }`}
                       >
                         {timing}
                       </span>
                     </div>
-                    <p
-                      className={`mt-2 text-sm leading-relaxed ${
-                        isLongTurn ? "text-paper/70" : "text-muted"
-                      }`}
-                    >
-                      {meta.blurb}
+                    <p className={`mt-2 text-sm leading-relaxed ${isLongTurn ? "text-paper/70" : "text-muted"}`}>
+                      {blurb}
                     </p>
                   </div>
                 </div>
@@ -122,8 +120,7 @@ export function TestFormatSection(): ReactElement {
             );
           })}
           <p className="pl-1 text-xs leading-relaxed text-muted/85">
-            Full mock timings shown. Quick practice asks one question from each
-            part.
+            {t("format.footnote")}
           </p>
         </div>
       </div>

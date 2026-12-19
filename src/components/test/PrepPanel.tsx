@@ -2,6 +2,7 @@
 
 import { Clock, Mic, Type } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
 import { formatTime } from "@/lib/report-utils";
 
 import { AnswerCard } from "./AnswerCard";
@@ -25,10 +26,11 @@ export function PrepPanel({
   onReady,
   onBeginTyped,
 }: PrepPanelProps) {
+  const { t } = useI18n();
   return (
     <AnswerCard
-      eyebrow="Preparation"
-      title="Plan your long turn."
+      eyebrow={t("prep.eyebrow")}
+      title={t("prep.title")}
       icon={
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sage text-ink">
           <Clock size={19} aria-hidden />
@@ -39,14 +41,14 @@ export function PrepPanel({
         <div aria-hidden className="bg-grain pointer-events-none absolute inset-0 opacity-20" />
         <div className="relative">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-lime">
-            Preparation time
+            {t("prep.timeLabel")}
           </p>
           <div className="mt-2 flex items-end justify-between gap-4">
             <span className="font-display text-5xl font-medium leading-none tabular-nums">
               {formatTime(prepRemaining)}
             </span>
             <span className="pb-1 text-xs text-paper/55">
-              of {formatTime(prepSeconds)}
+              {t("prep.of", { time: formatTime(prepSeconds) })}
             </span>
           </div>
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -67,7 +69,7 @@ export function PrepPanel({
         htmlFor="part2-notes-prep"
         className="mt-5 block text-xs font-semibold text-ink/70"
       >
-        Notes (optional)
+        {t("prep.notesLabel")}
       </label>
       <textarea
         id="part2-notes-prep"
@@ -75,7 +77,7 @@ export function PrepPanel({
         onChange={(event) => onNotesChange(event.target.value)}
         rows={4}
         maxLength={500}
-        placeholder="What, why, how, how I felt..."
+        placeholder={t("prep.notesPlaceholder")}
         className="mt-2 w-full resize-none rounded-2xl border-0 bg-cream p-4 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-5 flex flex-col gap-2.5">
@@ -85,7 +87,7 @@ export function PrepPanel({
           className={`${PRIMARY} w-full py-3.5`}
         >
           <Mic size={16} aria-hidden />
-          I&apos;m ready — start speaking
+          {t("prep.ready")}
         </button>
         <button
           type="button"
@@ -93,7 +95,7 @@ export function PrepPanel({
           className={`${TEXT_BTN} w-full`}
         >
           <Type size={14} aria-hidden />
-          Type instead
+          {t("prep.typeInstead")}
         </button>
       </div>
     </AnswerCard>

@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { Clock, X } from "lucide-react";
 
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { useExaminerVoice } from "@/hooks/useExaminerVoice";
-import {
-  TEST_MODES,
-  type Question,
-  type TestMode,
-} from "@/lib/questions";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Question, TestMode } from "@/lib/questions";
 
 import { AnswerArea, type AnswerAreaProps } from "./AnswerArea";
 import { QuestionCard } from "./QuestionCard";
@@ -22,6 +20,10 @@ export interface TestRunningProps extends AnswerAreaProps {
   currentIndex: number;
   answeredCount: number;
   onQuit: () => void;
+}
+
+interface WakeLockLike {
+  release: () => Promise<void>;
 }
 
 /** Active test screen with progress, question card, and answer area. */
@@ -38,6 +40,7 @@ export function TestRunning({
   notes,
   ...answerAreaProps
 }: TestRunningProps) {
+  const { t } = useI18n();
   const { supported, speaking, speak, stop } = useExaminerVoice();
   const [questionVisible, setQuestionVisible] = useState(false);
 
@@ -54,25 +57,57 @@ export function TestRunning({
     }
   }, [recorder.phase, stop]);
 
-  const showNotes =
-    question.part === 2 &&
-    notes.trim() !== "" &&
-    (step === "prep" ||
-      step === "ready" ||
-      recorder.phase === "recording" ||
-      recorder.phase === "transcribing");
+  // Keep the screen awake while the test is running.
+  useEffect(() => {
+    const wakeLock = (
+      navigator as unknown as {
+        wakeLock?: { request: (type: "screen") => Promise<WakeLockLike> };
+      }
+    ).wakeLock;
+    if (!wakeLock) return;
+    let sentinel: WakeLockLike | null = null;
+    let released = false;
+    const request = async () => {
+      try {
+        if (document.visibilityState !== "visible" || released) return;
+        sentinel = await wakeLock.request("screen");
+      } catch {
+        // Wake Lock is optional.
+      }
+    };
+    void request();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && !sentinel && !released) {
+        void request();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      released = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (sentinel) {
+        void sentinel.release().catch(() => {});
+      }
+    };
+  }, []);
+
+  // Part 2 notes stay faintly visible as a reference after the cue panel.
+  const showNotes = question.part === 2 && notes.trim() !== "" && step !== "cue";
 
   return (
     <div className="min-h-screen bg-paper">
       <header className="no-print sticky top-0 z-30 border-b border-line/70 bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+        <div className="mx-auto flex h-[64px] max-w-6xl items-center justify-between gap-3 px-5 sm:h-[68px] sm:px-8">
           <Logo compact />
           <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageToggle />
             <span className="hidden max-w-[260px] items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-xs font-medium text-muted ring-1 ring-line sm:inline-flex">
               <Clock size={13} aria-hidden />
               <span className="truncate">
                 {testTitle ? `${testTitle} · ` : ""}
-                {TEST_MODES[mode].shortName}
+                {mode === "full"
+                  ? t("setup.modeFullShort")
+                  : t("setup.modeQuickShort")}
               </span>
             </span>
             <button
@@ -81,13 +116,13 @@ export function TestRunning({
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
             >
               <X size={14} aria-hidden />
-              Quit test
+              {t("run.quit")}
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-7 sm:px-8 sm:pt-9">
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-8 sm:pt-8">
         <TestProgress
           questions={questions}
           currentQuestion={question}
@@ -95,7 +130,7 @@ export function TestRunning({
           answeredCount={answeredCount}
         />
 
-        <div className="mt-7 grid items-start gap-5 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
           <div>
             <QuestionCard
               question={question}
@@ -121,8 +156,7 @@ export function TestRunning({
         </div>
 
         <p className="mt-6 text-center text-xs leading-relaxed text-muted/80">
-          Take a breath. A clear, simple answer beats a perfect one you never
-          start.
+          {t("run.breath")}
         </p>
       </main>
     </div>

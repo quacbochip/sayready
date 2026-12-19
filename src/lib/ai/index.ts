@@ -1,11 +1,16 @@
 import "server-only";
 
+import type { Lang } from "@/lib/i18n";
 import type { TestMode } from "@/lib/questions";
 import { buildPracticeReport, type ReportTestContext } from "@/lib/scoring";
 import type { AnswerRecord, Report } from "@/lib/types";
 
 import { normalizeAiReport } from "./assessment-normalizer";
-import { RESPONSE_SCHEMA, buildPayload } from "./assessment-prompt";
+import {
+  RESPONSE_SCHEMA,
+  buildPayload,
+  systemPromptFor,
+} from "./assessment-prompt";
 import { requestAssessment } from "./baseten-client";
 
 export { isAiScoringConfigured } from "./baseten-client";
@@ -28,24 +33,34 @@ export async function assessWithAi(
   context: ReportTestContext = {},
 ): Promise<Report> {
   const local = buildPracticeReport(mode, answers, undefined, context);
-  const payload = buildPayload(mode, answers, context.questions);
+  const lang: Lang = context.lang ?? "en";
+  const payload = buildPayload(mode, answers, context.questions, lang);
+  const systemPrompt = systemPromptFor(lang);
 
   let raw: unknown;
   try {
-    raw = await requestAssessment(payload, {
-      type: "json_schema",
-      json_schema: {
-        name: "ielts_speaking_assessment",
-        description:
-          "Estimated IELTS Speaking band scores, coaching tips and per-answer feedback.",
-        strict: true,
-        schema: RESPONSE_SCHEMA,
+    raw = await requestAssessment(
+      payload,
+      {
+        type: "json_schema",
+        json_schema: {
+          name: "ielts_speaking_assessment",
+          description:
+            "Estimated IELTS Speaking band scores, coaching tips and per-answer feedback.",
+          strict: true,
+          schema: RESPONSE_SCHEMA,
+        },
       },
-    });
+      systemPrompt,
+    );
   } catch (error) {
     const status = getErrorStatus(error);
     if (status === 400 || status === 422) {
-      raw = await requestAssessment(payload, { type: "json_object" });
+      raw = await requestAssessment(
+        payload,
+        { type: "json_object" },
+        systemPrompt,
+      );
     } else {
       throw error;
     }

@@ -11,7 +11,9 @@ import {
   Mic,
 } from "lucide-react";
 
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
+import { useI18n } from "@/lib/i18n/provider";
 import { TEST_MODES, type TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 
@@ -30,6 +32,22 @@ export interface TestSetupProps {
   onStart: (mode: TestMode) => void;
 }
 
+const MODE_KEYS: Record<
+  TestMode,
+  { name: string; summary: string; minutes: string }
+> = {
+  full: {
+    name: "setup.modeFullName",
+    summary: "setup.modeFullSummary",
+    minutes: "setup.modeFullMinutes",
+  },
+  quick: {
+    name: "setup.modeQuickName",
+    summary: "setup.modeQuickSummary",
+    minutes: "setup.modeQuickMinutes",
+  },
+};
+
 /** Setup screen where the candidate picks a test and format before starting. */
 export function TestSetup({
   mode,
@@ -42,6 +60,7 @@ export function TestSetup({
   onRetry,
   onStart,
 }: TestSetupProps) {
+  const { t } = useI18n();
   const selectedTest =
     tests.find((test) => test.id === selectedTestId) ?? tests[0] ?? null;
   const fullCount = selectedTest?.questions.length ?? 0;
@@ -55,15 +74,18 @@ export function TestSetup({
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line/70">
-        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <Logo />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-ink"
-          >
-            <ArrowLeft size={15} aria-hidden />
-            Back to home
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageToggle />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-ink sm:px-4"
+            >
+              <ArrowLeft size={15} aria-hidden />
+              <span className="hidden sm:inline">{t("setup.backHome")}</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -80,15 +102,14 @@ export function TestSetup({
         <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
           <div className="max-w-2xl animate-fade-up">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-              Speaking mock test
+              {t("setup.eyebrow")}
             </p>
             <h1 className="mt-4 font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl">
-              Let&apos;s get you{" "}
-              <span className="italic text-accent">speaking.</span>
+              {t("setup.title1")}{" "}
+              <span className="italic text-accent">{t("setup.title2")}</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Pick a test and a format, then work through it at your own pace.
-              Find a quiet spot and check your microphone first.
+              {t("setup.subtitle")}
             </p>
           </div>
 
@@ -100,12 +121,10 @@ export function TestSetup({
                   className="flex items-center gap-2 text-sm font-semibold text-ink"
                 >
                   <Lightbulb size={16} className="text-accent" aria-hidden />
-                  Choose a test
+                  {t("setup.chooseTest")}
                 </label>
                 {loading ? (
-                  <p className="mt-3 text-sm text-muted">
-                    Loading tests…
-                  </p>
+                  <p className="mt-3 text-sm text-muted">{t("setup.loading")}</p>
                 ) : error ? (
                   <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <p className="text-sm leading-relaxed text-accent">
@@ -116,12 +135,12 @@ export function TestSetup({
                       onClick={onRetry}
                       className={`${SECONDARY} px-4 py-2 text-xs`}
                     >
-                      Try again
+                      {t("setup.tryAgain")}
                     </button>
                   </div>
                 ) : tests.length === 0 ? (
                   <p className="mt-3 text-sm leading-relaxed text-muted">
-                    No tests are open right now. Please check again later.
+                    {t("setup.noTests")}
                   </p>
                 ) : (
                   <>
@@ -133,22 +152,26 @@ export function TestSetup({
                     >
                       {tests.map((test) => (
                         <option key={test.id} value={test.id}>
-                          {test.title} ({test.questions.length} questions)
+                          {t("setup.optionTitle", {
+                            title: test.title,
+                            count: test.questions.length,
+                          })}
                         </option>
                       ))}
                     </select>
                     {selectedTest ? (
                       <div className="mt-3">
                         <p className="text-sm leading-relaxed text-muted">
-                          {selectedTest.summary ||
-                            "A speaking mock test in three parts."}
+                          {selectedTest.summary || t("setup.defaultSummary")}
                         </p>
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
-                            {selectedTest.questions.length} questions
+                            {t("setup.questionCount", {
+                              count: selectedTest.questions.length,
+                            })}
                           </span>
                           <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
-                            {tests.length} tests available
+                            {t("setup.testsAvailable", { count: tests.length })}
                           </span>
                         </div>
                       </div>
@@ -159,12 +182,12 @@ export function TestSetup({
 
               <div
                 role="radiogroup"
-                aria-label="Test format"
+                aria-label={t("setup.formatLabel")}
                 className="mt-5 grid gap-4 sm:grid-cols-2"
               >
                 {(Object.keys(TEST_MODES) as TestMode[]).map((key) => {
-                  const option = TEST_MODES[key];
                   const selected = mode === key;
+                  const labels = MODE_KEYS[key];
                   return (
                     <button
                       key={key}
@@ -203,17 +226,19 @@ export function TestSetup({
                         </span>
                       </div>
                       <h2 className="mt-5 font-display text-[1.65rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
-                        {option.name}
+                        {t(labels.name)}
                       </h2>
                       <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {option.summary}
+                        {t(labels.summary)}
                       </p>
                       <div className="mt-5 flex flex-wrap items-center gap-2 pt-1">
                         <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
-                          {option.minutes}
+                          {t(labels.minutes)}
                         </span>
                         <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
-                          {key === "full" ? fullCount : quickCount} questions
+                          {t("setup.questionCount", {
+                            count: key === "full" ? fullCount : quickCount,
+                          })}
                         </span>
                       </div>
                     </button>
@@ -224,27 +249,19 @@ export function TestSetup({
               <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Lightbulb size={16} className="text-accent" aria-hidden />
-                  Before you start
+                  {t("setup.beforeTitle")}
                 </div>
                 <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-muted sm:grid-cols-2 sm:gap-x-5 sm:gap-y-3">
-                  <li>Find a quiet room with a stable internet connection.</li>
-                  <li>Allow microphone access when your browser asks.</li>
-                  <li>
-                    The examiner reads each question aloud. Questions stay
-                    hidden until you press{" "}
-                    <span className="font-medium text-ink/80">Show question</span>.
-                  </li>
-                  <li>
-                    No mic? Choose{" "}
-                    <span className="font-medium text-ink/80">Type instead</span>{" "}
-                    on any question.
-                  </li>
+                  <li>{t("setup.before1")}</li>
+                  <li>{t("setup.before2")}</li>
+                  <li>{t("setup.before3")}</li>
+                  <li>{t("setup.before4")}</li>
                 </ul>
               </div>
 
               <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
                 <p className="text-sm font-semibold text-ink">
-                  Before you press start
+                  {t("setup.consentTitle")}
                 </p>
                 <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
                   <input
@@ -254,15 +271,14 @@ export function TestSetup({
                     className="mt-1 h-4 w-4 shrink-0 accent-ink"
                   />
                   <span>
-                    I agree that my recorded voice is sent for transcription
-                    and my answers are used for scoring, as described in the{" "}
+                    {t("setup.consentBefore")}{" "}
                     <Link
                       href="/privacy"
                       className="font-semibold text-accent underline-offset-2 hover:underline"
                     >
-                      Privacy Policy
+                      {t("footer.privacy")}
                     </Link>
-                    .
+                    {t("setup.consentAfter")}
                   </span>
                 </label>
               </div>
@@ -273,11 +289,13 @@ export function TestSetup({
                 disabled={!canStart}
                 className={`${PRIMARY} mt-6 w-full py-4 text-base sm:w-auto sm:min-w-[270px]`}
               >
-                Start {mode === "full" ? "full mock test" : "quick practice"}
+                {mode === "full"
+                  ? t("setup.startFull")
+                  : t("setup.startQuick")}
                 <ArrowRight size={17} aria-hidden />
               </button>
               <p className="mt-3 text-xs leading-relaxed text-muted">
-                No sign-up. Your report is saved only in this browser.
+                {t("setup.noSignup")}
               </p>
             </div>
 
@@ -289,25 +307,25 @@ export function TestSetup({
               />
               <div className="relative">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lime">
-                  What you get
+                  {t("setup.whatYouGet")}
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.02em]">
-                  A report you can act on.
+                  {t("setup.reportTitle")}
                 </h2>
                 <ul className="mt-6 space-y-4">
                   {SETUP_POINTS.map((point) => {
                     const Icon = point.icon;
                     return (
-                      <li key={point.title} className="flex items-start gap-3">
+                      <li key={point.titleKey} className="flex items-start gap-3">
                         <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/[0.07] text-lime ring-1 ring-white/10">
                           <Icon size={15} aria-hidden />
                         </span>
                         <div>
                           <p className="text-sm font-semibold text-paper">
-                            {point.title}
+                            {t(point.titleKey)}
                           </p>
                           <p className="mt-0.5 text-xs leading-relaxed text-paper/60">
-                            {point.text}
+                            {t(point.textKey)}
                           </p>
                         </div>
                       </li>
@@ -316,18 +334,15 @@ export function TestSetup({
                 </ul>
                 <div className="mt-7 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
                   <p className="text-xs leading-relaxed text-paper/65">
-                    <span className="font-semibold text-paper">Privacy:</span>{" "}
-                    Typing records no audio. Live captions use your browser&apos;s
-                    speech service. Our server sends recordings to Deepgram for
-                    transcription when it is configured, and does not keep them
-                    after transcription. A temporary copy stays in your browser
-                    for playback until you save the answer, re-record or leave
-                    the question. Reports stay in this browser.{" "}
+                    <span className="font-semibold text-paper">
+                      {t("setup.privacyLabel")}
+                    </span>{" "}
+                    {t("setup.privacyText")}{" "}
                     <Link
                       href="/privacy"
                       className="font-semibold text-paper underline-offset-2 hover:underline"
                     >
-                      Privacy Policy
+                      {t("footer.privacy")}
                     </Link>
                   </p>
                 </div>

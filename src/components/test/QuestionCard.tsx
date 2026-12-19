@@ -10,6 +10,7 @@ import {
   Volume2,
 } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
 import type { Question } from "@/lib/questions";
 
 export interface QuestionCardProps {
@@ -37,6 +38,16 @@ export function QuestionCard({
   onToggleQuestion,
   onSpeak,
 }: QuestionCardProps) {
+  const { t } = useI18n();
+  const timing =
+    question.part === 2
+      ? t("run.timingPart2")
+      : t("run.timingNormal", { seconds: question.answerSeconds });
+  const topicLabel =
+    question.part === 2
+      ? t("run.topicLabel", { part: 2 })
+      : t("run.topicPart", { part: question.part });
+
   return (
     <>
       <section className="rounded-[2rem] bg-cream p-6 shadow-[0_20px_50px_-40px_rgba(20,38,31,0.45)] ring-1 ring-line sm:p-8">
@@ -48,16 +59,14 @@ export function QuestionCard({
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
                 <Clock size={14} aria-hidden />
-                {question.part === 2
-                  ? "1 min prep · up to 2 min speaking"
-                  : `Up to ${question.answerSeconds} seconds`}
+                {timing}
               </span>
             </div>
 
             {question.part === 2 ? (
               <>
                 <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
-                  Cue card
+                  {t("run.cueCard")}
                 </p>
                 <h2 className="mt-2 font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.35rem]">
                   {question.prompt}
@@ -65,7 +74,7 @@ export function QuestionCard({
                 {(question.bullets ?? []).length > 0 ? (
                   <>
                     <p className="mt-5 text-sm font-semibold text-ink/80">
-                      You should say:
+                      {t("run.youShouldSay")}
                     </p>
                     <ul className="mt-3 space-y-2.5">
                       {(question.bullets ?? []).map((bullet, index) => (
@@ -91,7 +100,9 @@ export function QuestionCard({
                       aria-hidden
                     />
                     <p>
-                      <span className="font-semibold text-ink">Tip:</span>{" "}
+                      <span className="font-semibold text-ink">
+                        {t("run.tip")}
+                      </span>{" "}
                       {question.hint}
                     </p>
                   </div>
@@ -99,7 +110,7 @@ export function QuestionCard({
               </>
             ) : (
               <>
-                <p className="mt-6 text-sm text-muted">The examiner asks:</p>
+                <p className="mt-6 text-sm text-muted">{t("run.examinerAsks")}</p>
                 <h2 className="mt-3 font-display text-[2.05rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[2.65rem]">
                   {question.prompt}
                 </h2>
@@ -111,7 +122,9 @@ export function QuestionCard({
                       aria-hidden
                     />
                     <p>
-                      <span className="font-semibold text-ink">Tip:</span>{" "}
+                      <span className="font-semibold text-ink">
+                        {t("run.tip")}
+                      </span>{" "}
                       {question.hint}
                     </p>
                   </div>
@@ -123,13 +136,11 @@ export function QuestionCard({
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
-                {question.part === 2 ? "Part 2 cue card" : `Part ${question.part}`}
+                {topicLabel}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
                 <Clock size={14} aria-hidden />
-                {question.part === 2
-                  ? "1 min prep · up to 2 min speaking"
-                  : `Up to ${question.answerSeconds} seconds`}
+                {timing}
               </span>
             </div>
             <div className="mt-7 flex items-start gap-3.5">
@@ -145,13 +156,15 @@ export function QuestionCard({
               <div>
                 <h2 className="font-display text-[1.7rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
                   {examinerSpeaking
-                    ? "The examiner is reading the question."
-                    : "The question is hidden."}
+                    ? t("run.examinerSpeaking")
+                    : t("run.questionHidden")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  Listen to the examiner. Press{" "}
-                  <span className="font-semibold text-ink/80">Show question</span>{" "}
-                  if you want to read it.
+                  {t("run.hiddenHintBefore")}{" "}
+                  <span className="font-semibold text-ink/80">
+                    {t("run.showQuestion")}
+                  </span>{" "}
+                  {t("run.hiddenHintAfter")}
                 </p>
               </div>
             </div>
@@ -169,7 +182,7 @@ export function QuestionCard({
             ) : (
               <Eye size={15} aria-hidden />
             )}
-            {questionVisible ? "Hide question" : "Show question"}
+            {questionVisible ? t("run.hideQuestion") : t("run.showQuestion")}
           </button>
           {speechSupported ? (
             <button type="button" onClick={onSpeak} className={CARD_BTN}>
@@ -178,19 +191,19 @@ export function QuestionCard({
               ) : (
                 <Volume2 size={15} aria-hidden />
               )}
-              {examinerSpeaking ? "Stop voice" : "Play question"}
+              {examinerSpeaking ? t("run.stopVoice") : t("run.playQuestion")}
             </button>
           ) : null}
         </div>
       </section>
 
       {showNotes ? (
-        <div className="mt-4 rounded-2xl bg-lime/35 p-4 ring-1 ring-ink/5">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/55">
+        <div className="mt-4 rounded-2xl bg-lime/20 p-4 ring-1 ring-ink/5">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/50">
             <NotebookPen size={13} aria-hidden />
-            Your notes
+            {t("run.notes")}
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/80">
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/65">
             {notes}
           </p>
         </div>

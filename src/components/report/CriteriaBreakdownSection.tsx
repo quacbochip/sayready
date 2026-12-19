@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactElement } from "react";
 import {
   AudioLines,
@@ -7,6 +9,8 @@ import {
   MessagesSquare,
 } from "lucide-react";
 
+import { criterionViHint } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
 import { formatBand } from "@/lib/report-utils";
 import type { CriterionKey, CriterionResult } from "@/lib/types";
 
@@ -32,26 +36,27 @@ export interface CriteriaBreakdownSectionProps {
 
 /**
  * Shows each criterion score, summary, and coach tip.
+ * Criterion names stay in English, with a short Vietnamese explanation.
  */
 export function CriteriaBreakdownSection({
   criteria,
   lowestAssessedKey,
 }: CriteriaBreakdownSectionProps): ReactElement {
+  const { lang, t } = useI18n();
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-          Score breakdown
+          {t("report.criteriaEyebrow")}
         </p>
       </div>
       <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-4xl">
-          Where your band comes from.
+          {t("report.criteriaTitle")}
         </h2>
         <p className="max-w-sm text-sm leading-relaxed text-muted">
-          Each criterion counts for 25%. Start with your lowest score for the
-          fastest gain.
+          {t("report.criteriaSubtitle")}
         </p>
       </div>
 
@@ -60,6 +65,7 @@ export function CriteriaBreakdownSection({
           const Icon = CRITERION_ICONS[criterion.key];
           const tile = CRITERION_STYLES[criterion.key];
           const isFocus = criterion.key === lowestAssessedKey;
+          const viHint = lang === "vi" ? criterionViHint(criterion.key) : "";
           return (
             <article
               key={criterion.key}
@@ -78,9 +84,12 @@ export function CriteriaBreakdownSection({
                     <h3 className="font-display text-xl font-semibold leading-tight tracking-[-0.015em] text-ink">
                       {criterion.label}
                     </h3>
+                    {viHint ? (
+                      <p className="mt-0.5 text-xs text-muted">{viHint}</p>
+                    ) : null}
                     {isFocus ? (
                       <span className="mt-1 inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-accent">
-                        Biggest opportunity
+                        {t("report.biggestOpportunity")}
                       </span>
                     ) : null}
                   </div>
@@ -88,7 +97,7 @@ export function CriteriaBreakdownSection({
                 <div className="shrink-0 text-right">
                   {criterion.band === null ? (
                     <span className="inline-flex rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-muted ring-1 ring-line">
-                      Not assessed
+                      {t("report.notAssessed")}
                     </span>
                   ) : (
                     <p className="font-display text-[2.3rem] font-semibold leading-none tracking-[-0.03em] text-ink">
@@ -115,7 +124,7 @@ export function CriteriaBreakdownSection({
                   />
                   <p>
                     <span className="font-semibold text-ink">
-                      Coach tip:
+                      {t("report.coachTip")}
                     </span>{" "}
                     {criterion.tip}
                   </p>

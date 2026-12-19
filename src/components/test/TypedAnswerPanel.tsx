@@ -2,6 +2,7 @@
 
 import { ArrowRight, Mic, Type } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n/provider";
 import { countWords } from "@/lib/report-utils";
 
 import { AnswerCard } from "./AnswerCard";
@@ -25,21 +26,20 @@ export function TypedAnswerPanel({
   onSave,
   onBackToSpeaking,
 }: TypedAnswerPanelProps) {
+  const { t } = useI18n();
   return (
     <AnswerCard
-      eyebrow="Typing mode"
-      title="Write your answer."
+      eyebrow={t("typed.eyebrow")}
+      title={t("typed.title")}
       icon={
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sage text-ink">
           <Type size={19} aria-hidden />
         </span>
       }
     >
-      <p className="text-sm leading-relaxed text-muted">
-        Write as you would speak: full sentences, with a reason or an example.
-      </p>
+      <p className="text-sm leading-relaxed text-muted">{t("typed.body")}</p>
       <label htmlFor="typed-answer" className="sr-only">
-        Your typed answer
+        {t("typed.aria")}
       </label>
       <textarea
         id="typed-answer"
@@ -47,13 +47,13 @@ export function TypedAnswerPanel({
         onChange={(event) => onChange(event.target.value)}
         rows={7}
         maxLength={6000}
-        placeholder="Start your answer here..."
+        placeholder={t("typed.placeholder")}
         autoFocus
         className="mt-4 w-full resize-y rounded-2xl border-0 bg-cream p-4 text-[15px] leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
-        <span>{countWords(text)} words</span>
-        <span>At least 5 words to score</span>
+        <span>{t("typed.wordCount", { count: countWords(text) })}</span>
+        <span>{t("typed.minWords")}</span>
       </div>
       {error ? (
         <p
@@ -69,12 +69,12 @@ export function TypedAnswerPanel({
           onClick={onSave}
           className={`${PRIMARY} flex-1 py-3.5`}
         >
-          {isLastQuestion ? "Save & see my score" : "Save & continue"}
+          {isLastQuestion ? t("typed.saveLast") : t("typed.saveNext")}
           <ArrowRight size={16} aria-hidden />
         </button>
         <button type="button" onClick={onBackToSpeaking} className={SECONDARY}>
           <Mic size={15} aria-hidden />
-          Back to speaking
+          {t("typed.backToSpeaking")}
         </button>
       </div>
     </AnswerCard>

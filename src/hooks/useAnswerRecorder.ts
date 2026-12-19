@@ -8,7 +8,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { getMicrophoneErrorMessage } from "@/lib/audio";
+import { notifyTimerEnd } from "@/lib/audio";
+import { micErrorMessage, translate, type Lang } from "@/lib/i18n";
 import {
   getSpeechRecognitionCtor,
   isBrowserSpeechSupported,
@@ -43,7 +44,7 @@ function getServerSpeechSnapshot(): boolean {
 }
 
 /** Records a spoken answer and exposes live captions, transcript, and review state. */
-export function useAnswerRecorder(maxSeconds: number) {
+export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscriptState] = useState("");
@@ -219,20 +220,16 @@ export function useAnswerRecorder(maxSeconds: number) {
     });
 
     if (!finalText) {
-      setError(
-        "We could not hear words in that recording. Try again, or type what you said in the box below.",
-      );
+      setError(translate(lang, "mic.noWords"));
       setNote(null);
     } else {
       setError(null);
       setNote(
-        serverText
-          ? "Transcribed by AI. Check the text and fix any errors before saving."
-          : "Transcribed in your browser. Check the text and fix any errors before saving.",
+        translate(lang, serverText ? "mic.noteAi" : "mic.noteBrowser"),
       );
     }
     setPhase("review");
-  }, []);
+  }, [lang]);
 
   /**
    * Runs one browser recognition session. Chrome stops continuous sessions on
@@ -413,9 +410,7 @@ export function useAnswerRecorder(maxSeconds: number) {
       !navigator.mediaDevices?.getUserMedia ||
       typeof MediaRecorder === "undefined"
     ) {
-      setError(
-        "This browser cannot record audio. Use a recent version of Chrome, Edge, Firefox or Safari, or type your answer instead.",
-      );
+      setError(translate(lang, "mic.unsupported"));
       return;
     }
 
@@ -462,9 +457,7 @@ export function useAnswerRecorder(maxSeconds: number) {
       recorder.onerror = () => {
         if (token !== tokenRef.current) return;
         cleanupResources(false);
-        setError(
-          "The recording stopped unexpectedly. Please try again, or type your answer instead.",
-        );
+        setError(translate(lang, "mic.stoppedUnexpected"));
         setPhase("idle");
         setElapsed(0);
       };
@@ -485,13 +478,13 @@ export function useAnswerRecorder(maxSeconds: number) {
     } catch (error) {
       if (token === tokenRef.current) {
         cleanupResources(false);
-        setError(getMicrophoneErrorMessage(error));
+        setError(micErrorMessage(error, lang));
         setPhase("idle");
       }
     }
-  }, [cleanupResources, finalizeRecording, startRecognitionSession]);
+  }, [cleanupResources, finalizeRecording, lang, startRecognitionSession]);
 
-  const finishRecording = useCallback(() => {
+  const finishRecording = useCallback((auto = false) => {
     const recorder = mediaRecorderRef.current;
     if (!recorder || recorder.state !== "recording" || stoppingRef.current) {
       return;
@@ -503,6 +496,7 @@ export function useAnswerRecorder(maxSeconds: number) {
     );
     durationRef.current = duration;
     setElapsed(duration);
+    if (auto) notifyTimerEnd();
     setPhase("transcribing");
     recognitionWantedRef.current = false;
     try {
@@ -516,9 +510,9 @@ export function useAnswerRecorder(maxSeconds: number) {
       // If stop fails, reset to idle instead of hanging.
       stoppingRef.current = false;
       setPhase("idle");
-      setError("We could not finish that recording. Please try again, or type your answer instead.");
+      setError(translate(lang, "mic.stopFailed"));
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (phase !== "recording") return;
@@ -526,11 +520,21 @@ export function useAnswerRecorder(maxSeconds: number) {
       const next = (Date.now() - startedAtRef.current) / 1000;
       setElapsed(Math.min(limitRef.current, next));
       if (next >= limitRef.current) {
-        finishRecording();
+        finishRecording(true);
       }
     }, 100);
     return () => window.clearInterval(interval);
   }, [phase, finishRecording]);
+
+  const abortRecording = useCallback(() => {
+    cleanupResources(false);
+    setPhase("idle");
+    setElapsed(0);
+    setLiveFinal("");
+    setLiveInterim("");
+    setError(null);
+    setNote(null);
+  }, [cleanupResources]);
 
   return {
     phase,
@@ -545,7 +549,8 @@ export function useAnswerRecorder(maxSeconds: number) {
     meta,
     browserSpeechSupported,
     startRecording,
-    stopRecording: finishRecording,
+    stopRecording: () => finishRecording(false),
+    abortRecording,
     reset,
   };
 }

@@ -65,6 +65,7 @@ export function AnswerArea({
         liveInterim={recorder.liveInterim}
         browserSpeechSupported={recorder.browserSpeechSupported}
         onStop={recorder.stopRecording}
+        onSwitchToTyped={onBeginTyped}
       />
     );
   }
@@ -87,6 +88,7 @@ export function AnswerArea({
         isLastQuestion={isLastQuestion}
         onSave={onSaveReview}
         onRerecord={onRerecord}
+        onSwitchToTyped={onBeginTyped}
       />
     );
   }

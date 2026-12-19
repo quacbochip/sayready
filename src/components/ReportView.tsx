@@ -1,19 +1,22 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import Link from "next/link";
 
 import { useReportPrint } from "@/hooks/useReportPrint";
-import { CONTACT_EMAIL, TRADEMARK_DISCLAIMER } from "@/lib/legal";
+import { formatDateLang, levelLabelForBand } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
+import { CONTACT_EMAIL } from "@/lib/legal";
 import {
   getQuestionsForMode,
   type Question,
   type TestMode,
 } from "@/lib/questions";
-import { formatDate } from "@/lib/report-utils";
+import { formatBand } from "@/lib/report-utils";
 import type {
   AnswerFeedback,
   AnswerRecord,
+  CriterionKey,
   CriterionResult,
   Report,
 } from "@/lib/types";
@@ -26,9 +29,10 @@ import { ReportBottomCta } from "./report/ReportBottomCta";
 import { ReportFooterNote } from "./report/ReportFooterNote";
 import { ReportHeader } from "./report/ReportHeader";
 import { ReportNotice } from "./report/ReportNotice";
+import { ReportTopActions } from "./report/ReportTopActions";
+import { SaveReportPrompt } from "./report/SaveReportPrompt";
 import { ScoreOverviewCard } from "./report/ScoreOverviewCard";
 import { StrengthsSection } from "./report/StrengthsSection";
-import { ReportTopActions } from "./report/ReportTopActions";
 import { methodNote, noticeForReport } from "./report/report-helpers";
 import type { ReportAnswerEntry } from "./report/report-types";
 
@@ -45,6 +49,8 @@ export function ReportView({
   report,
   answers,
 }: ReportViewProps): ReactElement {
+  const { lang, t } = useI18n();
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
   const mode: TestMode = report.mode === "quick" ? "quick" : "full";
   const lowestAssessedKey = report.criteria
     .filter(
@@ -81,16 +87,65 @@ export function ReportView({
   ];
 
   const handlePrint = useReportPrint();
-  const dateLabel = formatDate(report.createdAt);
-  const modeName = mode === "quick" ? "Quick practice" : "Full mock test";
+  const dateLabel = formatDateLang(report.createdAt, lang);
+  const modeName =
+    mode === "quick" ? t("report.modeQuick") : t("report.modeFull");
   const modeLabel = report.testTitle
     ? `${report.testTitle} · ${modeName}`
     : modeName;
 
+  const criterionBand = (key: CriterionKey): string => {
+    const found = report.criteria.find((item) => item.key === key);
+    return found ? formatBand(found.band) : "—";
+  };
+
+  const handleShare = async () => {
+    setShareStatus(null);
+    const shareText = t("report.shareText", {
+      band: formatBand(report.overall),
+      level: levelLabelForBand(report.overall, lang),
+      fluency: criterionBand("fluency"),
+      vocabulary: criterionBand("vocabulary"),
+      grammar: criterionBand("grammar"),
+      pronunciation: criterionBand("pronunciation"),
+    });
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "SayThi", text: shareText });
+        return;
+      } catch {
+        // The user closed the share sheet, or sharing failed: fall back below.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareStatus(t("report.shareCopied"));
+    } catch {
+      try {
+        const blob = new Blob([shareText], {
+          type: "text/plain;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "saythi-score-card.txt";
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch {
+        // Ignore a blocked download.
+      }
+      setShareStatus(t("report.shareUnavailable"));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-paper">
       <main className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
-        <ReportTopActions onPrint={handlePrint} />
+        <ReportTopActions
+          onPrint={handlePrint}
+          onShare={() => void handleShare()}
+          shareStatus={shareStatus}
+        />
         <ReportHeader
           source={report.source}
           modeLabel={modeLabel}
@@ -103,7 +158,7 @@ export function ReportView({
             lowestAssessedKey={lowestAssessedKey}
           />
         </section>
-        <ReportNotice message={noticeForReport(report)} />
+        <ReportNotice message={noticeForReport(report, t)} />
         <StrengthsSection strengths={report.strengths} />
         <CriteriaBreakdownSection
           criteria={report.criteria}
@@ -114,22 +169,23 @@ export function ReportView({
           entries={answerEntries}
           answerByQuestion={answerByQuestion}
         />
-        <ReportFooterNote message={methodNote(report)} />
+        <ReportFooterNote message={methodNote(report, t)} />
+        <SaveReportPrompt />
         <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
-          <p>{TRADEMARK_DISCLAIMER}</p>
+          <p>{t("footer.trademark")}</p>
           <p className="no-print">
             <Link
               href="/privacy"
               className="underline-offset-2 hover:text-ink hover:underline"
             >
-              Privacy Policy
+              {t("footer.privacy")}
             </Link>{" "}
             ·{" "}
             <Link
               href="/terms"
               className="underline-offset-2 hover:text-ink hover:underline"
             >
-              Terms of Use
+              {t("footer.terms")}
             </Link>{" "}
             ·{" "}
             <a

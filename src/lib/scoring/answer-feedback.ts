@@ -1,3 +1,4 @@
+import type { Lang } from "../i18n";
 import { QUESTIONS, type Question } from "../questions";
 import type { AnswerFeedback, AnswerRecord } from "../types";
 import { buildAnswerNote } from "./copy";
@@ -10,12 +11,14 @@ import type { AnswerMetrics } from "./types";
  * @param answers - Original answer records.
  * @param metrics - Metrics for each answer.
  * @param questions - Questions of the test that was taken.
+ * @param lang - Feedback language; English by default.
  * @returns Band, note, and upgrade frame for every answer.
  */
 export function buildAnswerFeedback(
   answers: AnswerRecord[],
   metrics: AnswerMetrics[],
   questions: Question[] = QUESTIONS,
+  lang: Lang = "en",
 ): AnswerFeedback[] {
   return answers.map((answer, index) => {
     const metric = metrics[index];
@@ -24,7 +27,7 @@ export function buildAnswerFeedback(
     return {
       questionId: answer.questionId,
       band: metric.answerBand,
-      note: buildAnswerNote(metric, answer, part, metric.advancedHits),
+      note: buildAnswerNote(metric, answer, part, metric.advancedHits, lang),
       upgrade: UPGRADE_BY_PART[part],
     };
   });

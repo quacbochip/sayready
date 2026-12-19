@@ -1,15 +1,16 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { Logo } from "@/components/Logo";
-import {
-  CONTACT_EMAIL,
-  LEGAL_UPDATED,
-  TRADEMARK_DISCLAIMER,
-} from "@/lib/legal";
+import { formatDateLang } from "@/lib/i18n";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Site footer with navigation links and the independence disclaimer. */
 export function HomeFooter(): ReactElement {
+  const { lang, t } = useI18n();
   return (
     <footer className="border-t border-line bg-cream/50">
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
@@ -17,77 +18,66 @@ export function HomeFooter(): ReactElement {
           <div className="max-w-md">
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              A calmer way to practise English speaking tests. Speak, get a
-              score, and know what to fix next.
+              {t("footer.tagline")}
             </p>
           </div>
           <nav
-            aria-label="Footer navigation"
+            aria-label={t("nav.footer")}
             className="flex max-w-md flex-wrap gap-x-6 gap-y-2 text-sm text-muted"
           >
-            <Link
-              href="/#how-it-works"
-              className="transition-colors hover:text-ink"
-            >
-              How it works
+            <Link href="/#how-it-works" className="transition-colors hover:text-ink">
+              {t("nav.howItWorks")}
             </Link>
             <Link href="/#format" className="transition-colors hover:text-ink">
-              Test format
+              {t("nav.testFormat")}
             </Link>
             <Link href="/#scoring" className="transition-colors hover:text-ink">
-              Scoring
+              {t("nav.scoring")}
             </Link>
             <Link href="/guides" className="transition-colors hover:text-ink">
-              Hướng dẫn
+              {t("footer.guides")}
             </Link>
             <Link href="/about" className="transition-colors hover:text-ink">
-              About
+              {t("footer.about")}
             </Link>
             <Link href="/privacy" className="transition-colors hover:text-ink">
-              Privacy Policy
+              {t("footer.privacy")}
             </Link>
             <Link href="/terms" className="transition-colors hover:text-ink">
-              Terms of Use
+              {t("footer.terms")}
             </Link>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="transition-colors hover:text-ink"
-            >
-              Contact
+            <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-ink">
+              {t("footer.contact")}
             </a>
             <Link href="/test" className="transition-colors hover:text-ink">
-              Start a mock test
+              {t("nav.startTestLong")}
             </Link>
           </nav>
         </div>
         <p className="mt-8 max-w-4xl border-t border-line pt-6 text-xs leading-relaxed text-muted/80">
-          <span className="font-semibold text-ink/70">Privacy:</span> Typing
-          mode records no audio. Live captions use your browser&apos;s speech
-          service. Our server sends recordings to Deepgram for transcription
-          when it is configured, and does not keep them after transcription. A
-          temporary copy stays in your browser for playback until you save the
-          answer, re-record or leave the question. Reports stay in your
-          browser.{" "}
+          <span className="font-semibold text-ink/70">
+            {t("footer.privacyLabel")}
+          </span>{" "}
+          {t("footer.privacyText")}{" "}
           <Link
             href="/privacy"
             className="font-semibold text-ink/70 underline-offset-2 hover:underline"
           >
-            Read the Privacy Policy
+            {t("footer.readPrivacy")}
           </Link>
           .
         </p>
         <p className="mt-3 max-w-4xl text-xs leading-relaxed text-muted/80">
-          {TRADEMARK_DISCLAIMER}
+          {t("footer.trademark")}
         </p>
         <p className="mt-3 text-xs text-muted/70">
-          Contact:{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="underline-offset-2 hover:underline"
-          >
+          {t("footer.contact")}:{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="underline-offset-2 hover:underline">
             {CONTACT_EMAIL}
           </a>{" "}
-          · Policies updated {LEGAL_UPDATED}.
+          · {t("footer.policiesUpdated", {
+            date: formatDateLang(LEGAL_UPDATED, lang),
+          })}
         </p>
       </div>
     </footer>
