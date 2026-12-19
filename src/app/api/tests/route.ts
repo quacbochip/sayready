@@ -13,6 +13,7 @@ export async function GET(): Promise<NextResponse> {
         id: test.id,
         title: test.title,
         summary: test.summary,
+        subject: test.subject,
         updatedAt: test.updatedAt,
         questions: test.questions,
       }));

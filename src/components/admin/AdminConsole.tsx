@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
-import type { PracticeTest } from "@/lib/tests/schema";
+import {
+  normalizeSubject,
+  type PracticeTest,
+} from "@/lib/tests/schema";
 
 import { TestEditor } from "./TestEditor";
 
@@ -30,15 +33,18 @@ const IMPORT_EXAMPLE = `[
   {
     "title": "Work and daily routines",
     "summary": "A mock test about jobs, habits and study.",
+    "subject": "work",
     "questions": [
       {
         "part": 1,
+        "level": "easy",
         "topic": "Your work",
         "prompt": "Do you work or are you a student?",
         "hint": "Answer in 2–3 sentences. Add one reason."
       },
       {
         "part": 2,
+        "level": "medium",
         "topic": "A busy day",
         "prompt": "Describe a day when you were very busy.",
         "bullets": ["when it was", "what you did", "how you felt", "and explain why it was busy"],
@@ -46,6 +52,7 @@ const IMPORT_EXAMPLE = `[
       },
       {
         "part": 3,
+        "level": "hard",
         "topic": "Work and study",
         "prompt": "Why do some people prefer to study at home?",
         "hint": "Give an opinion, explain it, then add an example."
@@ -605,6 +612,9 @@ export function AdminConsole() {
                                 </p>
                               ) : null}
                               <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-ink/65">
+                                <span className="rounded-full bg-sage px-2.5 py-1">
+                                  {normalizeSubject(test.subject)}
+                                </span>
                                 <span className="rounded-full bg-paper px-2.5 py-1 ring-1 ring-line">
                                   {test.questions.length} questions
                                 </span>

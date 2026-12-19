@@ -3,8 +3,29 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
 
-import type { Part } from "@/lib/questions";
-import type { PracticeTest } from "@/lib/tests/schema";
+import {
+  DIFFICULTIES,
+  type Difficulty,
+  type Part,
+} from "@/lib/questions";
+import {
+  TEST_SUBJECTS,
+  defaultLevelForPart,
+  normalizeSubject,
+  type PracticeTest,
+  type TestSubject,
+} from "@/lib/tests/schema";
+
+const SUBJECT_LABELS: Record<TestSubject, string> = {
+  daily: "Daily life & health",
+  work: "Work & study",
+  travel: "Travel & food",
+  city: "City & environment",
+  hobbies: "Hobbies & media",
+  technology: "Technology",
+  culture: "Culture & festivals",
+  other: "Other",
+};
 
 const PRIMARY =
   "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-all hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-50";
@@ -18,6 +39,7 @@ interface DraftQuestion {
   key: string;
   id?: string;
   part: Part;
+  level: Difficulty;
   topic: string;
   prompt: string;
   hint: string;
@@ -45,6 +67,7 @@ function emptyDraft(part: Part): DraftQuestion {
   return {
     key: newKey(),
     part,
+    level: defaultLevelForPart(part),
     topic: "",
     prompt: "",
     hint: "",
@@ -69,6 +92,7 @@ function toDrafts(test: PracticeTest | null): DraftQuestion[] {
     key: question.id,
     id: question.id,
     part: question.part,
+    level: question.level ?? defaultLevelForPart(question.part),
     topic: question.topic,
     prompt: question.prompt,
     hint: question.hint,
@@ -81,6 +105,9 @@ function toDrafts(test: PracticeTest | null): DraftQuestion[] {
 export function TestEditor({ initial, onCancel, onSaved }: TestEditorProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [summary, setSummary] = useState(initial?.summary ?? "");
+  const [subject, setSubject] = useState<TestSubject>(
+    normalizeSubject(initial?.subject),
+  );
   const [drafts, setDrafts] = useState<DraftQuestion[]>(() =>
     toDrafts(initial),
   );
@@ -99,7 +126,11 @@ export function TestEditor({ initial, onCancel, onSaved }: TestEditorProps) {
   };
 
   const changePart = (key: string, part: Part) => {
-    updateDraft(key, { part, answerSeconds: defaultAnswerSeconds(part) });
+    updateDraft(key, {
+      part,
+      level: defaultLevelForPart(part),
+      answerSeconds: defaultAnswerSeconds(part),
+    });
   };
 
   const removeDraft = (key: string) => {
@@ -117,9 +148,11 @@ export function TestEditor({ initial, onCancel, onSaved }: TestEditorProps) {
     const payload = {
       title: title.trim(),
       summary: summary.trim(),
+      subject,
       questions: drafts.map((draft) => ({
         ...(draft.id ? { id: draft.id } : {}),
         part: draft.part,
+        level: draft.level,
         topic: draft.topic.trim(),
         prompt: draft.prompt.trim(),
         hint: draft.hint.trim(),
@@ -215,6 +248,25 @@ export function TestEditor({ initial, onCancel, onSaved }: TestEditorProps) {
             />
           </div>
           <div>
+            <label htmlFor="test-subject" className={LABEL}>
+              Subject group
+            </label>
+            <select
+              id="test-subject"
+              value={subject}
+              onChange={(event) =>
+                setSubject(event.target.value as TestSubject)
+              }
+              className={`${FIELD} mt-1.5`}
+            >
+              {TEST_SUBJECTS.map((key) => (
+                <option key={key} value={key}>
+                  {SUBJECT_LABELS[key]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
             <label htmlFor="test-summary" className={LABEL}>
               Short description (optional)
             </label>
@@ -275,6 +327,24 @@ export function TestEditor({ initial, onCancel, onSaved }: TestEditorProps) {
                   <option value={1}>Part 1</option>
                   <option value={2}>Part 2 (cue card)</option>
                   <option value={3}>Part 3</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-ink/70">
+                <span className="sr-only">Level for question {index + 1}</span>
+                <select
+                  value={draft.level}
+                  onChange={(event) =>
+                    updateDraft(draft.key, {
+                      level: event.target.value as Difficulty,
+                    })
+                  }
+                  className="rounded-full bg-white/80 px-3 py-2 text-xs font-semibold text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
+                >
+                  {DIFFICULTIES.map((level) => (
+                    <option key={level} value={level}>
+                      {level[0].toUpperCase() + level.slice(1)}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="flex items-center gap-2 text-xs font-semibold text-ink/70">

@@ -12,6 +12,7 @@ import {
 
 import { useI18n } from "@/lib/i18n/provider";
 import type { Question } from "@/lib/questions";
+import { normalizeLevel } from "@/lib/tests/schema";
 
 export interface QuestionCardProps {
   question: Question;
@@ -54,8 +55,13 @@ export function QuestionCard({
         {questionVisible ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
-                {question.topic}
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.13em] text-ink/70">
+                  {question.topic}
+                </span>
+                <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
+                  {t(`level.${normalizeLevel(question.level, question.part)}`)}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
                 <Clock size={14} aria-hidden />

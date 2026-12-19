@@ -1,10 +1,60 @@
-import { QUESTIONS, type Part, type Question } from "@/lib/questions";
+import {
+  DIFFICULTIES,
+  QUESTIONS,
+  type Difficulty,
+  type Part,
+  type Question,
+} from "@/lib/questions";
+
+export type TestSubject =
+  | "daily"
+  | "work"
+  | "travel"
+  | "city"
+  | "hobbies"
+  | "technology"
+  | "culture"
+  | "other";
+
+/** Subject groups in the order shown on the test page. */
+export const TEST_SUBJECTS: readonly TestSubject[] = [
+  "daily",
+  "work",
+  "travel",
+  "city",
+  "hobbies",
+  "technology",
+  "culture",
+  "other",
+];
+
+/** Returns a valid subject key, or "other" when the value is unknown. */
+export function normalizeSubject(value: unknown): TestSubject {
+  return typeof value === "string" &&
+    (TEST_SUBJECTS as readonly string[]).includes(value)
+    ? (value as TestSubject)
+    : "other";
+}
+
+/** Returns a valid difficulty, or the part default when the value is unknown. */
+export function normalizeLevel(value: unknown, part: Part): Difficulty {
+  return typeof value === "string" &&
+    (DIFFICULTIES as readonly string[]).includes(value)
+    ? (value as Difficulty)
+    : defaultLevelForPart(part);
+}
+
+/** Part 1 is usually easy, Part 2 and Part 3 are medium unless set. */
+export function defaultLevelForPart(part: Part): Difficulty {
+  return part === 1 ? "easy" : "medium";
+}
 
 /** One practice test managed from the admin area. */
 export interface PracticeTest {
   id: string;
   title: string;
   summary: string;
+  subject: TestSubject;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -16,8 +66,23 @@ export interface PublicTest {
   id: string;
   title: string;
   summary: string;
+  subject: TestSubject;
   updatedAt: string;
   questions: Question[];
+}
+
+/** One level for the whole test: the rounded average of its questions. */
+export function testDifficulty(questions: Question[]): Difficulty {
+  if (questions.length === 0) return "medium";
+  const score: Record<Difficulty, number> = { easy: 1, medium: 2, hard: 3 };
+  const total = questions.reduce(
+    (sum, question) => sum + score[normalizeLevel(question.level, question.part)],
+    0,
+  );
+  const average = total / questions.length;
+  if (average < 1.6) return "easy";
+  if (average < 2.4) return "medium";
+  return "hard";
 }
 
 export interface TestPayloadResult {
@@ -79,6 +144,7 @@ export function createDefaultTest(
     title: "Everyday life, skills and learning",
     summary:
       "A seven-question mock test about your home, free time, a difficult skill and learning.",
+    subject: "daily",
     active: true,
     createdAt: now,
     updatedAt: now,
@@ -106,6 +172,9 @@ export function parseTestPayload(
   const title = cleanText(raw.title, MAX_TITLE_CHARS);
   if (!title) return { ok: false, error: "Add a test title." };
   const summary = cleanText(raw.summary ?? raw.description, MAX_SUMMARY_CHARS);
+  const subject = raw.subject
+    ? normalizeSubject(raw.subject)
+    : (options.existing?.subject ?? "other");
 
   if (!Array.isArray(raw.questions) || raw.questions.length === 0) {
     return { ok: false, error: "Add at least one question to the test." };
@@ -155,10 +224,21 @@ export function parseTestPayload(
     const id = keepId ? legacyId : crypto.randomUUID();
     usedIds.add(id);
 
+    const existingLevel = options.existing?.questions.find(
+      (question) => question.id === id,
+    )?.level;
+    const level =
+      item.level !== undefined
+        ? normalizeLevel(item.level, part)
+        : existingLevel && (DIFFICULTIES as readonly string[]).includes(existingLevel)
+          ? existingLevel
+          : defaultLevelForPart(part);
+
     questions.push({
       id,
       part,
       topic,
+      level,
       prompt,
       ...(bullets && bullets.length > 0 ? { bullets } : {}),
       prepSeconds:
@@ -195,6 +275,7 @@ export function parseTestPayload(
       id: options.testId ?? options.existing?.id ?? crypto.randomUUID(),
       title,
       summary,
+      subject,
       active,
       createdAt: options.existing?.createdAt ?? now,
       updatedAt: now,

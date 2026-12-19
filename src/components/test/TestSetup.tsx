@@ -15,7 +15,13 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n/provider";
 import { TEST_MODES, type TestMode } from "@/lib/questions";
-import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
+import {
+  TEST_SUBJECTS,
+  normalizeSubject,
+  quickQuestionsForTest,
+  testDifficulty,
+  type PublicTest,
+} from "@/lib/tests/schema";
 
 import { SETUP_POINTS } from "./constants";
 import { PRIMARY, SECONDARY } from "./styles";
@@ -67,6 +73,15 @@ export function TestSetup({
   const quickCount = selectedTest
     ? quickQuestionsForTest(selectedTest.questions).length
     : 0;
+  const groupedTests = TEST_SUBJECTS.map((subject) => ({
+    subject,
+    tests: tests.filter(
+      (test) => normalizeSubject(test.subject) === subject,
+    ),
+  })).filter((group) => group.tests.length > 0);
+  const selectedLevel = selectedTest
+    ? testDifficulty(selectedTest.questions)
+    : null;
   const [voiceConsent, setVoiceConsent] = useState(false);
   const canStart =
     !loading && !error && Boolean(selectedTest) && voiceConsent;
@@ -150,10 +165,17 @@ export function TestSetup({
                       onChange={(event) => onSelectTest(event.target.value)}
                       className="mt-3 w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-base font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
                     >
-                      {tests.map((test) => (
-                        <option key={test.id} value={test.id}>
-                          {test.title}
-                        </option>
+                      {groupedTests.map((group) => (
+                        <optgroup
+                          key={group.subject}
+                          label={t(`subject.${group.subject}`)}
+                        >
+                          {group.tests.map((test) => (
+                            <option key={test.id} value={test.id}>
+                              {test.title}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                     {selectedTest ? (
@@ -162,6 +184,16 @@ export function TestSetup({
                           {selectedTest.summary || t("setup.defaultSummary")}
                         </p>
                         <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-semibold text-ink/70">
+                            {t(
+                              `subject.${normalizeSubject(selectedTest.subject)}`,
+                            )}
+                          </span>
+                          {selectedLevel ? (
+                            <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
+                              {t(`level.${selectedLevel}`)}
+                            </span>
+                          ) : null}
                           <span className="rounded-full bg-paper px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
                             {t("setup.questionCount", {
                               count: selectedTest.questions.length,

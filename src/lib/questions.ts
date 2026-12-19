@@ -2,10 +2,19 @@ export type TestMode = "full" | "quick";
 
 export type Part = 1 | 2 | 3;
 
+export type Difficulty = "easy" | "medium" | "hard";
+
+export const DIFFICULTIES: readonly Difficulty[] = [
+  "easy",
+  "medium",
+  "hard",
+];
+
 export interface Question {
   id: string;
   part: Part;
   topic: string;
+  level?: Difficulty;
   prompt: string;
   bullets?: string[];
   prepSeconds: number;
@@ -18,6 +27,7 @@ export const QUESTIONS: Question[] = [
     id: "p1-home",
     part: 1,
     topic: "Where you live",
+    level: "easy",
     prompt: "Do you live in a house or an apartment?",
     prepSeconds: 0,
     answerSeconds: 30,
@@ -27,6 +37,7 @@ export const QUESTIONS: Question[] = [
     id: "p1-neighbourhood",
     part: 1,
     topic: "Your neighbourhood",
+    level: "easy",
     prompt: "What do you like most about your neighbourhood?",
     prepSeconds: 0,
     answerSeconds: 30,
@@ -36,6 +47,7 @@ export const QUESTIONS: Question[] = [
     id: "p1-relax",
     part: 1,
     topic: "Free time",
+    level: "easy",
     prompt: "What do you usually do to relax at the weekend?",
     prepSeconds: 0,
     answerSeconds: 30,
@@ -45,6 +57,7 @@ export const QUESTIONS: Question[] = [
     id: "p2-skill",
     part: 2,
     topic: "A difficult skill",
+    level: "medium",
     prompt: "Describe a skill you learned that you found difficult at first.",
     bullets: [
       "what the skill was",
@@ -60,6 +73,7 @@ export const QUESTIONS: Question[] = [
     id: "p3-giveup",
     part: 3,
     topic: "Learning and effort",
+    level: "medium",
     prompt:
       "Why do you think some people give up when a new skill feels difficult at first?",
     prepSeconds: 0,
@@ -70,6 +84,7 @@ export const QUESTIONS: Question[] = [
     id: "p3-internet",
     part: 3,
     topic: "Technology and learning",
+    level: "medium",
     prompt:
       "How has the internet changed the way people learn practical skills?",
     prepSeconds: 0,
@@ -80,6 +95,7 @@ export const QUESTIONS: Question[] = [
     id: "p3-school",
     part: 3,
     topic: "Education",
+    level: "hard",
     prompt:
       "Do you think schools should teach more practical skills instead of academic subjects?",
     prepSeconds: 0,

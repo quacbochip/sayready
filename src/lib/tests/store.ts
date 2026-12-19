@@ -5,11 +5,16 @@ import path from "node:path";
 
 import { getPool, hasDatabase } from "@/lib/db";
 
-import { BUILTIN_SEED_VERSION, createBuiltInTests } from "./builtinTests";
+import {
+  BUILTIN_SEED_VERSION,
+  applyBuiltinDefaults,
+  createBuiltInTests,
+} from "./builtinTests";
 import type { PracticeTest } from "./schema";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "tests.json");
+const VERSION_FILE = path.join(DATA_DIR, ".builtin-version");
 
 /** Error raised when the test store cannot be read or written. */
 export class TestStoreError extends Error {
@@ -100,6 +105,31 @@ async function seedDatabaseOnce(): Promise<void> {
   );
 }
 
+async function readSeedVersion(): Promise<number> {
+  try {
+    const raw = (await fs.readFile(VERSION_FILE, "utf8")).trim();
+    return Number(raw) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function writeSeedVersion(): Promise<void> {
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(VERSION_FILE, BUILTIN_SEED_VERSION, "utf8");
+  } catch {
+    // A read-only host can seed again on the next start.
+  }
+}
+
+/** Adds built-in tests that are not in the file yet, without touching edits. */
+function mergeBuiltInTests(stored: PracticeTest[]): PracticeTest[] {
+  const existing = new Set(stored.map((test) => test.id));
+  const added = createBuiltInTests().filter((test) => !existing.has(test.id));
+  return added.length > 0 ? [...stored, ...added] : stored;
+}
+
 /** True when the file holds only the old single default test. */
 function isLegacyFileSeed(tests: PracticeTest[]): boolean {
   return tests.length === 1 && tests[0]?.id === "default";
@@ -119,25 +149,35 @@ export async function listTests(): Promise<PracticeTest[]> {
     const result = await getPool().query<{ data: PracticeTest }>(
       "SELECT data FROM sayready_tests ORDER BY created_at ASC",
     );
-    return result.rows.map((row) => row.data).filter(isStoredTest);
+    return result.rows
+      .map((row) => row.data)
+      .filter(isStoredTest)
+      .map(applyBuiltinDefaults);
   }
 
   const stored = await readFileTests();
   if (stored !== null) {
-    if (!isLegacyFileSeed(stored)) return stored;
     // Upgrade the old local file once so the new built-in tests show up.
-    const upgraded = upgradeLegacyFileTests(stored[0]);
-    try {
-      await writeFileTests(upgraded);
-    } catch {
-      // Read-only hosts still serve the tests from memory.
+    const upgraded = isLegacyFileSeed(stored)
+      ? upgradeLegacyFileTests(stored[0])
+      : (await readSeedVersion()) < Number(BUILTIN_SEED_VERSION)
+        ? mergeBuiltInTests(stored)
+        : stored;
+    if (upgraded !== stored) {
+      try {
+        await writeFileTests(upgraded);
+        await writeSeedVersion();
+      } catch {
+        // Read-only hosts still serve the tests from memory.
+      }
     }
-    return upgraded;
+    return upgraded.map(applyBuiltinDefaults);
   }
 
   const seed = createBuiltInTests();
   try {
     await writeFileTests(seed);
+    await writeSeedVersion();
   } catch {
     // Read-only hosts still serve the built-in tests until a database is set.
   }
@@ -154,7 +194,7 @@ export async function getTest(id: string): Promise<PracticeTest | null> {
       [id],
     );
     const found = result.rows[0]?.data;
-    return isStoredTest(found) ? found : null;
+    return isStoredTest(found) ? applyBuiltinDefaults(found) : null;
   }
   const tests = await listTests();
   return tests.find((test) => test.id === id) ?? null;
