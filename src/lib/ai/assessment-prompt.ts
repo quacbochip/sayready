@@ -30,22 +30,23 @@ Evidence limits:
 Return only a JSON object with this exact shape:
 {
   "criteria": [
-    {"key": "fluency", "band": 6.5, "summary": "max 22 words", "tip": "max 24 words"},
+    {"key": "fluency", "band": 6.5, "summary": "max 15 words", "tip": "max 16 words"},
     {"key": "vocabulary", "band": 6.0, "summary": "...", "tip": "..."},
     {"key": "grammar", "band": 6.0, "summary": "...", "tip": "..."},
     {"key": "pronunciation", "band": 6.5, "summary": "...", "tip": "..."}
   ],
-  "headline": "short encouraging headline, max 9 words",
-  "summary": "2-3 sentences summarising the performance with evidence from the answers",
-  "strengths": ["2-4 specific strengths, referencing the candidate's own words where possible"],
+  "headline": "short encouraging headline, max 8 words",
+  "summary": "2 short sentences summarising the performance with evidence from the answers",
+  "strengths": ["2-3 specific strengths, each max 12 words, referencing the candidate's own words where possible"],
   "tips": [
-    {"title": "max 6 words", "detail": "1-2 sentences specific to this candidate", "drill": "one short practice action"}
+    {"title": "max 5 words", "detail": "one short sentence specific to this candidate", "drill": "one short practice action"}
   ],
   "answers": [
-    {"questionId": "same id as input", "band": 6.0, "note": "specific feedback, max 26 words", "upgrade": "one natural phrase or sentence the candidate could say next time, max 24 words"}
+    {"questionId": "same id as input", "band": 6.0, "note": "specific feedback, max 16 words", "upgrade": "one natural phrase or sentence the candidate could say next time, max 16 words"}
   ]
 }
 Rules for the output:
+- Keep every text field short. The model is slow, so a short report scores faster. Do not repeat the same idea in two fields.
 - criteria must contain exactly one entry for each of the four keys, in order.
 - tips must contain exactly 3 highest-impact actions.
 - answers must contain exactly one entry per input answer, in input order.
