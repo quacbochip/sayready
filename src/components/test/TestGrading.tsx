@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   AudioLines,
   Check,
@@ -34,6 +35,17 @@ export function TestGrading({
   const steps = Array.from({ length: GRADING_STEP_COUNT }, (_, index) =>
     t(`grading.step${index + 1}`),
   );
+
+  // Count the wait so the screen keeps changing while the score is on its way.
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (gradingError) return;
+    const timer = window.setInterval(() => {
+      setElapsed((current) => current + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [gradingError]);
+  const waitingLong = elapsed >= 15;
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">
@@ -130,16 +142,22 @@ export function TestGrading({
                     );
                   })}
                 </ul>
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line">
+                <div className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-line">
                   <div
-                    className="h-full rounded-full bg-ink/60 transition-[width] duration-700"
+                    className="absolute inset-y-0 left-0 rounded-full bg-ink/60 transition-[width] duration-700"
                     style={{
-                      width: `${((activeStep + 1) / GRADING_STEP_COUNT) * 100}%`,
+                      width: `${(activeStep / GRADING_STEP_COUNT) * 100}%`,
                     }}
                   />
+                  <div className="grading-bar absolute inset-y-0 left-0 w-1/4 rounded-full bg-accent" />
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  {t("grading.waitNote")}
+                <p
+                  className="mt-3 text-xs leading-relaxed text-muted"
+                  aria-live={waitingLong ? "polite" : undefined}
+                >
+                  {waitingLong
+                    ? t("grading.elapsed", { seconds: elapsed })
+                    : t("grading.waitNote")}
                 </p>
               </div>
             </>

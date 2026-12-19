@@ -207,7 +207,8 @@ export function TestExperience() {
     window.scrollTo(0, 0);
 
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 95_000);
+    // The server stops AI scoring at 120s, so wait a little longer than that.
+    const timeout = window.setTimeout(() => controller.abort(), 135_000);
 
     try {
       const [response] = await Promise.all([
