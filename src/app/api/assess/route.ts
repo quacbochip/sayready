@@ -49,7 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const response = NextResponse.json({ report });
   const aiError = getLastAiError();
   if (aiError) {
-    response.headers.set("X-SayThi-AI-Debug", aiError.slice(0, 200));
+    response.headers.set("X-SayThi-AI-Debug", aiError.slice(0, 800));
   }
   return response;
 }

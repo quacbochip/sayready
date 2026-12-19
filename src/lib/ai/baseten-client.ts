@@ -120,31 +120,68 @@ export async function requestAssessment(
   return extractJson(content);
 }
 
-/** Temporary diagnostics: sends a tiny request and reports status and timing. */
+/** Temporary diagnostics: compares a plain request with the schema request. */
 export async function diagnoseBaseten(): Promise<string> {
   const apiKey = process.env.BASETEN_API_KEY?.trim();
   const model = process.env.BASETEN_MODEL_ID?.trim() || DEFAULT_MODEL;
   const url = `${resolveBaseUrl()}/chat/completions`;
-  const started = Date.now();
   if (!apiKey) return "diagnose: no API key";
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: "Reply with the word OK." }],
-        max_tokens: 5,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    const text = await response.text();
-    return `diagnose: status=${response.status} ms=${Date.now() - started} url=${url} model=${model} body=${text.slice(0, 160)}`;
-  } catch (error) {
-    const detail = error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
-    return `diagnose: error=${detail} ms=${Date.now() - started} url=${url} model=${model}`;
+  const prompt = "Give three short tips for IELTS speaking as JSON.";
+
+  async function attempt(name: string, body: Record<string, unknown>) {
+    const started = Date.now();
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: prompt }],
+          ...body,
+        }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      const text = await response.text();
+      let usage = "";
+      try {
+        const parsed = JSON.parse(text) as {
+          usage?: { completion_tokens?: number; reasoning_tokens?: number };
+          choices?: { finish_reason?: string }[];
+        };
+        usage = ` ct=${parsed.usage?.completion_tokens ?? "?"} finish=${parsed.choices?.[0]?.finish_reason ?? "?"}`;
+      } catch {
+        usage = ` body=${text.slice(0, 80)}`;
+      }
+      return `${name}: status=${response.status} ms=${Date.now() - started} len=${text.length}${usage}`;
+    } catch (error) {
+      const detail = error instanceof Error ? error.name : "unknown";
+      return `${name}: error=${detail} ms=${Date.now() - started}`;
+    }
   }
+
+  const plain = await attempt("plain", { max_tokens: 200 });
+  const schema = await attempt("schema", {
+    max_tokens: 200,
+    temperature: 0.2,
+    reasoning_effort: REASONING_EFFORT,
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "tips",
+        strict: true,
+        schema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["tips"],
+          properties: {
+            tips: { type: "array", items: { type: "string" } },
+          },
+        },
+      },
+    },
+  });
+  return `url=${url} model=${model} | ${plain} | ${schema}`;
 }
