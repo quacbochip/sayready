@@ -1,5 +1,6 @@
 import type { Difficulty, Part, Question } from "@/lib/questions";
 
+import { createMoreBuiltInTests } from "./builtinTestsMore";
 import {
   createDefaultTest,
   defaultLevelForPart,
@@ -9,7 +10,7 @@ import {
 } from "./schema";
 
 /** Bump this when new built-in tests are added, so existing stores get them. */
-export const BUILTIN_SEED_VERSION = "3";
+export const BUILTIN_SEED_VERSION = "4";
 
 const P2_HINT = "Use all four prompts. Aim to speak for 90–120 seconds.";
 const P3_OPINION = "Give an opinion, explain it, then add an example.";
@@ -456,6 +457,7 @@ export function createBuiltInTests(
     communicationTest(now),
     familyFestivalsTest(now),
     artCultureTest(now),
+    ...createMoreBuiltInTests(now),
   ];
 }
 
