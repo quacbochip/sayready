@@ -61,6 +61,51 @@ const IRREGULAR: Record<string, string> = {
   less: "little",
   least: "little",
   people: "people",
+  felt: "feel",
+  written: "write",
+  wrote: "write",
+  gave: "give",
+  given: "give",
+  taken: "take",
+  took: "take",
+  spoken: "speak",
+  spoke: "speak",
+  bought: "buy",
+  brought: "bring",
+  thought: "think",
+  taught: "teach",
+  caught: "catch",
+  found: "find",
+  left: "leave",
+  lost: "lose",
+  paid: "pay",
+  said: "say",
+  sold: "sell",
+  sent: "send",
+  spent: "spend",
+  built: "build",
+  made: "make",
+  knew: "know",
+  known: "know",
+  grew: "grow",
+  grown: "grow",
+  ran: "run",
+  came: "come",
+  began: "begin",
+  begun: "begin",
+  ate: "eat",
+  eaten: "eat",
+  fell: "fall",
+  fallen: "fall",
+  saw: "see",
+  seen: "see",
+  chose: "choose",
+  chosen: "choose",
+  drove: "drive",
+  driven: "drive",
+  wore: "wear",
+  worn: "wear",
+  won: "win",
 };
 
 /** Normalizes a clicked token and builds the list of forms to try. */
@@ -101,6 +146,8 @@ export function candidateWords(raw: string): string[] {
     }
   }
   if (word.endsWith("ly") && word.length > 4) add(word.slice(0, -2));
+  if (word.endsWith("ier") && word.length > 4) add(`${word.slice(0, -3)}y`);
+  if (word.endsWith("iest") && word.length > 5) add(`${word.slice(0, -4)}y`);
   if (word.endsWith("est") && word.length > 5) add(word.slice(0, -3));
   if (word.endsWith("er") && word.length > 4) add(word.slice(0, -2));
   return out;
