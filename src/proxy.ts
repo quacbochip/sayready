@@ -13,9 +13,31 @@ const hasClerkKeys = Boolean(
 
 let clerk: NextMiddleware | null = null;
 
-/** Runs Clerk session handling only when Clerk keys are set. */
+// Clerk only needs to run when a request has a session or starts a sign-in.
+// Public pages and API routes have no server-side auth, so skip it for them.
+const CLERK_COOKIE_PREFIXES = ["__session", "__client_uat", "__clerk"];
+
+function mayNeedClerk(request: NextRequest): boolean {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname.startsWith("/__clerk")) return true;
+  if (pathname.startsWith("/api/") || pathname.startsWith("/trpc")) return false;
+  if (
+    searchParams.has("__clerk_handshake") ||
+    searchParams.has("__clerk_db_jwt")
+  ) {
+    return true;
+  }
+  return request.cookies
+    .getAll()
+    .some((cookie) =>
+      CLERK_COOKIE_PREFIXES.some((prefix) => cookie.name.startsWith(prefix)),
+    );
+}
+
+/** Runs Clerk session handling only when Clerk keys are set and the request needs it. */
 export default async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!hasClerkKeys) return NextResponse.next();
+  if (!mayNeedClerk(request)) return NextResponse.next();
   if (!clerk) clerk = clerkMiddleware();
   return clerk(request, event);
 }

@@ -1,10 +1,36 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
+// Public pages are static and identical for every visitor. A short shared
+// cache keeps deploys fast to see while still letting a CDN cache the HTML.
+const PUBLIC_PAGE_HEADERS = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
+  },
+];
+
+const PUBLIC_PAGE_SOURCES = [
+  "/",
+  "/test",
+  "/report",
+  "/about",
+  "/privacy",
+  "/terms",
+  "/guides",
+  "/guides/:slug*",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["pg"],
+  async headers() {
+    return PUBLIC_PAGE_SOURCES.map((source) => ({
+      source,
+      headers: PUBLIC_PAGE_HEADERS,
+    }));
+  },
   turbopack: {
     rules: {
       "*.css": {
