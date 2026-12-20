@@ -32,6 +32,7 @@ import { ReportFooterNote } from "./report/ReportFooterNote";
 import { ReportHeader } from "./report/ReportHeader";
 import { ReportNotice } from "./report/ReportNotice";
 import { ReportTopActions } from "./report/ReportTopActions";
+import { SavedWordsSection } from "./report/SavedWordsSection";
 import { SaveReportPrompt } from "./report/SaveReportPrompt";
 import { ScoreOverviewCard } from "./report/ScoreOverviewCard";
 import { StrengthsSection } from "./report/StrengthsSection";
@@ -172,6 +173,7 @@ export function ReportView({
           entries={answerEntries}
           answerByQuestion={answerByQuestion}
         />
+        <SavedWordsSection />
         <ReportFooterNote message={methodNote(report, t)} />
         <SaveReportPrompt />
         <EmailReportCard report={report} />

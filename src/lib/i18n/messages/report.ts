@@ -90,5 +90,11 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["dictionary.englishOnly", "English definition. A Vietnamese meaning is not available yet.", "Nghĩa tiếng Anh. Chưa có nghĩa tiếng Việt cho từ này."],
   ["dictionary.example", "From your answer", "Trong câu của bạn"],
   ["dictionary.finalSound", "Remember the final {sound}", "Nhớ đọc âm cuối {sound}"],
+  ["dictionary.save", "Save word", "Lưu từ"],
+  ["dictionary.saved", "Saved", "Đã lưu"],
+  ["dictionary.remove", "Remove", "Bỏ lưu"],
+  ["dictionary.savedEyebrow", "Your words", "Từ của bạn"],
+  ["dictionary.savedTitle", "Saved words.", "Từ đã lưu."],
+  ["dictionary.savedSubtitle", "{count} words you saved from the report. They stay in this browser only, with no login.", "{count} từ bạn đã lưu từ báo cáo. Chúng chỉ được giữ trong trình duyệt này, không cần đăng nhập."],
   ["dictionary.credit", "Dictionary data: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Tap a word in the report to see its meaning.", "Dữ liệu từ điển: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Chạm vào một từ trong báo cáo để xem nghĩa."],
 ];

@@ -10,7 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Info, Volume2, X } from "lucide-react";
+import { Bookmark, Info, Volume2, X } from "lucide-react";
 
 import { captureEvent } from "@/lib/analytics";
 import {
@@ -20,6 +20,11 @@ import {
   speakWord,
   type DictionaryEntry,
 } from "@/lib/dictionary";
+import {
+  removeSavedWord,
+  saveWordEntry,
+  useSavedWords,
+} from "@/lib/dictionary/saved";
 import { useI18n } from "@/lib/i18n/provider";
 
 interface DictionaryContextValue {
@@ -49,6 +54,7 @@ export function DictionaryProvider({
   const { lang, t } = useI18n();
   const [popup, setPopup] = useState<PopupState | null>(null);
   const requestRef = useRef(0);
+  const savedWords = useSavedWords();
 
   const close = useCallback(() => {
     requestRef.current += 1;
@@ -132,6 +138,32 @@ export function DictionaryProvider({
     entry !== null &&
     entry.senses.length === 0 &&
     entry.english.length === 0;
+  const canSave = popup !== null && !popup.loading && entry !== null && !notFound;
+  const currentWord = entry?.word.trim().toLowerCase() ?? "";
+  const isSaved =
+    currentWord !== "" &&
+    savedWords.some((item) => item.word === currentWord);
+
+  const toggleSave = () => {
+    if (!popup || !entry) return;
+    const word = (entry.word || popup.query).trim().toLowerCase();
+    if (!word) return;
+    if (isSaved) {
+      removeSavedWord(word);
+      captureEvent("word_saved", {
+        word,
+        action: "remove",
+        source: "report",
+      });
+    } else {
+      saveWordEntry(entry, popup.sentence);
+      captureEvent("word_saved", {
+        word,
+        action: "save",
+        source: "report",
+      });
+    }
+  };
 
   return (
     <DictionaryContext.Provider value={{ openWord }}>
@@ -187,6 +219,26 @@ export function DictionaryProvider({
                 <Volume2 size={15} aria-hidden />
                 {t("dictionary.listen")}
               </button>
+              {canSave ? (
+                <button
+                  type="button"
+                  onClick={toggleSave}
+                  aria-pressed={isSaved}
+                  data-save-word
+                  className={
+                    isSaved
+                      ? "inline-flex items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent ring-1 ring-accent/25 transition-colors"
+                      : "inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-paper"
+                  }
+                >
+                  <Bookmark
+                    size={15}
+                    fill={isSaved ? "currentColor" : "none"}
+                    aria-hidden
+                  />
+                  {isSaved ? t("dictionary.saved") : t("dictionary.save")}
+                </button>
+              ) : null}
               {finalSound ? (
                 <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
                   {t("dictionary.finalSound", { sound: finalSound })}
