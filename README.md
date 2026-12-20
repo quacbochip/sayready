@@ -69,7 +69,7 @@ cp .env.example .env.local
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
-| `AI_REQUEST_TIMEOUT_MS` | Optional. Timeout for one AI scoring try in milliseconds. Defaults to `150000`. A failed try is retried up to 2 times on busy or server errors. |
+| `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one AI scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed`, `sign_in_clicked`, `word_clicked` and `word_saved`). Without a token, nothing is sent. |

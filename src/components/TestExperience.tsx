@@ -281,7 +281,7 @@ export function TestExperience() {
       }
 
       const jobId = data.jobId;
-      const deadline = Date.now() + 20 * 60 * 1000;
+      const deadline = Date.now() + 35 * 60 * 1000;
       let networkFailures = 0;
       let report: Report | null = null;
 

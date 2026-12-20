@@ -9,10 +9,13 @@ const DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
 // old 70s timeout, so keep reasoning short and cap its token budget.
 const REASONING_EFFORT = "none";
 const MAX_OUTPUT_TOKENS = 2500;
-const DEFAULT_REQUEST_TIMEOUT_MS = 150_000;
+// Baseten parks synchronous requests when capacity is busy. A request can
+// answer in about 90s or wait several minutes, so wait once for a long time
+// instead of aborting and sending the work back to the end of the queue.
+const DEFAULT_REQUEST_TIMEOUT_MS = 540_000;
 const MAX_ATTEMPTS = 3;
-const RETRY_BASE_DELAY_MS = 2_000;
-const RETRY_MAX_DELAY_MS = 20_000;
+const RETRY_BASE_DELAY_MS = 5_000;
+const RETRY_MAX_DELAY_MS = 120_000;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504, 529]);
 
 function requestTimeoutMs(): number {
@@ -24,6 +27,18 @@ function requestTimeoutMs(): number {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+interface StatusError extends Error {
+  status?: number;
+}
+
+/** True when a fetch failure came from our own timeout abort. */
+function isTimeoutError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  );
 }
 
 function retryDelayMs(response: Response | null, attempt: number): number {
@@ -39,10 +54,6 @@ function retryDelayMs(response: Response | null, attempt: number): number {
     }
   }
   return Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS);
-}
-
-interface StatusError extends Error {
-  status?: number;
 }
 
 /** Returns true when a Baseten API key is configured. */
@@ -127,10 +138,13 @@ export async function requestAssessment(
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
+      // A timeout means Baseten is still holding the request. Sending it
+      // again would restart its wait, so let it fail instead of retrying.
+      if (isTimeoutError(error)) throw error;
       if (attempt < MAX_ATTEMPTS - 1) {
         const delay = retryDelayMs(null, attempt);
         console.warn(
-          `Baseten request did not complete; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
+          `Baseten request did not connect; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
         );
         await sleep(delay);
         continue;
