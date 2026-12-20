@@ -68,6 +68,8 @@ cp .env.example .env.local
 | `DAILY_ASSESS_LIMIT` | Optional. Scored tests per IP per day. Defaults to `20`. |
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
+| `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
+| `AI_REQUEST_TIMEOUT_MS` | Optional. Timeout for one AI scoring try in milliseconds. Defaults to `150000`. A failed try is retried up to 2 times on busy or server errors. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed`, `sign_in_clicked`, `word_clicked` and `word_saved`). Without a token, nothing is sent. |
@@ -87,7 +89,7 @@ If Baseten is configured but a request fails or returns invalid data, the API fa
 ## How scoring works
 
 1. **Transcription** — `/api/transcribe` sends the recording to Deepgram (`nova-3`, smart formatting, filler words kept). When Deepgram is not configured, the client uses the browser's SpeechRecognition result.
-2. **Scoring** — `/api/assess` validates the answers and sends transcripts plus delivery signals (duration, words per minute, ASR word confidence, filler count) to the configured Baseten model.
+2. **Scoring** — `/api/assess` validates the answers and puts the test in a server queue. A limited number of AI calls run at the same time (`AI_MAX_CONCURRENCY`, default 10). Each test sends transcripts plus delivery signals (duration, words per minute, ASR word confidence, filler count) to the configured Baseten model. The browser checks the job until the report is ready.
 3. **Practice estimator** — when AI scoring is off, a local rule-based estimator scores fluency, vocabulary, grammar and delivery from answer length, pace, linking phrases, vocabulary range, repeated errors and filler rate.
 4. **Report** — overall band is the average of the available criterion scores, rounded to the nearest 0.5. Pronunciation is estimated from delivery signals, not from a full pronunciation model. Typed-only attempts do not get a pronunciation band.
 
@@ -97,7 +99,7 @@ Every report states whether it came from AI review or the practice estimator.
 
 - Typing mode records no audio.
 - Live captions use the browser speech service (Chrome on-device recognition is tried first where supported). Recorded audio goes to our server for transcription; when `DEEPGRAM_API_KEY` is set, the server forwards it to Deepgram with `mip_opt_out=true` on every request. Our server handles audio in memory only, does not write it to disk and does not keep it after transcription. A temporary copy stays in the browser for playback until the answer is saved, re-recorded or the question is left.
-- Transcripts are sent to Baseten only when `BASETEN_API_KEY` is configured.
+- Transcripts are sent to Baseten only when `BASETEN_API_KEY` is configured. Waiting tests are kept in server memory only, and their answers are removed as soon as scoring starts. Queued jobs are lost if the server restarts, and the browser asks the user to try again.
 - Reports are stored in `localStorage` under `sayready:v1:*`.
 - When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
@@ -130,7 +132,8 @@ The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJE
 
 - `GET /api/tests` — returns the active tests for the test page.
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
-- `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `{ report }`.
+- `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `202` with `{ jobId, status: "queued" }`.
+- `GET /api/assess?jobId=...` — returns `{ status, position, waiting }` while the job waits or runs, or `{ status: "done", report }` when ready.
 - `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day. On a 502, `code` is one of `email_sender_domain_unverified`, `email_recipient_not_allowed`, `email_key_invalid` or `email_send_failed`; the Render log also lists the Resend domains and their status.
 - `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.
 
@@ -151,6 +154,7 @@ Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 42
 - Use a Postgres connection URL for `DATABASE_URL`. On Render Postgres, use the internal database URL. On Supabase, open Project Settings → Database → Connection string and copy the **Session pooler** URI (port 5432) or **Transaction pooler** URI (port 6543). Use the pooler host, not the direct host. Do not use the Supabase anon or service_role keys. Without `DATABASE_URL`, tests go to `data/tests.json` and are lost on each deploy.
 - `vercel.json` does nothing on Render.
 - The blueprint uses the free plan. Free services sleep after 15 minutes with no traffic. Use a paid plan for real users.
+- The scoring queue lives in server memory. It works with the single Node process on Render. A deploy or restart clears waiting jobs; the browser shows a retry message in that case.
 
 ## Known limits
 

@@ -19,6 +19,7 @@ import { PRIMARY, SECONDARY } from "./styles";
 export interface TestGradingProps {
   gradingError: string | null;
   gradingStep: number;
+  queuePosition: number | null;
   questionCount: number;
   onRetry: () => void;
 }
@@ -27,6 +28,7 @@ export interface TestGradingProps {
 export function TestGrading({
   gradingError,
   gradingStep,
+  queuePosition,
   questionCount,
   onRetry,
 }: TestGradingProps) {
@@ -155,9 +157,11 @@ export function TestGrading({
                   className="mt-3 text-xs leading-relaxed text-muted"
                   aria-live={waitingLong ? "polite" : undefined}
                 >
-                  {waitingLong
-                    ? t("grading.elapsed", { seconds: elapsed })
-                    : t("grading.waitNote")}
+                  {queuePosition && queuePosition > 0
+                    ? t("grading.queuePosition", { position: queuePosition })
+                    : waitingLong
+                      ? t("grading.elapsed", { seconds: elapsed })
+                      : t("grading.waitNote")}
                 </p>
               </div>
             </>

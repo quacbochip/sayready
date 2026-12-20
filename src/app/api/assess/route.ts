@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { generateAssessmentReport } from "@/lib/assessment/service";
+import {
+  enqueueAssessment,
+  getAssessmentJob,
+} from "@/lib/assessment/queue";
 import { parseAssessmentRequest } from "@/lib/assessment/validation";
 import {
   clientIdentifier,
@@ -8,7 +11,12 @@ import {
   dailyAssessLimit,
 } from "@/lib/rate-limit";
 
-/** Handles POST /api/assess and returns a practice or AI speaking report. */
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/**
+ * POST /api/assess queues one test for scoring and returns a job id.
+ * GET /api/assess?jobId=... returns the job state and the report when ready.
+ */
 export async function POST(request: Request): Promise<NextResponse> {
   const limit = dailyAssessLimit();
   const usage = await consumeLimit(
@@ -21,7 +29,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       {
         error: `You have reached today's limit of ${limit} scored tests. Please try again tomorrow.`,
       },
-      { status: 429 },
+      { status: 429, headers: NO_STORE },
     );
   }
 
@@ -29,19 +37,37 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!parsed.ok) {
     return NextResponse.json(
       { error: parsed.error },
-      { status: parsed.status },
+      { status: parsed.status, headers: NO_STORE },
     );
   }
 
-  const report = await generateAssessmentReport(
-    parsed.value.mode,
-    parsed.value.answers,
-    {
-      testId: parsed.value.testId,
-      testTitle: parsed.value.testTitle,
-      questions: parsed.value.questions,
-      lang: parsed.value.lang,
-    },
+  const job = enqueueAssessment(parsed.value);
+  if (!job) {
+    return NextResponse.json(
+      { error: "queue_full" },
+      { status: 503, headers: NO_STORE },
+    );
+  }
+  return NextResponse.json(
+    { jobId: job.jobId, status: "queued" },
+    { status: 202, headers: NO_STORE },
   );
-  return NextResponse.json({ report });
+}
+
+export async function GET(request: Request): Promise<NextResponse> {
+  const jobId = new URL(request.url).searchParams.get("jobId")?.trim();
+  if (!jobId) {
+    return NextResponse.json(
+      { error: "job_not_found" },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+  const job = getAssessmentJob(jobId);
+  if (!job) {
+    return NextResponse.json(
+      { error: "job_not_found" },
+      { status: 404, headers: NO_STORE },
+    );
+  }
+  return NextResponse.json(job, { headers: NO_STORE });
 }

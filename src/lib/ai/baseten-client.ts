@@ -9,7 +9,37 @@ const DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
 // old 70s timeout, so keep reasoning short and cap its token budget.
 const REASONING_EFFORT = "none";
 const MAX_OUTPUT_TOKENS = 2500;
-const REQUEST_TIMEOUT_MS = 120_000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 150_000;
+const MAX_ATTEMPTS = 3;
+const RETRY_BASE_DELAY_MS = 2_000;
+const RETRY_MAX_DELAY_MS = 20_000;
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504, 529]);
+
+function requestTimeoutMs(): number {
+  const parsed = Number(process.env.AI_REQUEST_TIMEOUT_MS);
+  return Number.isFinite(parsed) && parsed > 0
+    ? Math.floor(parsed)
+    : DEFAULT_REQUEST_TIMEOUT_MS;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function retryDelayMs(response: Response | null, attempt: number): number {
+  const header = response?.headers.get("retry-after")?.trim();
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1000, RETRY_MAX_DELAY_MS);
+    }
+    const date = Date.parse(header);
+    if (Number.isFinite(date)) {
+      return Math.min(Math.max(0, date - Date.now()), RETRY_MAX_DELAY_MS);
+    }
+  }
+  return Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS);
+}
 
 interface StatusError extends Error {
   status?: number;
@@ -71,51 +101,82 @@ export async function requestAssessment(
   const model = process.env.BASETEN_MODEL_ID?.trim() || DEFAULT_MODEL;
   const url = `${resolveBaseUrl()}/chat/completions`;
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: payload },
-      ],
-      temperature: 0.2,
-      max_tokens: MAX_OUTPUT_TOKENS,
-      reasoning_effort: REASONING_EFFORT,
-      response_format: format,
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  const requestBody = JSON.stringify({
+    model,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: payload },
+    ],
+    temperature: 0.2,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    reasoning_effort: REASONING_EFFORT,
+    response_format: format,
   });
+  const timeoutMs = requestTimeoutMs();
 
-  const rawBody = await response.text();
-  if (!response.ok) {
-    const error: StatusError = new Error(
-      `Baseten request failed with status ${response.status}.`,
-    );
-    error.status = response.status;
-    if (process.env.NODE_ENV !== "production") {
-      console.error("Baseten error body:", rawBody.slice(0, 500));
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      if (attempt < MAX_ATTEMPTS - 1) {
+        const delay = retryDelayMs(null, attempt);
+        console.warn(
+          `Baseten request did not complete; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
+        );
+        await sleep(delay);
+        continue;
+      }
+      throw error;
     }
-    throw error;
+
+    const rawBody = await response.text();
+    if (!response.ok) {
+      const error: StatusError = new Error(
+        `Baseten request failed with status ${response.status}.`,
+      );
+      error.status = response.status;
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Baseten error body:", rawBody.slice(0, 500));
+      }
+      if (
+        RETRYABLE_STATUS.has(response.status) &&
+        attempt < MAX_ATTEMPTS - 1
+      ) {
+        const delay = retryDelayMs(response, attempt);
+        console.warn(
+          `Baseten returned ${response.status}; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
+        );
+        await sleep(delay);
+        continue;
+      }
+      throw error;
+    }
+
+    let data: unknown;
+    try {
+      data = JSON.parse(rawBody) as unknown;
+    } catch {
+      throw new Error("Baseten returned invalid JSON.");
+    }
+    const choices =
+      isRecord(data) && Array.isArray(data.choices) ? data.choices : [];
+    const first = choices[0];
+    const message = isRecord(first) ? first.message : undefined;
+    const content = messageText(message);
+    if (!content.trim()) {
+      throw new Error("Baseten returned an empty assessment.");
+    }
+    return extractJson(content);
   }
 
-  let data: unknown;
-  try {
-    data = JSON.parse(rawBody) as unknown;
-  } catch {
-    throw new Error("Baseten returned invalid JSON.");
-  }
-  const choices =
-    isRecord(data) && Array.isArray(data.choices) ? data.choices : [];
-  const first = choices[0];
-  const message = isRecord(first) ? first.message : undefined;
-  const content = messageText(message);
-  if (!content.trim()) {
-    throw new Error("Baseten returned an empty assessment.");
-  }
-  return extractJson(content);
+  throw new Error("Baseten request failed after retries.");
 }

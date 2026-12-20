@@ -83,6 +83,9 @@ export function TestExperience() {
   const [answerError, setAnswerError] = useState<string | null>(null);
   const [gradingError, setGradingError] = useState<string | null>(null);
   const [gradingStep, setGradingStep] = useState(0);
+  const [gradingQueuePosition, setGradingQueuePosition] = useState<
+    number | null
+  >(null);
 
   const loadTests = async () => {
     try {
@@ -218,6 +221,7 @@ export function TestExperience() {
     setCurrentIndex(0);
     setGradingError(null);
     setGradingStep(0);
+    setGradingQueuePosition(null);
     const startMode = readInputMode();
     setInputMode(startMode);
     resetQuestionState(questions[0], startMode);
@@ -242,11 +246,8 @@ export function TestExperience() {
     setStage("grading");
     setGradingError(null);
     setGradingStep(0);
+    setGradingQueuePosition(null);
     window.scrollTo(0, 0);
-
-    const controller = new AbortController();
-    // The server stops AI scoring at 120s, so wait a little longer than that.
-    const timeout = window.setTimeout(() => controller.abort(), 135_000);
 
     try {
       const [response] = await Promise.all([
@@ -259,26 +260,84 @@ export function TestExperience() {
             answers: finalAnswers,
             lang,
           }),
-          signal: controller.signal,
         }),
         new Promise((resolve) => window.setTimeout(resolve, 1200)),
       ]);
 
-      let data: { report?: Report; error?: string } | null = null;
+      let data: { jobId?: string; error?: string } | null = null;
       try {
-        data = (await response.json()) as { report?: Report; error?: string };
+        data = (await response.json()) as { jobId?: string; error?: string };
       } catch {
         data = null;
       }
       if (response.status === 429) {
         throw new Error(t("grading.dailyLimit"));
       }
-      if (!response.ok || !data?.report) {
+      if (response.status === 503 && data?.error === "queue_full") {
+        throw new Error(t("grading.queueFull"));
+      }
+      if (!response.ok || !data?.jobId) {
         throw new Error(data?.error || t("error.scoreGeneric"));
       }
 
+      const jobId = data.jobId;
+      const deadline = Date.now() + 20 * 60 * 1000;
+      let networkFailures = 0;
+      let report: Report | null = null;
+
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        let poll: Response;
+        try {
+          poll = await fetch(`/api/assess?jobId=${encodeURIComponent(jobId)}`, {
+            cache: "no-store",
+          });
+        } catch {
+          networkFailures += 1;
+          if (networkFailures >= 5) throw new Error(t("grading.network"));
+          continue;
+        }
+        networkFailures = 0;
+        if (poll.status === 404) {
+          throw new Error(t("grading.jobLost"));
+        }
+        let state: {
+          status?: string;
+          position?: number | null;
+          report?: Report;
+          error?: string;
+        } | null = null;
+        try {
+          state = (await poll.json()) as {
+            status?: string;
+            position?: number | null;
+            report?: Report;
+            error?: string;
+          };
+        } catch {
+          state = null;
+        }
+        if (!poll.ok || !state) {
+          throw new Error(t("error.scoreGeneric"));
+        }
+        if (state.status === "done" && state.report) {
+          report = state.report;
+          break;
+        }
+        if (state.status === "error") {
+          throw new Error(t("error.scoreGeneric"));
+        }
+        setGradingQueuePosition(
+          state.status === "queued" && typeof state.position === "number"
+            ? state.position
+            : null,
+        );
+      }
+
+      if (!report) throw new Error(t("grading.tooLong"));
+
       const saved = saveStoredReport({
-        report: data.report,
+        report,
         answers: finalAnswers,
       });
       if (!saved) {
@@ -286,15 +345,13 @@ export function TestExperience() {
       }
       captureEvent("test_completed", {
         mode,
-        source: data.report.source,
-        overall: data.report.overall,
+        source: report.source,
+        overall: report.overall,
         questionCount: finalAnswers.length,
       });
       router.push("/report");
     } catch (error) {
       setGradingError(gradingErrorMessage(error, t));
-    } finally {
-      window.clearTimeout(timeout);
     }
   }
 
@@ -426,6 +483,7 @@ export function TestExperience() {
       <TestGrading
         gradingError={gradingError}
         gradingStep={gradingStep}
+        queuePosition={gradingQueuePosition}
         questionCount={activeQuestions.length}
         onRetry={() => void runAssessment(answers)}
       />
