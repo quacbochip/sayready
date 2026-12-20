@@ -14,6 +14,8 @@ import type {
   AnswerRecord,
   CriterionKey,
   CriterionResult,
+  InlineHighlight,
+  PronunciationNote,
   Report,
   Tip,
 } from "@/lib/types";
@@ -127,6 +129,61 @@ function normalizeTips(rawTips: unknown[], localTips: Tip[]): Tip[] {
   return tips.slice(0, 3);
 }
 
+function normalizeHighlights(
+  raw: unknown,
+  transcript: string,
+  fallback: InlineHighlight[],
+): InlineHighlight[] {
+  if (!Array.isArray(raw)) return fallback;
+  const lower = transcript.toLowerCase();
+  const chosen: { start: number; end: number; highlight: InlineHighlight }[] =
+    [];
+  for (const item of raw) {
+    if (chosen.length >= 3) break;
+    if (!isRecord(item)) continue;
+    const said = asString(item.said);
+    const better = limitText(asString(item.better), 80);
+    const gloss = limitText(asString(item.gloss), 80);
+    if (!said || !better) continue;
+    const start = lower.indexOf(said.toLowerCase());
+    if (start === -1) continue;
+    const end = start + said.length;
+    if (chosen.some((other) => start < other.end && end > other.start)) {
+      continue;
+    }
+    const kind =
+      fallback.find((entry) => entry.kind === "grammar" && entry.said.toLowerCase() === said.toLowerCase())?.kind ??
+      "vocab";
+    chosen.push({
+      start,
+      end,
+      highlight: {
+        said: transcript.slice(start, end),
+        better,
+        ...(gloss ? { gloss } : {}),
+        kind,
+      },
+    });
+  }
+  return chosen.length > 0
+    ? chosen.map((entry) => entry.highlight)
+    : fallback;
+}
+
+function normalizePronunciation(
+  raw: unknown,
+  answer: AnswerRecord,
+  fallback: PronunciationNote | undefined,
+): PronunciationNote | undefined {
+  if (answer.source !== "voice") return undefined;
+  if (!isRecord(raw)) return fallback;
+  const word = limitText(asString(raw.word), 40);
+  const sound = limitText(asString(raw.sound), 24);
+  const note = limitText(asString(raw.note), 300);
+  if (!word || !sound || !note) return fallback;
+  return { word, sound, note, estimated: true };
+}
+
 function normalizeAnswerFeedback(
   rawAnswers: unknown[],
   answers: AnswerRecord[],
@@ -154,11 +211,26 @@ function normalizeAnswerFeedback(
         : fallback.band;
     const note = limitText(asString(found.note) || fallback.note, 400);
     const upgrade = limitText(asString(found.upgrade), 300);
+    const highlights = normalizeHighlights(
+      found.highlights,
+      answer.transcript,
+      fallback.highlights ?? [],
+    );
+    const pronunciation = normalizePronunciation(
+      found.pronunciation,
+      answer,
+      fallback.pronunciation,
+    );
+    const drill =
+      limitText(asString(found.drill), 240) || fallback.drill;
     return {
       questionId: answer.questionId,
       band,
       note,
       ...(upgrade ? { upgrade } : {}),
+      ...(highlights.length > 0 ? { highlights } : {}),
+      ...(pronunciation ? { pronunciation } : {}),
+      ...(drill ? { drill } : {}),
     };
   });
 }

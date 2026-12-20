@@ -3,6 +3,11 @@ import { QUESTIONS, type Question } from "../questions";
 import type { AnswerFeedback, AnswerRecord } from "../types";
 import { buildAnswerNote } from "./copy";
 import { UPGRADE_BY_PART } from "./copy-data";
+import {
+  buildInlineDrill,
+  buildInlineHighlights,
+  buildPronunciationNote,
+} from "./inline-feedback";
 import type { AnswerMetrics } from "./types";
 
 /**
@@ -24,11 +29,22 @@ export function buildAnswerFeedback(
     const metric = metrics[index];
     const question = questions.find((item) => item.id === answer.questionId);
     const part = question?.part ?? 1;
+    const highlights = buildInlineHighlights(
+      answer.transcript,
+      metric.errors,
+      metric.answerBand,
+    );
+    const pronunciation =
+      buildPronunciationNote(answer, lang) ?? undefined;
+    const drill = buildInlineDrill(pronunciation, lang);
     return {
       questionId: answer.questionId,
       band: metric.answerBand,
       note: buildAnswerNote(metric, answer, part, metric.advancedHits, lang),
       upgrade: UPGRADE_BY_PART[part],
+      ...(highlights.length > 0 ? { highlights } : {}),
+      ...(pronunciation ? { pronunciation } : {}),
+      ...(drill ? { drill } : {}),
     };
   });
 }

@@ -1,13 +1,68 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { ChevronDown, MessageCircle, Mic, Type } from "lucide-react";
+import { ChevronDown, MessageCircle, Mic, Sparkles, Type } from "lucide-react";
 
 import { useI18n } from "@/lib/i18n/provider";
 import { formatBand, formatTime } from "@/lib/report-utils";
-import type { AnswerFeedback } from "@/lib/types";
+import type { AnswerFeedback, InlineHighlight } from "@/lib/types";
 
 import type { ReportAnswerEntry } from "./report-types";
+
+interface TranscriptSegment {
+  text: string;
+  highlight?: InlineHighlight;
+}
+
+function splitTranscript(
+  transcript: string,
+  highlights: InlineHighlight[],
+): TranscriptSegment[] {
+  const lower = transcript.toLowerCase();
+  const matches: {
+    start: number;
+    end: number;
+    highlight: InlineHighlight;
+  }[] = [];
+  for (const highlight of highlights) {
+    const needle = highlight.said.trim().toLowerCase();
+    if (!needle) continue;
+    let from = 0;
+    while (from <= lower.length - needle.length) {
+      const start = lower.indexOf(needle, from);
+      if (start === -1) break;
+      const end = start + needle.length;
+      const boundaryBefore = start === 0 || !/[a-z0-9]/i.test(lower[start - 1]);
+      const boundaryAfter =
+        end === lower.length || !/[a-z0-9]/i.test(lower[end]);
+      const overlap = matches.some(
+        (match) => start < match.end && end > match.start,
+      );
+      if (boundaryBefore && boundaryAfter && !overlap) {
+        matches.push({ start, end, highlight });
+        break;
+      }
+      from = start + 1;
+    }
+  }
+  matches.sort((a, b) => a.start - b.start);
+  const segments: TranscriptSegment[] = [];
+  let cursor = 0;
+  for (const match of matches) {
+    if (match.start > cursor) {
+      segments.push({ text: transcript.slice(cursor, match.start) });
+    }
+    segments.push({
+      text: transcript.slice(match.start, match.end),
+      highlight: match.highlight,
+    });
+    cursor = match.end;
+  }
+  if (cursor < transcript.length) {
+    segments.push({ text: transcript.slice(cursor) });
+  }
+  return segments;
+}
 
 /** Props for the answer-by-answer section. */
 export interface AnswersSectionProps {
@@ -47,6 +102,13 @@ export function AnswersSection({
           const part = question?.part ?? 1;
           const topic = question?.topic ?? t("report.speakingAnswer");
           const prompt = question?.prompt ?? t("report.yourAnswer");
+          const segments = splitTranscript(
+            answer.transcript,
+            feedback?.highlights ?? [],
+          );
+          const hasInlineFixes = segments.some(
+            (segment) => segment.highlight !== undefined,
+          );
           return (
             <details
               key={answer.questionId}
@@ -89,7 +151,7 @@ export function AnswersSection({
                       />
                       <span>{feedback.note}</span>
                     </p>
-                    {feedback.upgrade ? (
+                    {feedback.upgrade && !hasInlineFixes ? (
                       <div className="rounded-xl bg-paper p-3.5 text-sm leading-relaxed text-ink/75 ring-1 ring-line">
                         <span className="font-semibold text-ink">
                           {t("report.trySaying")}
@@ -98,6 +160,32 @@ export function AnswersSection({
                           &ldquo;{feedback.upgrade}&rdquo;
                         </span>
                       </div>
+                    ) : null}
+                    {feedback.pronunciation ? (
+                      <div className="rounded-xl bg-paper p-3.5 text-sm leading-relaxed text-ink/75 ring-1 ring-line">
+                        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                          <Mic size={12} aria-hidden />
+                          {t("report.estimatedPronunciation")}
+                        </p>
+                        <p className="mt-1.5 text-ink/80">
+                          {feedback.pronunciation.note}
+                        </p>
+                      </div>
+                    ) : null}
+                    {feedback.drill ? (
+                      <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink/80">
+                        <Sparkles
+                          size={16}
+                          className="mt-0.5 shrink-0 text-accent"
+                          aria-hidden
+                        />
+                        <span>
+                          <span className="font-semibold text-ink">
+                            {t("report.yourDrill")}
+                          </span>{" "}
+                          {feedback.drill}
+                        </span>
+                      </p>
                     ) : null}
                   </div>
                 ) : null}
@@ -126,7 +214,27 @@ export function AnswersSection({
                     </span>
                   </div>
                   <blockquote className="mt-2.5 rounded-2xl bg-paper p-4 text-[15px] leading-relaxed text-ink/80 ring-1 ring-line">
-                    &ldquo;{answer.transcript}&rdquo;
+                    &ldquo;
+                    {segments.map((segment, segmentIndex) =>
+                      segment.highlight ? (
+                        <span key={segmentIndex}>
+                          <del className="text-muted line-through decoration-accent/60">
+                            {segment.text}
+                          </del>{" "}
+                          <ins className="rounded bg-sage px-1.5 py-0.5 font-semibold text-ink no-underline">
+                            {segment.highlight.better}
+                          </ins>
+                          {segment.highlight.gloss ? (
+                            <span className="ml-1 text-xs text-muted">
+                              ({segment.highlight.gloss})
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span key={segmentIndex}>{segment.text}</span>
+                      ),
+                    )}
+                    &rdquo;
                   </blockquote>
                 </div>
               </div>

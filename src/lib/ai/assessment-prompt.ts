@@ -42,7 +42,17 @@ Return only a JSON object with this exact shape:
     {"title": "max 5 words", "detail": "one short sentence specific to this candidate", "drill": "one short practice action"}
   ],
   "answers": [
-    {"questionId": "same id as input", "band": 6.0, "note": "specific feedback, max 16 words", "upgrade": "one natural phrase or sentence the candidate could say next time, max 16 words"}
+    {
+      "questionId": "same id as input",
+      "band": 6.0,
+      "note": "specific feedback, max 16 words",
+      "upgrade": "one natural phrase or sentence the candidate could say next time, max 16 words",
+      "highlights": [
+        {"said": "exact words copied from the transcript", "better": "natural upgrade to say instead, max 5 words", "gloss": "short Vietnamese meaning of better, max 5 words"}
+      ],
+      "pronunciation": {"word": "one word from the transcript to drill", "sound": "final sound, e.g. /s/ or /t/ or /d/", "note": "estimated delivery note, max 16 words"},
+      "drill": "one short practice action, max 14 words"
+    }
   ]
 }
 Rules for the output:
@@ -51,17 +61,23 @@ Rules for the output:
 - tips must contain exactly 3 highest-impact actions.
 - answers must contain exactly one entry per input answer, in input order.
 - Every summary, tip, note and upgrade must be specific to this candidate. Do not use generic filler.
+- highlights: 0 to 3 per answer. Each "said" must be copied exactly from that answer's transcript. Prefer grammar fixes and simple vocabulary upgrades (for example "very good" to "really useful"). Aim at a band 6.0 learner, not band 8.0 academic words. Do not overlap phrases.
+- "gloss" is always Vietnamese, even when the feedback language is English.
+- pronunciation: for spoken answers, pick one word from the transcript that ends in /s/, /t/ or /d/ as the drill focus, and describe only what the transcript signals show (pace, fillers, confidence). Do not claim sound-by-sound scoring. Set pronunciation to null for typed answers.
+- drill: one short action the learner can finish in 2 minutes, linked to the pronunciation focus when there is one.
 - The band field for each criterion is a number, or null only for pronunciation when all answers are typed.`;
 
 /** Extra system instruction for Vietnamese feedback. Criterion keys stay English. */
 export const VIETNAMESE_FEEDBACK_INSTRUCTION = `
 
 Feedback language:
-- Write these text fields in Vietnamese: criteria summary and tip, headline, summary, strengths, tips (title, detail, drill) and answers note.
+- Write these text fields in Vietnamese: criteria summary and tip, headline, summary, strengths, tips (title, detail, drill) and answers note, pronunciation note, and drill.
 - Use simple, everyday Vietnamese and short sentences. Explain any English term you use.
 - The learner is around IELTS band 4.5-6.0. Avoid linguistic jargon. Say clearly what to do next.
 - Keep criterion keys in English (fluency, vocabulary, grammar, pronunciation).
-- Keep the "upgrade" field in English. It is a model phrase the learner can say in the test.
+- Keep the "upgrade" field and highlights "said" and "better" in English. They are phrases the learner can say in the test.
+- Keep highlights "gloss" in Vietnamese. It explains the English phrase.
+- Keep pronunciation "word" and "sound" in English, and write "note" in Vietnamese.
 - Keep the "questionId" field exactly as in the input.`;
 
 /** Returns the system prompt for the chosen feedback language. */
@@ -125,12 +141,50 @@ export const RESPONSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["questionId", "band", "note", "upgrade"],
+        required: [
+          "questionId",
+          "band",
+          "note",
+          "upgrade",
+          "highlights",
+          "pronunciation",
+          "drill",
+        ],
         properties: {
           questionId: { type: "string" },
           band: { type: "number" },
           note: { type: "string" },
           upgrade: { type: "string" },
+          highlights: {
+            type: "array",
+            maxItems: 3,
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["said", "better", "gloss"],
+              properties: {
+                said: { type: "string" },
+                better: { type: "string" },
+                gloss: { type: "string" },
+              },
+            },
+          },
+          pronunciation: {
+            anyOf: [
+              { type: "null" },
+              {
+                type: "object",
+                additionalProperties: false,
+                required: ["word", "sound", "note"],
+                properties: {
+                  word: { type: "string" },
+                  sound: { type: "string" },
+                  note: { type: "string" },
+                },
+              },
+            ],
+          },
+          drill: { type: "string" },
         },
       },
     },

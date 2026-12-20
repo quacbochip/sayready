@@ -29,11 +29,28 @@ export interface Tip {
   drill: string;
 }
 
+export interface InlineHighlight {
+  said: string;
+  better: string;
+  gloss?: string;
+  kind: "vocab" | "grammar";
+}
+
+export interface PronunciationNote {
+  word: string;
+  sound: string;
+  note: string;
+  estimated: true;
+}
+
 export interface AnswerFeedback {
   questionId: string;
   band: number;
   note: string;
   upgrade?: string;
+  highlights?: InlineHighlight[];
+  pronunciation?: PronunciationNote;
+  drill?: string;
 }
 
 export interface ReportStats {

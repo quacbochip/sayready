@@ -46,6 +46,8 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["report.yourAnswer", "Your answer", "Câu trả lời của bạn"],
   ["report.band", "Band {band}", "Band {band}"],
   ["report.trySaying", "Try saying:", "Thử nói:"],
+  ["report.estimatedPronunciation", "Pronunciation · estimated", "Phát âm · ước lượng"],
+  ["report.yourDrill", "2-minute drill:", "Bài tập 2 phút:"],
   ["report.whatWeScored", "What we scored", "Nội dung đã chấm"],
   ["report.spoken", "Spoken · {time} · {stt}", "Nói · {time} · {stt}"],
   ["report.aiTranscript", "AI transcript", "Bản ghi AI"],
