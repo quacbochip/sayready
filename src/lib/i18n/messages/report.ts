@@ -82,4 +82,13 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["report.emailUnavailable", "Email delivery is not set up yet.", "Gửi email chưa được bật."],
   ["report.emailFailed", "We could not send the email. Please try again.", "Không gửi được email. Vui lòng thử lại."],
   ["report.shareUnavailable", "Sharing is not available in this browser. The score card was downloaded instead.", "Trình duyệt này không hỗ trợ chia sẻ. Thẻ điểm đã được tải xuống thay thế."],
+  ["dictionary.listen", "Listen", "Nghe"],
+  ["dictionary.close", "Close", "Đóng"],
+  ["dictionary.loading", "Looking up this word…", "Đang tra từ này…"],
+  ["dictionary.notFound", "No meaning found for this word. Try the base form, for example 'work' instead of 'worked'.", "Chưa có nghĩa cho từ này. Hãy thử từ gốc, ví dụ 'work' thay vì 'worked'."],
+  ["dictionary.meaning", "Meaning", "Nghĩa"],
+  ["dictionary.englishOnly", "English definition. A Vietnamese meaning is not available yet.", "Nghĩa tiếng Anh. Chưa có nghĩa tiếng Việt cho từ này."],
+  ["dictionary.example", "From your answer", "Trong câu của bạn"],
+  ["dictionary.finalSound", "Remember the final {sound}", "Nhớ đọc âm cuối {sound}"],
+  ["dictionary.credit", "Dictionary data: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Tap a word in the report to see its meaning.", "Dữ liệu từ điển: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Chạm vào một từ trong báo cáo để xem nghĩa."],
 ];

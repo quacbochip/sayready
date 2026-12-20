@@ -23,6 +23,7 @@ import type {
 
 import { AnswersSection } from "./report/AnswersSection";
 import { CoachTakeCard } from "./report/CoachTakeCard";
+import { DictionaryProvider } from "./report/DictionaryProvider";
 import { CriteriaBreakdownSection } from "./report/CriteriaBreakdownSection";
 import { EmailReportCard } from "./report/EmailReportCard";
 import { PracticePlanSection } from "./report/PracticePlanSection";
@@ -140,6 +141,7 @@ export function ReportView({
   };
 
   return (
+    <DictionaryProvider>
     <div className="min-h-screen bg-paper">
       <main className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <ReportTopActions
@@ -175,6 +177,7 @@ export function ReportView({
         <EmailReportCard report={report} />
         <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
           <p>{t("footer.trademark")}</p>
+          <p className="no-print">{t("dictionary.credit")}</p>
           <p className="no-print">
             <Link
               href="/privacy"
@@ -201,5 +204,6 @@ export function ReportView({
         <ReportBottomCta />
       </main>
     </div>
+    </DictionaryProvider>
   );
 }

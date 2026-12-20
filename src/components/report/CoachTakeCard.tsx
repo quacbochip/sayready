@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import { formatBand } from "@/lib/report-utils";
 import type { CriterionKey, Report } from "@/lib/types";
 
+import { ClickableText } from "./ClickableText";
+
 /** Props for the coach's summary card. */
 export interface CoachTakeCardProps {
   report: Report;
@@ -29,7 +31,7 @@ export function CoachTakeCard({
         {report.headline}
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-ink/70">
-        {report.summary}
+        <ClickableText text={report.summary} />
       </p>
 
       <div className="mt-6 grid gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-2">
