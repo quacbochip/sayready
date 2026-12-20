@@ -20,6 +20,30 @@ import { TestRunning } from "./test/TestRunning";
 import { TestSetup } from "./test/TestSetup";
 import type { TestStage, TestStep } from "./test/types";
 
+type InputMode = "voice" | "typed";
+
+const INPUT_MODE_KEY = "saythi:v1:answer-mode";
+
+function readInputMode(): InputMode {
+  if (typeof window === "undefined") return "voice";
+  try {
+    return window.sessionStorage.getItem(INPUT_MODE_KEY) === "typed"
+      ? "typed"
+      : "voice";
+  } catch {
+    return "voice";
+  }
+}
+
+function storeInputMode(mode: InputMode): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(INPUT_MODE_KEY, mode);
+  } catch {
+    // Storage can be blocked; the in-memory choice still works.
+  }
+}
+
 async function fetchActiveTests(): Promise<PublicTest[]> {
   const response = await fetch("/api/tests", { cache: "no-store" });
   const data = (await response.json().catch(() => ({}))) as {
@@ -50,6 +74,7 @@ export function TestExperience() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [step, setStep] = useState<TestStep>("ready");
+  const [inputMode, setInputMode] = useState<InputMode>(() => readInputMode());
   const [notes, setNotes] = useState("");
   const [prepRemaining, setPrepRemaining] = useState(0);
   const prepEndsAtRef = useRef(0);
@@ -162,8 +187,13 @@ export function TestExperience() {
     return () => window.clearInterval(interval);
   }, [stage, gradingError]);
 
-  const resetQuestionState = (next: Question) => {
-    setStep(next.part === 2 ? "cue" : "ready");
+  const chooseInputMode = (next: InputMode) => {
+    setInputMode(next);
+    storeInputMode(next);
+  };
+
+  const resetQuestionState = (next: Question, mode: InputMode = inputMode) => {
+    setStep(mode === "typed" ? "typed" : next.part === 2 ? "cue" : "ready");
     setNotes("");
     setPrepRemaining(0);
     setTypedText("");
@@ -188,7 +218,9 @@ export function TestExperience() {
     setCurrentIndex(0);
     setGradingError(null);
     setGradingStep(0);
-    resetQuestionState(questions[0]);
+    const startMode = readInputMode();
+    setInputMode(startMode);
+    resetQuestionState(questions[0], startMode);
     setStage("running");
     captureEvent("test_started", {
       mode: selectedMode,
@@ -334,6 +366,7 @@ export function TestExperience() {
 
   /** Switches to typing without losing what the candidate already answered. */
   const beginTyped = () => {
+    chooseInputMode("typed");
     setTypedError(null);
     setAnswerError(null);
     if (recorder.phase === "recording") {
@@ -355,9 +388,13 @@ export function TestExperience() {
     setStep("typed");
   };
 
-  const handleBackToSpeaking = () => setStep("ready");
+  const handleBackToSpeaking = () => {
+    chooseInputMode("voice");
+    setStep("ready");
+  };
 
   const handleStartRecording = () => {
+    chooseInputMode("voice");
     setAnswerError(null);
     void recorder.startRecording();
   };

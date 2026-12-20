@@ -16,18 +16,13 @@ function getLoadingSnapshot(): undefined {
   return undefined;
 }
 
-function ReportSkeleton() {
+function ReportLoading() {
+  const { t } = useI18n();
   return (
-    <main className="mx-auto max-w-6xl animate-pulse px-5 pb-20 pt-10 sm:px-8">
-      <div className="h-4 w-28 rounded-full bg-line" />
-      <div className="mt-6 h-14 w-2/3 rounded-2xl bg-line" />
-      <div className="mt-3 h-4 w-80 max-w-full rounded-full bg-line/80" />
-      <div className="mt-8 grid gap-5 lg:grid-cols-[0.82fr_1.18fr]">
-        <div className="h-80 rounded-[2.25rem] bg-line" />
-        <div className="h-80 rounded-[2.25rem] bg-line/70" />
-      </div>
-      <div className="mt-6 h-16 rounded-2xl bg-line/70" />
-      <div className="mt-10 h-48 rounded-[2rem] bg-line/70" />
+    <main className="mx-auto flex max-w-2xl flex-col items-center px-5 py-24 text-center sm:px-8">
+      <p role="status" className="text-sm font-medium text-muted">
+        {t("report.loading")}
+      </p>
     </main>
   );
 }
@@ -40,7 +35,7 @@ export function ReportPageClient() {
     getLoadingSnapshot,
   );
 
-  if (stored === undefined) return <ReportSkeleton />;
+  if (stored === undefined) return <ReportLoading />;
 
   if (stored === null) {
     return (

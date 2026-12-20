@@ -23,6 +23,13 @@ const CRITERION_ICONS = {
   pronunciation: AudioLines,
 } satisfies Record<CriterionKey, typeof MessagesSquare>;
 
+const CRITERION_NAMES: Record<CriterionKey, { en: string; vi: string }> = {
+  fluency: { en: "fluency", vi: "độ trôi chảy" },
+  vocabulary: { en: "vocabulary", vi: "từ vựng" },
+  grammar: { en: "grammar", vi: "ngữ pháp" },
+  pronunciation: { en: "pronunciation", vi: "phát âm" },
+};
+
 const CRITERION_STYLES: Record<CriterionKey, string> = {
   fluency: "bg-accent-soft text-accent",
   vocabulary: "bg-sage text-ink",
@@ -45,6 +52,17 @@ export function CriteriaBreakdownSection({
   lowestAssessedKey,
 }: CriteriaBreakdownSectionProps): ReactElement {
   const { lang, t } = useI18n();
+  const missing = criteria.filter((criterion) => criterion.band === null);
+  const assessedCount = criteria.length - missing.length;
+  const subtitle =
+    missing.length > 0
+      ? t("report.criteriaSubtitlePartial", {
+          count: assessedCount,
+          missing: missing
+            .map((criterion) => CRITERION_NAMES[criterion.key][lang])
+            .join(", "),
+        })
+      : t("report.criteriaSubtitle");
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
@@ -58,7 +76,7 @@ export function CriteriaBreakdownSection({
           {t("report.criteriaTitle")}
         </h2>
         <p className="max-w-sm text-sm leading-relaxed text-muted">
-          {t("report.criteriaSubtitle")}
+          {subtitle}
         </p>
       </div>
 

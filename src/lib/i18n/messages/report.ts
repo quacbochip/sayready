@@ -32,6 +32,8 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["report.criteriaEyebrow", "Score breakdown", "Chi tiết điểm"],
   ["report.criteriaTitle", "Where your band comes from.", "Điểm của bạn đến từ đâu."],
   ["report.criteriaSubtitle", "Each criterion counts for 25%. Start with your lowest score for the fastest gain.", "Mỗi tiêu chí chiếm 25%. Hãy bắt đầu từ tiêu chí điểm thấp nhất để tiến bộ nhanh nhất."],
+  ["report.criteriaSubtitlePartial", "Overall = average of the {count} assessed criteria ({missing} not assessed), rounded to the nearest 0.5. Start with your lowest score for the fastest gain.", "Điểm tổng = trung bình của {count} tiêu chí được chấm ({missing} chưa chấm), làm tròn đến 0,5 gần nhất. Hãy bắt đầu từ tiêu chí điểm thấp nhất để tiến bộ nhanh nhất."],
+  ["report.loading", "Loading your report…", "Đang tải báo cáo…"],
   ["report.biggestOpportunity", "Biggest opportunity", "Cần cải thiện nhất"],
   ["report.coachTip", "Coach tip:", "Gợi ý:"],
   ["report.practiceEyebrow", "Your practice plan", "Bài tập sửa lỗi"],

@@ -153,6 +153,7 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["typed.placeholder", "Start your answer here...", "Bắt đầu viết câu trả lời ở đây..."],
   ["typed.wordCount", "{count} words", "{count} từ"],
   ["typed.minWords", "At least 5 words to score", "Cần ít nhất 5 từ để chấm"],
+  ["typed.untimed", "Untimed practice", "Luyện tập không tính giờ"],
   ["typed.backToSpeaking", "Back to speaking", "Quay lại nói"],
   ["typed.saveLast", "Save & see my score", "Lưu & xem điểm"],
   ["typed.saveNext", "Save & continue", "Lưu & sang câu tiếp"],

@@ -8,6 +8,8 @@ export interface ReportHeaderProps {
   source: Report["source"];
   modeLabel: string;
   dateLabel: string;
+  /** True when every answer was typed, so the test was untimed practice. */
+  untimed?: boolean;
 }
 
 /**
@@ -17,6 +19,7 @@ export function ReportHeader({
   source,
   modeLabel,
   dateLabel,
+  untimed = false,
 }: ReportHeaderProps): ReactElement {
   const { t } = useI18n();
   return (
@@ -34,6 +37,11 @@ export function ReportHeader({
         >
           {source === "ai" ? t("report.aiReview") : t("report.practiceEstimate")}
         </span>
+        {untimed ? (
+          <span className="rounded-full bg-cream px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink/70 ring-1 ring-line">
+            {t("typed.untimed")}
+          </span>
+        ) : null}
         <span className="text-xs text-muted">
           {modeLabel}
           {dateLabel ? ` · ${dateLabel}` : ""}

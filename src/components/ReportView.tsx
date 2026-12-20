@@ -90,6 +90,8 @@ export function ReportView({
     ...extraAnswers,
   ];
 
+  const allTyped =
+    answers.length > 0 && answers.every((answer) => answer.source === "typed");
   const handlePrint = useReportPrint();
   const dateLabel = formatDateLang(report.createdAt, lang);
   const modeName =
@@ -155,6 +157,7 @@ export function ReportView({
           source={report.source}
           modeLabel={modeLabel}
           dateLabel={dateLabel}
+          untimed={allTyped}
         />
         <section className="mt-7 grid items-stretch gap-5 lg:grid-cols-[0.82fr_1.18fr]">
           <ScoreOverviewCard report={report} mode={mode} />

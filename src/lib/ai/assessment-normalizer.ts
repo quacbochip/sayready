@@ -92,7 +92,22 @@ function normalizeStrengths(
   return strengths.slice(0, 4);
 }
 
-function normalizeTips(rawTips: unknown[], localTips: Tip[]): Tip[] {
+const PRONUNCIATION_TIP_PATTERN =
+  /\b(pronunciation|intonation)\b|phát âm|ngữ điệu|âm cuối|final sound/i;
+
+const PLACEHOLDER_DRILL_PATTERN = /\bnot applicable\b|^n\/?a\b|không áp dụng/i;
+
+function isPronunciationTip(tip: Tip): boolean {
+  return PRONUNCIATION_TIP_PATTERN.test(
+    `${tip.title} ${tip.detail} ${tip.drill}`,
+  );
+}
+
+function normalizeTips(
+  rawTips: unknown[],
+  localTips: Tip[],
+  hasPronunciation: boolean,
+): Tip[] {
   const localTipByTitle = new Map(
     localTips.map((tip) => [tip.title.toLowerCase(), tip]),
   );
@@ -109,11 +124,13 @@ function normalizeTips(rawTips: unknown[], localTips: Tip[]): Tip[] {
     if (seenTitles.has(key)) continue;
     // Keep the practice frames from the local tip bank when titles match.
     const fallback = localTipByTitle.get(key);
-    tips.push({
+    const tip: Tip = {
       title,
       detail,
       drill: fallback?.drill ?? drill,
-    });
+    };
+    if (!hasPronunciation && isPronunciationTip(tip)) continue;
+    tips.push(tip);
     seenTitles.add(key);
     if (tips.length === 3) break;
   }
@@ -122,6 +139,7 @@ function normalizeTips(rawTips: unknown[], localTips: Tip[]): Tip[] {
     if (tips.length >= 3) break;
     const key = fallback.title.toLowerCase();
     if (seenTitles.has(key)) continue;
+    if (!hasPronunciation && isPronunciationTip(fallback)) continue;
     tips.push(fallback);
     seenTitles.add(key);
   }
@@ -221,8 +239,13 @@ function normalizeAnswerFeedback(
       answer,
       fallback.pronunciation,
     );
+    const rawDrill = limitText(asString(found.drill), 240);
     const drill =
-      limitText(asString(found.drill), 240) || fallback.drill;
+      answer.source === "voice"
+        ? rawDrill && !PLACEHOLDER_DRILL_PATTERN.test(rawDrill)
+          ? rawDrill
+          : fallback.drill
+        : undefined;
     return {
       questionId: answer.questionId,
       band,
@@ -258,9 +281,13 @@ export function normalizeAiReport(
     Array.isArray(raw.strengths) ? raw.strengths : [],
     local.strengths,
   );
+  const hasPronunciation = criteria.some(
+    (criterion) => criterion.key === "pronunciation" && criterion.band !== null,
+  );
   const tips = normalizeTips(
     Array.isArray(raw.tips) ? raw.tips : [],
     local.tips,
+    hasPronunciation,
   );
   const answerFeedback = normalizeAnswerFeedback(
     Array.isArray(raw.answers) ? raw.answers : [],

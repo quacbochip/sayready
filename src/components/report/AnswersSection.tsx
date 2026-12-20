@@ -177,7 +177,7 @@ export function AnswersSection({
                         </p>
                       </div>
                     ) : null}
-                    {feedback.drill ? (
+                    {feedback.drill && answer.source === "voice" ? (
                       <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink/80">
                         <Sparkles
                           size={16}
@@ -213,7 +213,7 @@ export function AnswersSection({
                       ) : (
                         <>
                           <Type size={11} aria-hidden />
-                          {t("report.typedAnswer")}
+                          {t("report.typedAnswer")} · {t("typed.untimed")}
                         </>
                       )}
                     </span>

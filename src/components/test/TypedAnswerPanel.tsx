@@ -38,6 +38,12 @@ export function TypedAnswerPanel({
       }
     >
       <p className="text-sm leading-relaxed text-muted">{t("typed.body")}</p>
+      <p className="mt-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-line">
+          <Type size={12} aria-hidden />
+          {t("typed.untimed")}
+        </span>
+      </p>
       <label htmlFor="typed-answer" className="sr-only">
         {t("typed.aria")}
       </label>

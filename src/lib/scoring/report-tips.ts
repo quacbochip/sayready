@@ -5,6 +5,9 @@ import type { LongTurnInsight, RankedCriteria } from "./criteria-ranking";
 import type { ReportSignals } from "./report-signals";
 import { titleCase } from "./text";
 
+const PRONUNCIATION_TIP_PATTERN =
+  /\b(pronunciation|intonation)\b|phát âm|ngữ điệu|âm cuối|final sound/i;
+
 /**
  * Builds up to three deduplicated practice tips, weakest criterion first.
  *
@@ -21,6 +24,9 @@ export function buildTips(
   lang: Lang = "en",
 ): Tip[] {
   const { sortedWeakFirst } = ranking;
+  const hasPronunciation = sortedWeakFirst.some(
+    (criterion) => criterion.key === "pronunciation" && criterion.band !== null,
+  );
   const { fillerRate, allErrors } = signals;
   const vi = lang === "vi";
   const tipCandidates: Tip[] = [];
@@ -75,6 +81,7 @@ export function buildTips(
     });
   }
   for (const criterion of sortedWeakFirst) {
+    if (criterion.key === "pronunciation" && criterion.band === null) continue;
     const copy = getCopy(criterion.key, criterion.band, lang);
     tipCandidates.push({
       title: copy.title,
@@ -122,6 +129,12 @@ export function buildTips(
   for (const tip of tipCandidates) {
     const key = tip.title.toLowerCase();
     if (seenTitles.has(key)) continue;
+    if (
+      !hasPronunciation &&
+      PRONUNCIATION_TIP_PATTERN.test(`${tip.title} ${tip.detail} ${tip.drill}`)
+    ) {
+      continue;
+    }
     seenTitles.add(key);
     tips.push(tip);
     if (tips.length === 3) break;
