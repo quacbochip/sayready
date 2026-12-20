@@ -70,7 +70,7 @@ cp .env.example .env.local
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
-| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed` and `sign_in_clicked`). Without a token, nothing is sent. |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed`, `sign_in_clicked` and `word_clicked`). Without a token, nothing is sent. |
 | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN` | Optional. Enables Sentry error reporting in the browser and on the server. Without a DSN, nothing is sent. |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional. Uploads source maps during a build. Error reporting works without them. |
 | `RESEND_API_KEY`, `RESEND_FROM` | Optional. Enables the "Email me this report" form on the report page. `RESEND_FROM` must use a domain verified in Resend. Without a key the API returns `email_unavailable`. |
@@ -115,6 +115,16 @@ bun run start   # serve the production build
 bun run lint    # eslint
 bun x tsc --noEmit  # typecheck
 ```
+
+Dictionary maintenance (Python 3, standard library only; see `scripts/dictionary/README.md`):
+
+```bash
+python scripts/dictionary/posthog_top_words.py --out clicks.json
+python scripts/dictionary/add_words.py clicks.json --min-taps 3 --dry-run
+python scripts/dictionary/add_words.py clicks.json --min-taps 3
+```
+
+The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJECT_ID`) from `.env.local` or the environment. It lists tapped report words that `src/lib/dictionary/en-vi.json` does not cover. The add script pulls their IPA and Vietnamese meaning from the open Skypedia database (downloaded to `scripts/dictionary/.cache/`, git-ignored) and updates `en-vi.json`.
 
 ## API routes
 
