@@ -88,21 +88,23 @@ export function LatestReport() {
             {previous ? (
               <p
                 data-last-progress
-                className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted"
+                className="mt-2 text-xs leading-relaxed text-muted"
               >
-                <span>
+                <span className="whitespace-nowrap">
                   {t("report.progressOverall")}{" "}
                   <span className="font-medium text-ink/80">
                     {formatBand(previous.overall)} → {formatBand(report.overall)}
-                  </span>{" "}
+                  </span>
+                </span>{" "}
+                <span className="whitespace-nowrap">
+                  <span
+                    data-last-progress-chip
+                    className={`mr-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 align-[1px] text-[11px] font-semibold ${chipClass}`}
+                  >
+                    <DeltaIcon size={12} aria-hidden />
+                    {deltaLabel}
+                  </span>
                   {t("report.progressSince")}
-                </span>
-                <span
-                  data-last-progress-chip
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${chipClass}`}
-                >
-                  <DeltaIcon size={12} aria-hidden />
-                  {deltaLabel}
                 </span>
               </p>
             ) : null}
