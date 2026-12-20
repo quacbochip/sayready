@@ -2,8 +2,18 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  Minus,
+} from "lucide-react";
 
+import {
+  findPreviousProgress,
+  useProgressHistory,
+} from "@/lib/progress-store";
 import { formatBand } from "@/lib/report-utils";
 import { formatDateLang, levelLabelForBand } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
@@ -20,11 +30,35 @@ export function LatestReport() {
     getStoredReportSnapshot,
     getServerReportSnapshot,
   );
+  const history = useProgressHistory();
 
   if (!stored) return null;
   const { report } = stored;
   const dateLabel = formatDateLang(report.createdAt, lang);
   const modeLabel = report.mode === "quick" ? t("last.quick") : t("last.full");
+  const previous = findPreviousProgress(history, report.id);
+  const delta = previous
+    ? Math.round((report.overall - previous.overall) * 10) / 10
+    : 0;
+  const direction = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
+  const chipClass =
+    direction === "up"
+      ? "bg-lime text-ink"
+      : direction === "down"
+        ? "bg-accent-soft text-accent"
+        : "bg-paper text-muted ring-1 ring-line";
+  const DeltaIcon =
+    direction === "up"
+      ? ArrowUpRight
+      : direction === "down"
+        ? ArrowDownRight
+        : Minus;
+  const deltaLabel =
+    direction === "up"
+      ? `+${delta.toFixed(1)}`
+      : direction === "down"
+        ? `−${Math.abs(delta).toFixed(1)}`
+        : t("report.progressNoChange");
 
   return (
     <section aria-label={t("last.label")} className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
@@ -51,6 +85,27 @@ export function LatestReport() {
               {" · "}
               {report.source === "ai" ? t("last.ai") : t("last.practice")}
             </p>
+            {previous ? (
+              <p
+                data-last-progress
+                className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted"
+              >
+                <span>
+                  {t("report.progressOverall")}{" "}
+                  <span className="font-medium text-ink/80">
+                    {formatBand(previous.overall)} → {formatBand(report.overall)}
+                  </span>{" "}
+                  {t("report.progressSince")}
+                </span>
+                <span
+                  data-last-progress-chip
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${chipClass}`}
+                >
+                  <DeltaIcon size={12} aria-hidden />
+                  {deltaLabel}
+                </span>
+              </p>
+            ) : null}
           </div>
         </div>
         <div className="flex items-center gap-2 sm:shrink-0">
