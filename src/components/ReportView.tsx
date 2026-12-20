@@ -27,6 +27,7 @@ import { DictionaryProvider } from "./report/DictionaryProvider";
 import { CriteriaBreakdownSection } from "./report/CriteriaBreakdownSection";
 import { EmailReportCard } from "./report/EmailReportCard";
 import { PracticePlanSection } from "./report/PracticePlanSection";
+import { ProgressSection } from "./report/ProgressSection";
 import { ReportBottomCta } from "./report/ReportBottomCta";
 import { ReportFooterNote } from "./report/ReportFooterNote";
 import { ReportHeader } from "./report/ReportHeader";
@@ -163,6 +164,7 @@ export function ReportView({
           />
         </section>
         <ReportNotice message={noticeForReport(report, t)} />
+        <ProgressSection report={report} />
         <StrengthsSection strengths={report.strengths} />
         <CriteriaBreakdownSection
           criteria={report.criteria}

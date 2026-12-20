@@ -1,3 +1,4 @@
+import { recordProgress } from "./progress-store";
 import type { StoredReport } from "./types";
 
 const LAST_KEY = "sayready:v1:last-report";
@@ -72,6 +73,7 @@ export function saveStoredReport(payload: StoredReport): boolean {
     window.localStorage.setItem(LAST_KEY, JSON.stringify(payload));
     cacheReady = false;
     notifyChange();
+    recordProgress(payload.report);
     return true;
   } catch {
     return false;
