@@ -22,6 +22,10 @@ services:
         sync: false
       - key: BASETEN_API_KEY
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       # Optional. Leave blank to hide sign-in, analytics, error reports and email.
       - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
         sync: false

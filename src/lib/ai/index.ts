@@ -15,17 +15,10 @@ import { requestAssessment } from "./baseten-client";
 
 export { isAiScoringConfigured } from "./baseten-client";
 
-function getErrorStatus(error: unknown): number | undefined {
-  if (typeof error !== "object" || error === null || !("status" in error)) {
-    return undefined;
-  }
-  const status = (error as { status?: unknown }).status;
-  return typeof status === "number" ? status : undefined;
-}
-
 /**
- * Scores a test attempt with the configured Baseten model.
- * Retries once with JSON object mode when a provider rejects the JSON schema.
+ * Scores a test attempt with the AI provider chain (Groq, Gemini, Baseten).
+ * For each provider, falls back to JSON object mode when the provider rejects
+ * the JSON schema.
  */
 export async function assessWithAi(
   mode: TestMode,
@@ -37,34 +30,20 @@ export async function assessWithAi(
   const payload = buildPayload(mode, answers, context.questions, lang);
   const systemPrompt = systemPromptFor(lang);
 
-  let raw: unknown;
-  try {
-    raw = await requestAssessment(
-      payload,
-      {
-        type: "json_schema",
-        json_schema: {
-          name: "ielts_speaking_assessment",
-          description:
-            "Estimated IELTS Speaking band scores, coaching tips and per-answer feedback.",
-          strict: true,
-          schema: RESPONSE_SCHEMA,
-        },
+  const raw = await requestAssessment(
+    payload,
+    {
+      type: "json_schema",
+      json_schema: {
+        name: "ielts_speaking_assessment",
+        description:
+          "Estimated IELTS Speaking band scores, coaching tips and per-answer feedback.",
+        strict: true,
+        schema: RESPONSE_SCHEMA,
       },
-      systemPrompt,
-    );
-  } catch (error) {
-    const status = getErrorStatus(error);
-    if (status === 400 || status === 422) {
-      raw = await requestAssessment(
-        payload,
-        { type: "json_object" },
-        systemPrompt,
-      );
-    } else {
-      throw error;
-    }
-  }
+    },
+    systemPrompt,
+  );
 
   return normalizeAiReport(raw, mode, answers, local);
 }

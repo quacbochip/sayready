@@ -60,7 +60,17 @@ cp .env.example .env.local
 | Variable | Purpose |
 | --- | --- |
 | `DEEPGRAM_API_KEY` | Server-side transcription of recorded answers. Without it, the app uses the browser's speech recognition as a fallback. |
-| `BASETEN_API_KEY` | AI examiner-style scoring and personalised feedback. Without it, the practice estimator runs. |
+| `GROQ_API_KEY` | First AI scoring provider (Groq, free tier). Also accepts the spelling `GROK_API_KEY`. |
+| `GROQ_MODEL_ID` | Optional. Defaults to `openai/gpt-oss-120b`. |
+| `GROQ_API_URL` | Optional. Defaults to `https://api.groq.com/openai/v1`. |
+| `GROQ_REASONING_EFFORT` | Optional. Sent to Groq as `reasoning_effort`. Defaults to `low`. Leave empty to omit it. |
+| `GROQ_TIMEOUT_MS` | Optional. Maximum wait for one Groq call in milliseconds. Defaults to `90000`. |
+| `GEMINI_API_KEY` | Second AI scoring provider (Google Gemini, free tier). |
+| `GEMINI_MODEL_ID` | Optional. Defaults to `gemini-flash-lite-latest`. |
+| `GEMINI_API_URL` | Optional. Defaults to `https://generativelanguage.googleapis.com/v1beta/openai`. |
+| `GEMINI_REASONING_EFFORT` | Optional. Sent to Gemini as `reasoning_effort` when set. Left out by default. |
+| `GEMINI_TIMEOUT_MS` | Optional. Maximum wait for one Gemini call in milliseconds. Defaults to `120000`. |
+| `BASETEN_API_KEY` | Final AI scoring fallback (Baseten, paid). Without any AI key, the practice estimator runs. |
 | `BASETEN_MODEL_ID` | Optional. Defaults to `deepseek-ai/DeepSeek-V4.1-Flash-1017`. |
 | `BASETEN_API_URL` | Optional. Defaults to `https://inference.baseten.co/v1`. |
 | `ADMIN_PASSWORD` | Password for `/admin`. Required in production; local development uses `sayready-admin` when unset. |
@@ -69,7 +79,7 @@ cp .env.example .env.local
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
-| `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one AI scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
+| `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one Baseten scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed`, `sign_in_clicked`, `word_clicked` and `word_saved`). Without a token, nothing is sent. |
@@ -80,16 +90,18 @@ cp .env.example .env.local
 Get keys from:
 
 - Deepgram: <https://console.deepgram.com/>
+- Groq: <https://console.groq.com/keys>
+- Google Gemini: <https://aistudio.google.com/apikey>
 - Baseten: <https://app.baseten.co/settings/api_keys>
 
 Restart the dev server after changing `.env.local`.
 
-If Baseten is configured but a request fails or returns invalid data, the API falls back to the practice estimator and the report shows a notice.
+The scoring providers are tried in order: Groq, then Google Gemini, then Baseten. A provider is skipped when its key is blank. If a provider fails (rate limit, timeout, server error or a rejected schema), the next provider is tried. Free-tier 429 rate limits are not retried on Groq and Gemini; the test moves to the next provider. If every provider fails or returns invalid data, the API falls back to the practice estimator and the report shows a notice.
 
 ## How scoring works
 
 1. **Transcription** — `/api/transcribe` sends the recording to Deepgram (`nova-3`, smart formatting, filler words kept). When Deepgram is not configured, the client uses the browser's SpeechRecognition result.
-2. **Scoring** — `/api/assess` validates the answers and puts the test in a server queue. A limited number of AI calls run at the same time (`AI_MAX_CONCURRENCY`, default 10). Each test sends transcripts plus delivery signals (duration, words per minute, ASR word confidence, filler count) to the configured Baseten model. The browser checks the job until the report is ready.
+2. **Scoring** — `/api/assess` validates the answers and puts the test in a server queue. A limited number of AI calls run at the same time (`AI_MAX_CONCURRENCY`, default 10). Each test sends transcripts plus delivery signals (duration, words per minute, ASR word confidence, filler count) to the first configured AI provider: Groq, then Google Gemini, then Baseten. The browser checks the job until the report is ready.
 3. **Practice estimator** — when AI scoring is off, a local rule-based estimator scores fluency, vocabulary, grammar and delivery from answer length, pace, linking phrases, vocabulary range, repeated errors and filler rate.
 4. **Report** — overall band is the average of the available criterion scores, rounded to the nearest 0.5. Pronunciation is estimated from delivery signals, not from a full pronunciation model. Typed-only attempts do not get a pronunciation band.
 
@@ -99,7 +111,7 @@ Every report states whether it came from AI review or the practice estimator.
 
 - Typing mode records no audio.
 - Live captions use the browser speech service (Chrome on-device recognition is tried first where supported). Recorded audio goes to our server for transcription; when `DEEPGRAM_API_KEY` is set, the server forwards it to Deepgram with `mip_opt_out=true` on every request. Our server handles audio in memory only, does not write it to disk and does not keep it after transcription. A temporary copy stays in the browser for playback until the answer is saved, re-recorded or the question is left.
-- Transcripts are sent to Baseten only when `BASETEN_API_KEY` is configured. Waiting tests are kept in server memory only, and their answers are removed as soon as scoring starts. Queued jobs are lost if the server restarts, and the browser asks the user to try again.
+- Transcripts are sent to the configured AI scoring providers only: Groq when `GROQ_API_KEY` is set, Google Gemini when `GEMINI_API_KEY` is set, and Baseten when `BASETEN_API_KEY` is set. Waiting tests are kept in server memory only, and their answers are removed as soon as scoring starts. Queued jobs are lost if the server restarts, and the browser asks the user to try again.
 - Reports are stored in `localStorage` under `sayready:v1:*`.
 - When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
@@ -144,13 +156,13 @@ Both routes keep API keys on the server. Both apply per-IP daily limits (HTTP 42
 
 - `vercel.json` sets the function region to `sin1` (Singapore).
 - On the live site set `DATABASE_URL`, `ADMIN_PASSWORD` and the API keys you use. Also set `NEXT_PUBLIC_CONTACT_EMAIL` and confirm the legal pages (operator details and governing law).
-- The site works without `DEEPGRAM_API_KEY` or `BASETEN_API_KEY` using browser speech and the practice estimator.
+- The site works without `DEEPGRAM_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` or `BASETEN_API_KEY` using browser speech and the practice estimator.
 
 ### Render
 
 - `render.yaml` defines a Node web service named `saythi` in the Singapore region.
 - Build command: `npm install && npm run build`. Start command: `npm start`. `next start` uses Render's `PORT` automatically.
-- Render asks for the values of `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `DEEPGRAM_API_KEY` and `BASETEN_API_KEY` when you create the service. The last two are optional.
+- Render asks for the values of `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `DEEPGRAM_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` and `BASETEN_API_KEY` when you create the service. The last four are optional.
 - Set `NEXT_PUBLIC_SITE_URL` with `https://`, for example `https://saythi.vizy-ai.com`. Set it and `NEXT_PUBLIC_CONTACT_EMAIL` before the first build. They are fixed at build time, so run a new deploy after you change them.
 - Use a Postgres connection URL for `DATABASE_URL`. On Render Postgres, use the internal database URL. On Supabase, open Project Settings → Database → Connection string and copy the **Session pooler** URI (port 5432) or **Transaction pooler** URI (port 6543). Use the pooler host, not the direct host. Do not use the Supabase anon or service_role keys. Without `DATABASE_URL`, tests go to `data/tests.json` and are lost on each deploy.
 - `vercel.json` does nothing on Render.

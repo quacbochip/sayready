@@ -3,26 +3,56 @@ import "server-only";
 import { SYSTEM_PROMPT } from "./assessment-prompt";
 import { isRecord } from "./guards";
 
-const DEFAULT_BASE_URL = "https://inference.baseten.co/v1";
-const DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
-// The model reasons by default. A long reasoning pass pushed scoring past the
-// old 70s timeout, so keep reasoning short and cap its token budget.
-const REASONING_EFFORT = "none";
-const MAX_OUTPUT_TOKENS = 2500;
+/**
+ * AI scoring providers, tried in this order: Groq (free tier), then
+ * Google Gemini (free tier), then Baseten (paid fallback).
+ * All three speak the OpenAI chat-completions API, so one request shape
+ * works for each.
+ */
+type ProviderId = "groq" | "gemini" | "baseten";
+
+interface ProviderConfig {
+  id: ProviderId;
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  timeoutMs: number;
+  maxAttempts: number;
+  /** Omit the reasoning_effort field when null. */
+  reasoningEffort: string | null;
+  /** Retry HTTP 429; on free tiers a 429 is often the daily cap. */
+  retryOnRateLimit: boolean;
+  maxOutputTokens: number;
+}
+
+const DEFAULT_BASETEN_BASE_URL = "https://inference.baseten.co/v1";
+const DEFAULT_BASETEN_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+const DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+const DEFAULT_GEMINI_BASE_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai";
+// Google moves the "-latest" alias to the current stable Flash-Lite model.
+const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
+
+// The Baseten model reasons by default. A long reasoning pass pushed scoring
+// past the old 70s timeout, so keep reasoning short and cap its token budget.
+const BASETEN_REASONING_EFFORT = "none";
+const DEFAULT_MAX_OUTPUT_TOKENS = 2500;
+const FAST_MAX_OUTPUT_TOKENS = 4096;
 // Baseten parks synchronous requests when capacity is busy. A request can
 // answer in about 90s or wait several minutes, so wait once for a long time
 // instead of aborting and sending the work back to the end of the queue.
-const DEFAULT_REQUEST_TIMEOUT_MS = 540_000;
+const DEFAULT_BASETEN_TIMEOUT_MS = 540_000;
+const DEFAULT_GROQ_TIMEOUT_MS = 90_000;
+const DEFAULT_GEMINI_TIMEOUT_MS = 120_000;
 const MAX_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 5_000;
 const RETRY_MAX_DELAY_MS = 120_000;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504, 529]);
 
-function requestTimeoutMs(): number {
-  const parsed = Number(process.env.AI_REQUEST_TIMEOUT_MS);
-  return Number.isFinite(parsed) && parsed > 0
-    ? Math.floor(parsed)
-    : DEFAULT_REQUEST_TIMEOUT_MS;
+function envNumber(name: string, fallback: number): number {
+  const parsed = Number(process.env[name]);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -56,18 +86,90 @@ function retryDelayMs(response: Response | null, attempt: number): number {
   return Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS);
 }
 
-/** Returns true when a Baseten API key is configured. */
-export function isAiScoringConfigured(): boolean {
-  return Boolean(process.env.BASETEN_API_KEY?.trim());
-}
-
-function resolveBaseUrl(): string {
-  const raw = (process.env.BASETEN_API_URL || DEFAULT_BASE_URL).trim();
-  const trimmed = raw.replace(/\/+$/, "");
+function normalizeBaseUrl(raw: string, fallback: string): string {
+  const trimmed = (raw.trim() || fallback).replace(/\/+$/, "");
   if (trimmed.endsWith("/chat/completions")) {
     return trimmed.slice(0, -"/chat/completions".length);
   }
-  return trimmed.endsWith("/v1") ? trimmed : `${trimmed}/v1`;
+  // Keep versioned roots such as /v1, /v1beta and /v1beta/openai as they are.
+  return /\/v\d+[a-z]*(?:\/openai)?$/.test(trimmed) ? trimmed : `${trimmed}/v1`;
+}
+
+function optionalEnv(name: string): string | null {
+  const value = process.env[name];
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * Builds the configured provider chain.
+ * GROK_API_KEY is accepted as a spelling of GROQ_API_KEY so a common typo
+ * in the hosting dashboard does not break the Groq step.
+ */
+function providerChain(): ProviderConfig[] {
+  const providers: ProviderConfig[] = [];
+
+  const groqKey = optionalEnv("GROQ_API_KEY") ?? optionalEnv("GROK_API_KEY");
+  if (groqKey) {
+    providers.push({
+      id: "groq",
+      apiKey: groqKey,
+      baseUrl: normalizeBaseUrl(
+        process.env.GROQ_API_URL ?? "",
+        DEFAULT_GROQ_BASE_URL,
+      ),
+      model: optionalEnv("GROQ_MODEL_ID") ?? DEFAULT_GROQ_MODEL,
+      timeoutMs: envNumber("GROQ_TIMEOUT_MS", DEFAULT_GROQ_TIMEOUT_MS),
+      maxAttempts: 2,
+      reasoningEffort: optionalEnv("GROQ_REASONING_EFFORT") ?? "low",
+      retryOnRateLimit: false,
+      maxOutputTokens: FAST_MAX_OUTPUT_TOKENS,
+    });
+  }
+
+  const geminiKey = optionalEnv("GEMINI_API_KEY");
+  if (geminiKey) {
+    providers.push({
+      id: "gemini",
+      apiKey: geminiKey,
+      baseUrl: normalizeBaseUrl(
+        process.env.GEMINI_API_URL ?? "",
+        DEFAULT_GEMINI_BASE_URL,
+      ),
+      model: optionalEnv("GEMINI_MODEL_ID") ?? DEFAULT_GEMINI_MODEL,
+      timeoutMs: envNumber("GEMINI_TIMEOUT_MS", DEFAULT_GEMINI_TIMEOUT_MS),
+      maxAttempts: 2,
+      reasoningEffort: optionalEnv("GEMINI_REASONING_EFFORT"),
+      retryOnRateLimit: false,
+      maxOutputTokens: FAST_MAX_OUTPUT_TOKENS,
+    });
+  }
+
+  const basetenKey = optionalEnv("BASETEN_API_KEY");
+  if (basetenKey) {
+    providers.push({
+      id: "baseten",
+      apiKey: basetenKey,
+      baseUrl: normalizeBaseUrl(
+        process.env.BASETEN_API_URL ?? "",
+        DEFAULT_BASETEN_BASE_URL,
+      ),
+      model: optionalEnv("BASETEN_MODEL_ID") ?? DEFAULT_BASETEN_MODEL,
+      timeoutMs: envNumber("AI_REQUEST_TIMEOUT_MS", DEFAULT_BASETEN_TIMEOUT_MS),
+      maxAttempts: MAX_ATTEMPTS,
+      reasoningEffort: BASETEN_REASONING_EFFORT,
+      retryOnRateLimit: true,
+      maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
+    });
+  }
+
+  return providers;
+}
+
+/** Returns true when at least one scoring provider has an API key. */
+export function isAiScoringConfigured(): boolean {
+  return providerChain().length > 0;
 }
 
 function extractJson(text: string): unknown {
@@ -99,52 +201,54 @@ function messageText(message: unknown): string {
 }
 
 /**
- * Sends one chat-completions request to Baseten and parses the JSON assessment.
- * Throws an error with a `status` property when the upstream request fails.
+ * Sends one chat-completions request to one provider and returns the parsed
+ * JSON object. Throws an error with a `status` property when the request
+ * fails.
  */
-export async function requestAssessment(
+async function requestFromProvider(
+  provider: ProviderConfig,
   payload: string,
   format: Record<string, unknown>,
-  systemPrompt: string = SYSTEM_PROMPT,
+  systemPrompt: string,
 ): Promise<unknown> {
-  const apiKey = process.env.BASETEN_API_KEY?.trim();
-  if (!apiKey) throw new Error("BASETEN_API_KEY is missing.");
-  const model = process.env.BASETEN_MODEL_ID?.trim() || DEFAULT_MODEL;
-  const url = `${resolveBaseUrl()}/chat/completions`;
+  const url = `${provider.baseUrl}/chat/completions`;
 
-  const requestBody = JSON.stringify({
-    model,
+  const body: Record<string, unknown> = {
+    model: provider.model,
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: payload },
     ],
     temperature: 0.2,
-    max_tokens: MAX_OUTPUT_TOKENS,
-    reasoning_effort: REASONING_EFFORT,
+    max_tokens: provider.maxOutputTokens,
     response_format: format,
-  });
-  const timeoutMs = requestTimeoutMs();
+  };
+  if (provider.reasoningEffort) {
+    body.reasoning_effort = provider.reasoningEffort;
+  }
+  const requestBody = JSON.stringify(body);
 
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+  for (let attempt = 0; attempt < provider.maxAttempts; attempt += 1) {
+    const hasMoreAttempts = attempt < provider.maxAttempts - 1;
     let response: Response;
     try {
       response = await fetch(url, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${provider.apiKey}`,
           "Content-Type": "application/json",
         },
         body: requestBody,
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(provider.timeoutMs),
       });
     } catch (error) {
-      // A timeout means Baseten is still holding the request. Sending it
-      // again would restart its wait, so let it fail instead of retrying.
+      // A timeout means the provider is still holding the request. Sending it
+      // again would restart its wait, so move on to the next provider.
       if (isTimeoutError(error)) throw error;
-      if (attempt < MAX_ATTEMPTS - 1) {
+      if (hasMoreAttempts) {
         const delay = retryDelayMs(null, attempt);
         console.warn(
-          `Baseten request did not connect; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
+          `${provider.id} request did not connect; retrying in ${delay}ms (attempt ${attempt + 1}/${provider.maxAttempts}).`,
         );
         await sleep(delay);
         continue;
@@ -155,19 +259,22 @@ export async function requestAssessment(
     const rawBody = await response.text();
     if (!response.ok) {
       const error: StatusError = new Error(
-        `Baseten request failed with status ${response.status}.`,
+        `${provider.id} request failed with status ${response.status}.`,
       );
       error.status = response.status;
       if (process.env.NODE_ENV !== "production") {
-        console.error("Baseten error body:", rawBody.slice(0, 500));
+        console.error(
+          `${provider.id} error body:`,
+          rawBody.slice(0, 500),
+        );
       }
-      if (
+      const retryable =
         RETRYABLE_STATUS.has(response.status) &&
-        attempt < MAX_ATTEMPTS - 1
-      ) {
+        (response.status !== 429 || provider.retryOnRateLimit);
+      if (retryable && hasMoreAttempts) {
         const delay = retryDelayMs(response, attempt);
         console.warn(
-          `Baseten returned ${response.status}; retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_ATTEMPTS}).`,
+          `${provider.id} returned ${response.status}; retrying in ${delay}ms (attempt ${attempt + 1}/${provider.maxAttempts}).`,
         );
         await sleep(delay);
         continue;
@@ -179,7 +286,7 @@ export async function requestAssessment(
     try {
       data = JSON.parse(rawBody) as unknown;
     } catch {
-      throw new Error("Baseten returned invalid JSON.");
+      throw new Error(`${provider.id} returned invalid JSON.`);
     }
     const choices =
       isRecord(data) && Array.isArray(data.choices) ? data.choices : [];
@@ -187,10 +294,60 @@ export async function requestAssessment(
     const message = isRecord(first) ? first.message : undefined;
     const content = messageText(message);
     if (!content.trim()) {
-      throw new Error("Baseten returned an empty assessment.");
+      throw new Error(`${provider.id} returned an empty assessment.`);
     }
     return extractJson(content);
   }
 
-  throw new Error("Baseten request failed after retries.");
+  throw new Error(`${provider.id} request failed after retries.`);
+}
+
+/**
+ * Tries the configured providers in order: Groq, then Gemini, then Baseten.
+ * For each provider, a schema rejection (400 or 422) is retried once with
+ * JSON object mode. Any other failure moves to the next provider.
+ */
+export async function requestAssessment(
+  payload: string,
+  format: Record<string, unknown>,
+  systemPrompt: string = SYSTEM_PROMPT,
+): Promise<unknown> {
+  const providers = providerChain();
+  if (providers.length === 0) {
+    throw new Error("No AI scoring API key is configured.");
+  }
+
+  let lastError: unknown = null;
+  for (const provider of providers) {
+    try {
+      try {
+        return await requestFromProvider(provider, payload, format, systemPrompt);
+      } catch (error) {
+        const status = (error as StatusError | null)?.status;
+        if (status === 400 || status === 422) {
+          return await requestFromProvider(
+            provider,
+            payload,
+            { type: "json_object" },
+            systemPrompt,
+          );
+        }
+        throw error;
+      }
+    } catch (error) {
+      lastError = error;
+      const status = (error as StatusError | null)?.status;
+      const reason =
+        typeof status === "number"
+          ? `status ${status}`
+          : error instanceof Error
+            ? error.name
+            : "UnknownError";
+      console.warn(`AI provider ${provider.id} failed (${reason}); trying next provider.`);
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("All AI scoring providers failed.");
 }
