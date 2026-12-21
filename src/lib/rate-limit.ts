@@ -52,8 +52,10 @@ function consumeInMemory(key: string, limit: number): LimitResult {
 }
 
 /**
- * Counts one request for a scope and identifier in the current day or month.
- * Counters are stored in Postgres when DATABASE_URL is set, otherwise in memory.
+ * Counts one request for a scope and identifier in the current hour, day or month.
+ * Scopes ending in "hourly" use an hour bucket, "monthly" a month bucket, and
+ * all other scopes a day bucket. Counters are stored in Postgres when
+ * DATABASE_URL is set, otherwise in memory.
  */
 export async function consumeLimit(
   scope: string,
@@ -63,9 +65,12 @@ export async function consumeLimit(
   const safeLimit = Math.max(1, Math.round(limit));
   const now = new Date();
   const monthly = scope.endsWith("monthly");
+  const hourly = scope.endsWith("hourly");
   const period = monthly
     ? now.toISOString().slice(0, 7)
-    : now.toISOString().slice(0, 10);
+    : hourly
+      ? now.toISOString().slice(0, 13)
+      : now.toISOString().slice(0, 10);
   const idHash = createHash("sha256")
     .update(`${scope}:${identifier}`)
     .digest("hex")
@@ -113,12 +118,20 @@ function envLimit(name: string, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
 }
 
+export function hourlyAssessLimit(): number {
+  return envLimit("HOURLY_ASSESS_LIMIT", 3);
+}
+
 export function dailyAssessLimit(): number {
-  return envLimit("DAILY_ASSESS_LIMIT", 20);
+  return envLimit("DAILY_ASSESS_LIMIT", 10);
 }
 
 export function dailyTranscribeLimit(): number {
   return envLimit("DAILY_TRANSCRIBE_LIMIT", 200);
+}
+
+export function dailyAiCallCap(): number {
+  return envLimit("AI_DAILY_CALL_CAP", 200);
 }
 
 export function monthlyAiCallCap(): number {

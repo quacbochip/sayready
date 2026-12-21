@@ -268,14 +268,28 @@ export function TestExperience() {
         new Promise((resolve) => window.setTimeout(resolve, 1200)),
       ]);
 
-      let data: { jobId?: string; error?: string } | null = null;
+      let data: {
+        jobId?: string;
+        error?: string;
+        code?: string;
+        limit?: number;
+      } | null = null;
       try {
-        data = (await response.json()) as { jobId?: string; error?: string };
+        data = (await response.json()) as {
+          jobId?: string;
+          error?: string;
+          code?: string;
+          limit?: number;
+        };
       } catch {
         data = null;
       }
       if (response.status === 429) {
-        throw new Error(t("grading.dailyLimit"));
+        throw new Error(
+          data?.code === "hourly_limit"
+            ? t("grading.hourlyLimit", { limit: data.limit ?? 3 })
+            : t("grading.dailyLimit", { limit: data?.limit ?? 10 }),
+        );
       }
       if (response.status === 403) {
         throw new Error(t("error.botCheck"));

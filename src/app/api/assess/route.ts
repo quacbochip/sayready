@@ -9,6 +9,7 @@ import {
   clientIdentifier,
   consumeLimit,
   dailyAssessLimit,
+  hourlyAssessLimit,
 } from "@/lib/rate-limit";
 import { isClientId } from "@/lib/client-id";
 import { verifyTurnstile } from "@/lib/turnstile/server";
@@ -28,16 +29,27 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const limit = dailyAssessLimit();
-  const usage = await consumeLimit(
-    "assess-daily",
-    clientIdentifier(request),
-    limit,
-  );
-  if (!usage.allowed) {
+  const client = clientIdentifier(request);
+  const hourlyLimit = hourlyAssessLimit();
+  const hourlyUsage = await consumeLimit("assess-hourly", client, hourlyLimit);
+  if (!hourlyUsage.allowed) {
     return NextResponse.json(
       {
-        error: `You have reached today's limit of ${limit} scored tests. Please try again tomorrow.`,
+        error: `You have reached the limit of ${hourlyLimit} scored tests per hour. Please try again later.`,
+        code: "hourly_limit",
+        limit: hourlyLimit,
+      },
+      { status: 429, headers: NO_STORE },
+    );
+  }
+  const dailyLimit = dailyAssessLimit();
+  const dailyUsage = await consumeLimit("assess-daily", client, dailyLimit);
+  if (!dailyUsage.allowed) {
+    return NextResponse.json(
+      {
+        error: `You have reached today's limit of ${dailyLimit} scored tests. Please try again tomorrow.`,
+        code: "daily_limit",
+        limit: dailyLimit,
       },
       { status: 429, headers: NO_STORE },
     );

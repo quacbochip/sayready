@@ -193,6 +193,7 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["grading.tooLong", "Scoring took too long. Your answers are still here, so please try again.", "Chấm bài mất quá nhiều thời gian. Câu trả lời vẫn còn, nên hãy thử lại."],
   ["grading.queueFull", "Many people are scoring right now. Please try again in a few minutes.", "Đang có nhiều người chấm bài. Vui lòng thử lại sau vài phút."],
   ["grading.network", "We could not reach the scoring service. Check your connection and try again.", "Không kết nối được dịch vụ chấm điểm. Hãy kiểm tra mạng và thử lại."],
-  ["grading.dailyLimit", "You have reached today's limit of scored tests. Please try again tomorrow.", "Bạn đã dùng hết lượt chấm điểm hôm nay. Vui lòng thử lại vào ngày mai."],
+  ["grading.hourlyLimit", "You have reached the limit of {limit} scored tests per hour. Please try again later.", "Bạn đã gửi quá nhiều bài trong một giờ (tối đa {limit} bài). Vui lòng thử lại sau."],
+  ["grading.dailyLimit", "You have reached today's limit of {limit} scored tests. Please try again tomorrow.", "Bạn đã dùng hết lượt chấm điểm hôm nay ({limit} bài). Vui lòng thử lại vào ngày mai."],
   ["grading.stepDone", "Done", "Xong"],
 ];

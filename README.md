@@ -75,8 +75,10 @@ cp .env.example .env.local
 | `BASETEN_API_URL` | Optional. Defaults to `https://inference.baseten.co/v1`. |
 | `ADMIN_PASSWORD` | Password for `/admin`. Required in production; local development uses `sayready-admin` when unset. |
 | `DATABASE_URL` | Postgres connection string for test storage and shared rate-limit counters. Optional locally (tests go to `data/tests.json`). Needed to save admin changes and keep shared limits on the deployed site. |
-| `DAILY_ASSESS_LIMIT` | Optional. Scored tests per IP per day. Defaults to `20`. |
+| `HOURLY_ASSESS_LIMIT` | Optional. Scored tests per IP per hour. Defaults to `3`. |
+| `DAILY_ASSESS_LIMIT` | Optional. Scored tests per IP per day. Defaults to `10`. |
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
+| `AI_DAILY_CALL_CAP` | Optional. Hard daily cap on AI scoring calls before falling back to the practice estimator. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
 | `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one Baseten scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
@@ -118,7 +120,7 @@ Every report states whether it came from AI review or the practice estimator.
 - When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
 - Users must confirm they are 18+ and agree to voice processing before starting a test. A microphone disclosure shows before each recording.
-- Per-IP daily limits apply to scoring and transcription. AI scoring has a hard monthly cap and falls back to the practice estimator when reached. Set a billing limit with your AI provider too.
+- Per-IP hourly and daily limits apply to scoring, and a daily limit applies to transcription. AI scoring has hard daily and monthly caps and falls back to the practice estimator when either is reached. Set a billing limit with your AI provider too.
 - All built-in practice questions are original SayThi questions.
 - Do not record other people's private information.
 
