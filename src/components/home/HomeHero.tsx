@@ -49,7 +49,7 @@ export function HomeHero(): ReactElement {
             {t("hero.subtitle")}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/test"
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(20,38,31,0.7)] transition-all hover:-translate-y-0.5 hover:bg-ink-2"
@@ -67,6 +67,12 @@ export function HomeHero(): ReactElement {
               className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[15px] font-semibold text-ink/80 ring-1 ring-line transition-colors hover:bg-cream hover:text-ink"
             >
               {t("hero.secondaryCta")}
+            </Link>
+            <Link
+              href="/guides"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[15px] font-semibold text-ink/80 ring-1 ring-line transition-colors hover:bg-cream hover:text-ink"
+            >
+              {t("hero.guideCta")}
             </Link>
           </div>
 

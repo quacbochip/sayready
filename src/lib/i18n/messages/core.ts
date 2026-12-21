@@ -41,6 +41,7 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["hero.subtitle", "A realistic IELTS-style speaking test in three parts. Answer by voice, get an estimated band on all four criteria, and leave with clear tips for your next attempt.", "Bài thi 3 phần như thi thật, khoảng 8 phút. Nói bằng micro hoặc gõ chữ. Nhận điểm ước lượng 4 tiêu chí và gợi ý sửa cụ thể."],
   ["hero.primaryCta", "Start a free mock test", "Bắt đầu thi thử miễn phí"],
   ["hero.secondaryCta", "Quick practice, 4 minutes", "Luyện nhanh 4 phút"],
+  ["hero.guideCta", "Guides", "Hướng dẫn"],
   ["hero.commit1", "No account needed", "Không cần tài khoản"],
   ["hero.commit2", "See all results right away", "Xem toàn bộ kết quả ngay"],
   ["hero.commit3", "Practice estimate, not an official result", "Điểm là ước lượng luyện tập, không phải kết quả chính thức"],
