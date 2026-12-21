@@ -37,9 +37,15 @@ export default function PrivacyPage() {
             as word count and pace.
           </li>
           <li>
-            <strong>Your report.</strong> Scores, feedback, transcripts and
-            tips are saved in your browser storage on this device. They are not
-            sent to our server after your test is scored.
+            <strong>Saved tests for review.</strong> When a test is scored, we
+            save the test questions, your text answers, delivery signals and
+            the report in our Supabase Postgres database. This helps us check
+            scoring quality. We do not save your voice recording or audio.
+          </li>
+          <li>
+            <strong>Your report in your browser.</strong> Scores, feedback,
+            transcripts and tips are also saved in your browser storage on this
+            device so you can review your progress without a login.
           </li>
           <li>
             <strong>Limited technical data.</strong> To stop abuse, we keep a
@@ -101,8 +107,9 @@ export default function PrivacyPage() {
             recording to Deepgram and sends the data opt-out setting
             (<code>mip_opt_out=true</code>) on every request, so Deepgram does
             not use your audio to train its models. Our server handles the
-            recording in memory only. It does not write the recording to disk
-            and does not keep it after the transcription request finishes. If
+            recording in memory only. It does not write the recording to disk,
+            does not save it in our database and does not keep it after the
+            transcription request finishes. If
             server transcription fails or is not configured, we use the
             browser speech result. We do not send your recording to the
             scoring provider.
@@ -114,10 +121,10 @@ export default function PrivacyPage() {
         <h2>Scoring</h2>
         <p>
           When AI scoring is on, your transcripts and delivery signals are sent
-          to our AI scoring provider through Baseten. When AI scoring is off, a
-          practice estimator on our own server scores your answers and no
-          third-party scoring provider is used. We do not send your audio to
-          the scoring provider.
+          to our AI scoring providers: Groq, Google Gemini, or Baseten as a
+          fallback. When AI scoring is off, a practice estimator on our own
+          server scores your answers and no third-party scoring provider is
+          used. We do not send your audio to the scoring provider.
         </p>
       </section>
 
@@ -131,8 +138,13 @@ export default function PrivacyPage() {
             go to the next question, quit the test or leave the page.
           </li>
           <li>
-            Reports and transcripts: kept in your browser until you clear site
+            Reports and transcripts in your browser: kept until you clear site
             data in your browser settings.
+          </li>
+          <li>
+            Saved tests for review (questions, text answers and report, no
+            audio): kept in our database until we delete them. Email us to ask
+            for deletion.
           </li>
           <li>Rate-limit counters: kept for up to 2 days.</li>
           <li>
@@ -147,8 +159,8 @@ export default function PrivacyPage() {
         <p>
           We do not sell your personal data. We share data only with the
           service providers named above (hosting on Render, database on
-          Supabase, speech recognition on Deepgram, AI scoring through
-          Baseten, sign-in on Clerk, analytics on PostHog, error monitoring on
+          Supabase, speech recognition on Deepgram, AI scoring on Groq, Google
+          Gemini and Baseten, sign-in on Clerk, analytics on PostHog, error monitoring on
           Sentry and email delivery on Resend, when each is enabled) to run the
           app, or when the law requires it.
         </p>

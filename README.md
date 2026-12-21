@@ -112,6 +112,7 @@ Every report states whether it came from AI review or the practice estimator.
 - Typing mode records no audio.
 - Live captions use the browser speech service (Chrome on-device recognition is tried first where supported). Recorded audio goes to our server for transcription; when `DEEPGRAM_API_KEY` is set, the server forwards it to Deepgram with `mip_opt_out=true` on every request. Our server handles audio in memory only, does not write it to disk and does not keep it after transcription. A temporary copy stays in the browser for playback until the answer is saved, re-recorded or the question is left.
 - Transcripts are sent to the configured AI scoring providers only: Groq when `GROQ_API_KEY` is set, Google Gemini when `GEMINI_API_KEY` is set, and Baseten when `BASETEN_API_KEY` is set. Waiting tests are kept in server memory only, and their answers are removed as soon as scoring starts. Queued jobs are lost if the server restarts, and the browser asks the user to try again.
+- When scoring finishes, the test questions, text answers, delivery signals and report are saved in Postgres table `sayready_attempts` for admin review. Audio recordings are never saved to the database. The table is created on first use when `DATABASE_URL` is set. Without `DATABASE_URL`, nothing is saved.
 - Reports are stored in `localStorage` under `sayready:v1:*`.
 - When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
@@ -146,6 +147,7 @@ The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJE
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `202` with `{ jobId, status: "queued" }`.
 - `GET /api/assess?jobId=...` — returns `{ status, position, waiting }` while the job waits or runs, or `{ status: "done", report }` when ready.
+- `GET /api/admin/attempts?limit=50` — admin only. Returns recent saved tests (questions, text answers and report) from `sayready_attempts`, newest first. Max 200.
 - `POST /api/contact` — JSON `{ name, email, message, lang }` from the `/contact` page. Sends the message through Resend to `saythi@vizy-ai.com` with the sender as reply-to. Limit: 5 messages per IP per day. Needs `RESEND_API_KEY` and a verified sender domain.
 - `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day. On a 502, `code` is one of `email_sender_domain_unverified`, `email_recipient_not_allowed`, `email_key_invalid` or `email_send_failed`; the Render log also lists the Resend domains and their status.
 - `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.

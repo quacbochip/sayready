@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { saveAttempt } from "@/lib/attempts/store";
 import type { Report } from "@/lib/types";
 
 import { generateAssessmentReport } from "./service";
@@ -110,17 +111,19 @@ function pump(): void {
       questions: request.questions,
       lang: request.lang,
     })
-      .then((report) => {
+      .then(async (report) => {
         job.report = report;
         job.status = "done";
+        await saveAttempt(request, report);
       })
-      .catch((error: unknown) => {
+      .catch(async (error: unknown) => {
         job.status = "error";
         job.error = "We could not score this test. Please try again.";
         console.error(
           "Assessment job failed.",
           error instanceof Error ? error.name : "UnknownError",
         );
+        await saveAttempt(request, null);
       })
       .finally(() => {
         job.finishedAt = Date.now();
