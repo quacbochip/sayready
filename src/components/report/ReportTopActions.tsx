@@ -1,11 +1,16 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer, RotateCcw, Share2 } from "lucide-react";
 
+import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
+import type { TestMode } from "@/lib/questions";
 
 /** Props for the top action row of the report. */
 export interface ReportTopActionsProps {
+  mode: TestMode;
   onPrint: () => void;
   onShare: () => void;
   shareStatus: string | null;
@@ -15,6 +20,7 @@ export interface ReportTopActionsProps {
  * Shows links back home, print/download, share, and retake actions.
  */
 export function ReportTopActions({
+  mode,
   onPrint,
   onShare,
   shareStatus,
@@ -49,6 +55,9 @@ export function ReportTopActions({
           </button>
           <Link
             href="/test"
+            onClick={() =>
+              captureEvent("report_retake_clicked", { mode, place: "top" })
+            }
             className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
           >
             <RotateCcw size={14} aria-hidden />

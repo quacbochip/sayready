@@ -237,6 +237,11 @@ export function TestExperience() {
 
   const handleQuit = () => {
     if (window.confirm(t("run.quitConfirm"))) {
+      captureEvent("test_quit", {
+        mode,
+        answered: answers.length,
+        total: activeQuestions.length,
+      });
       recorder.reset();
       router.push("/");
     }
@@ -373,6 +378,12 @@ export function TestExperience() {
   const completeAnswer = (record: AnswerRecord) => {
     const nextAnswers = [...answers, record];
     setAnswers(nextAnswers);
+    captureEvent("question_answered", {
+      mode,
+      part: question.part,
+      answered: nextAnswers.length,
+      total: activeQuestions.length,
+    });
     if (isLastQuestion) {
       // Release the browser playback copy as soon as the last answer is saved.
       recorder.reset();

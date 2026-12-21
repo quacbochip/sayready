@@ -113,6 +113,7 @@ export function ReportView({
 
   const handleShare = async () => {
     setShareStatus(null);
+    captureEvent("report_shared", { mode });
     const shareText = t("report.shareText", {
       band: formatBand(report.overall),
       level: levelLabelForBand(report.overall, lang),
@@ -150,12 +151,18 @@ export function ReportView({
     }
   };
 
+  const handlePrintClick = () => {
+    captureEvent("report_printed", { mode });
+    handlePrint();
+  };
+
   return (
     <DictionaryProvider>
     <div className="min-h-screen bg-paper">
       <main className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <ReportTopActions
-          onPrint={handlePrint}
+          mode={mode}
+          onPrint={handlePrintClick}
           onShare={() => void handleShare()}
           shareStatus={shareStatus}
         />
@@ -214,7 +221,7 @@ export function ReportView({
             </a>
           </p>
         </div>
-        <ReportBottomCta />
+        <ReportBottomCta mode={mode} />
       </main>
     </div>
     </DictionaryProvider>

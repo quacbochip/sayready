@@ -1,13 +1,17 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 
+import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
+import type { TestMode } from "@/lib/questions";
 
 /**
  * Shows the closing call to action under the report.
  */
-export function ReportBottomCta(): ReactElement {
+export function ReportBottomCta({ mode }: { mode: TestMode }): ReactElement {
   const { t } = useI18n();
   return (
     <section className="no-print mt-10 overflow-hidden rounded-[2rem] bg-cream p-7 ring-1 ring-line sm:p-9">
@@ -26,6 +30,9 @@ export function ReportBottomCta(): ReactElement {
         <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
           <Link
             href="/test"
+            onClick={() =>
+              captureEvent("report_retake_clicked", { mode, place: "bottom" })
+            }
             className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
           >
             <RotateCcw size={15} aria-hidden />
