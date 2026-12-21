@@ -40,6 +40,24 @@ export function HomeFooter(): ReactElement {
             <Link href="/guides" className="transition-colors hover:text-ink">
               {t("footer.guides")}
             </Link>
+            <Link
+              href="/guides/part-1"
+              className="transition-colors hover:text-ink"
+            >
+              {t("footer.part1")}
+            </Link>
+            <Link
+              href="/guides/part-2"
+              className="transition-colors hover:text-ink"
+            >
+              {t("footer.part2")}
+            </Link>
+            <Link
+              href="/guides/part-3"
+              className="transition-colors hover:text-ink"
+            >
+              {t("footer.part3")}
+            </Link>
             <Link href="/about" className="transition-colors hover:text-ink">
               {t("footer.about")}
             </Link>

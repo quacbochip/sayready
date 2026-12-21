@@ -5,6 +5,9 @@ import { SITE_URL } from "@/lib/site";
 /** Vietnamese guide pages: metadata, ordering and helpers. */
 
 export type GuideSlug =
+  | "part-1"
+  | "part-2"
+  | "part-3"
   | "ielts-speaking-part-1"
   | "ielts-speaking-part-2"
   | "ielts-speaking-part-3"
@@ -28,6 +31,38 @@ export interface Guide {
 }
 
 const GUIDES: readonly Guide[] = [
+  {
+    slug: "part-1",
+    label: "Part 1 · bản nhanh",
+    heading: "IELTS Speaking Part 1: cấu trúc, thời gian và 3 câu mẫu",
+    metaTitle:
+      "IELTS Speaking Part 1: cấu trúc, thời gian, câu hỏi mẫu và lỗi thường gặp",
+    description:
+      "Tóm tắt IELTS Speaking Part 1: cấu trúc, thời gian, cách trả lời, 3 câu hỏi mẫu kèm câu trả lời và lỗi người Việt hay mắc. Luyện nhanh 4 phút ngay trên SayThi.",
+    updated: "2026-12-21",
+    readMinutes: 4,
+  },
+  {
+    slug: "part-2",
+    label: "Part 2 · bản nhanh",
+    heading: "IELTS Speaking Part 2: cue card, 1 phút chuẩn bị và 3 đề mẫu",
+    metaTitle: "IELTS Speaking Part 2: cue card, thời gian, đề mẫu và lỗi thường gặp",
+    description:
+      "Tóm tắt IELTS Speaking Part 2: cấu trúc cue card, 1 phút chuẩn bị, cách nói đủ 1–2 phút, 3 đề mẫu kèm câu trả lời và lỗi người Việt hay mắc.",
+    updated: "2026-12-21",
+    readMinutes: 5,
+  },
+  {
+    slug: "part-3",
+    label: "Part 3 · bản nhanh",
+    heading: "IELTS Speaking Part 3: cấu trúc, cách phát triển ý và 3 câu mẫu",
+    metaTitle:
+      "IELTS Speaking Part 3: cấu trúc, cách trả lời thảo luận, câu mẫu và lỗi thường gặp",
+    description:
+      "Tóm tắt IELTS Speaking Part 3: cấu trúc, thời gian, khung phát triển ý, 3 câu hỏi thảo luận mẫu kèm câu trả lời và lỗi người Việt hay mắc.",
+    updated: "2026-12-21",
+    readMinutes: 4,
+  },
   {
     slug: "ielts-speaking-part-1",
     label: "IELTS Speaking Part 1",

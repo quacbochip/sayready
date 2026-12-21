@@ -19,6 +19,9 @@ export const CORE_MESSAGES: [string, string, string][] = [
   // Footer
   ["footer.tagline", "A calmer way to practise English speaking tests. Speak, get a score, and know what to fix next.", "Cách luyện nói tiếng Anh nhẹ nhàng hơn. Nói, nhận điểm, và biết cần sửa gì tiếp theo."],
   ["footer.guides", "Guides", "Hướng dẫn"],
+  ["footer.part1", "Part 1 guide", "Hướng dẫn Part 1"],
+  ["footer.part2", "Part 2 guide", "Hướng dẫn Part 2"],
+  ["footer.part3", "Part 3 guide", "Hướng dẫn Part 3"],
   ["footer.about", "About", "Giới thiệu"],
   ["footer.privacy", "Privacy Policy", "Chính sách quyền riêng tư"],
   ["footer.terms", "Terms of Use", "Điều khoản sử dụng"],

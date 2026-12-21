@@ -11,13 +11,19 @@ import { buildGuideJsonLd, serializeJsonLd } from "@/lib/structured-data";
 interface GuidePageProps {
   guide: Guide;
   children: ReactNode;
+  /** Shows both the quick-practice and the full-mock buttons in the call-to-action box. */
+  quickCta?: boolean;
 }
 
 const PROSE_CLASSES =
   "mt-9 space-y-8 text-[15px] leading-relaxed text-ink/80 [&_a]:font-semibold [&_a]:text-accent [&_a]:underline-offset-4 hover:[&_a]:underline [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-ink [&_h3]:font-semibold [&_h3]:text-ink [&_li]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5";
 
 /** Layout for a Vietnamese guide page: header, article column, related guides and footer. */
-export function GuidePage({ guide, children }: GuidePageProps): ReactElement {
+export function GuidePage({
+  guide,
+  children,
+  quickCta = false,
+}: GuidePageProps): ReactElement {
   const related = GUIDES_LIST.filter((item) => item.slug !== guide.slug);
 
   return (
@@ -66,13 +72,31 @@ export function GuidePage({ guide, children }: GuidePageProps): ReactElement {
               nói hoặc gõ chữ, rồi nhận điểm ước lượng và góp ý cụ thể. Miễn
               phí, không cần tài khoản.
             </p>
-            <Link
-              href="/test"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
-            >
-              Bắt đầu thi thử
-              <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
-            </Link>
+            {quickCta ? (
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/test?mode=quick"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
+                >
+                  Luyện nhanh 4 phút
+                  <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
+                </Link>
+                <Link
+                  href="/test"
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-ink/80 ring-1 ring-line transition-colors hover:bg-cream hover:text-ink"
+                >
+                  Thi thử đầy đủ
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href="/test"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
+              >
+                Bắt đầu thi thử
+                <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
+              </Link>
+            )}
           </aside>
 
           <section className="mt-12" aria-labelledby="related-guides">
