@@ -15,6 +15,8 @@ import { TestProgress } from "./TestProgress";
 
 export interface TestRunningProps extends AnswerAreaProps {
   mode: TestMode;
+  /** True when the candidate answers in typing mode, so timing labels say untimed. */
+  untimed?: boolean;
   testTitle?: string;
   questions: Question[];
   currentIndex: number;
@@ -29,6 +31,7 @@ interface WakeLockLike {
 /** Active test screen with progress, question card, and answer area. */
 export function TestRunning({
   mode,
+  untimed = false,
   testTitle,
   questions,
   question,
@@ -150,6 +153,7 @@ export function TestRunning({
           <div>
             <QuestionCard
               question={question}
+              untimed={untimed}
               notes={notes}
               showNotes={showNotes}
               questionVisible={questionVisible}

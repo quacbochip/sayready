@@ -6,6 +6,8 @@ import type { TestMode } from "@/lib/questions";
 import { formatBand, formatTime } from "@/lib/report-utils";
 import type { Report } from "@/lib/types";
 
+import { CRITERION_NAMES } from "./CriteriaBreakdownSection";
+
 /** Props for the overall band overview card. */
 export interface ScoreOverviewCardProps {
   report: Report;
@@ -21,6 +23,8 @@ export function ScoreOverviewCard({
 }: ScoreOverviewCardProps): ReactElement {
   const { lang, t } = useI18n();
   const count = report.questions?.length ?? (mode === "quick" ? 3 : 7);
+  const missing = report.criteria.filter((criterion) => criterion.band === null);
+  const assessedCount = report.criteria.length - missing.length;
   return (
     <div className="print-card relative overflow-hidden rounded-[2.25rem] bg-ink p-7 text-paper sm:p-8">
       <div
@@ -57,6 +61,16 @@ export function ScoreOverviewCard({
               mode === "quick" ? t("report.sample") : t("report.mock"),
           })}
         </p>
+        {missing.length > 0 ? (
+          <p className="mt-2 text-xs leading-relaxed text-paper/55">
+            {t("report.bandMathPartial", {
+              count: assessedCount,
+              missing: missing
+                .map((criterion) => CRITERION_NAMES[criterion.key][lang])
+                .join(", "),
+            })}
+          </p>
+        ) : null}
 
         <div className="mt-auto pt-8">
           <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-paper/45">

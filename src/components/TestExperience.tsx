@@ -514,6 +514,7 @@ export function TestExperience() {
   return (
     <TestRunning
       mode={mode}
+      untimed={inputMode === "typed"}
       testTitle={activeTest?.title}
       questions={activeQuestions}
       question={question}

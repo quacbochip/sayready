@@ -22,6 +22,15 @@ import type {
 
 import { asString, isRecord, limitText } from "./guards";
 
+/** Exact placeholder values that some AI replies use in place of real text. */
+const PLACEHOLDER_TEXT_PATTERN = /^(?:n\/?a|not applicable|không áp dụng|none|—|-)$/i;
+
+/** Reads a short AI text field and drops bare placeholder text such as "N/A". */
+function cleanText(value: unknown, max: number): string {
+  const text = limitText(asString(value), max);
+  return PLACEHOLDER_TEXT_PATTERN.test(text.trim()) ? "" : text;
+}
+
 function localCriterion(local: Report, key: CriterionKey): CriterionResult {
   const found = local.criteria.find((criterion) => criterion.key === key);
   if (found) return found;
@@ -69,8 +78,8 @@ function normalizeCriteria(
       key: criterion.key,
       label: criterion.label,
       band,
-      summary: limitText(asString(found.summary) || fallback.summary, 400),
-      tip: limitText(asString(found.tip) || fallback.tip, 400),
+      summary: cleanText(found.summary, 400) || fallback.summary,
+      tip: cleanText(found.tip, 400) || fallback.tip,
     };
   });
 }
@@ -81,7 +90,7 @@ function normalizeStrengths(
 ): string[] {
   const strengths: string[] = [];
   for (const item of rawStrengths) {
-    const text = limitText(asString(item), 300);
+    const text = cleanText(item, 300);
     if (text && !strengths.includes(text)) strengths.push(text);
     if (strengths.length === 4) break;
   }
@@ -116,9 +125,9 @@ function normalizeTips(
 
   for (const item of rawTips) {
     if (!isRecord(item)) continue;
-    const title = limitText(asString(item.title), 80);
-    const detail = limitText(asString(item.detail), 500);
-    const drill = limitText(asString(item.drill), 400);
+    const title = cleanText(item.title, 80);
+    const detail = cleanText(item.detail, 500);
+    const drill = cleanText(item.drill, 400);
     if (!title || !detail || !drill) continue;
     const key = title.toLowerCase();
     if (seenTitles.has(key)) continue;
@@ -160,8 +169,8 @@ function normalizeHighlights(
     if (chosen.length >= 3) break;
     if (!isRecord(item)) continue;
     const said = asString(item.said);
-    const better = limitText(asString(item.better), 80);
-    const gloss = limitText(asString(item.gloss), 80);
+    const better = cleanText(item.better, 80);
+    const gloss = cleanText(item.gloss, 80);
     if (!said || !better) continue;
     const start = lower.indexOf(said.toLowerCase());
     if (start === -1) continue;
@@ -195,9 +204,9 @@ function normalizePronunciation(
 ): PronunciationNote | undefined {
   if (answer.source !== "voice") return undefined;
   if (!isRecord(raw)) return fallback;
-  const word = limitText(asString(raw.word), 40);
-  const sound = limitText(asString(raw.sound), 24);
-  const note = limitText(asString(raw.note), 300);
+  const word = cleanText(raw.word, 40);
+  const sound = cleanText(raw.sound, 24);
+  const note = cleanText(raw.note, 300);
   if (!word || !sound || !note) return fallback;
   return { word, sound, note, estimated: true };
 }
@@ -227,8 +236,8 @@ function normalizeAnswerFeedback(
       typeof found.band === "number" && Number.isFinite(found.band)
         ? Math.max(0.5, roundHalf(found.band))
         : fallback.band;
-    const note = limitText(asString(found.note) || fallback.note, 400);
-    const upgrade = limitText(asString(found.upgrade), 300);
+    const note = cleanText(found.note, 400) || fallback.note;
+    const upgrade = cleanText(found.upgrade, 300);
     const highlights = normalizeHighlights(
       found.highlights,
       answer.transcript,
@@ -239,7 +248,7 @@ function normalizeAnswerFeedback(
       answer,
       fallback.pronunciation,
     );
-    const rawDrill = limitText(asString(found.drill), 240);
+    const rawDrill = cleanText(found.drill, 240);
     const drill =
       answer.source === "voice"
         ? rawDrill && !PLACEHOLDER_DRILL_PATTERN.test(rawDrill)
@@ -303,12 +312,8 @@ export function normalizeAiReport(
     overall,
     cefr: cefrForBand(overall),
     levelLabel: bandDescriptor(overall),
-    headline:
-      limitText(asString(raw.headline) || local.headline, 120) ||
-      local.headline,
-    summary:
-      limitText(asString(raw.summary) || local.summary, 1200) ||
-      local.summary,
+    headline: cleanText(raw.headline, 120) || local.headline,
+    summary: cleanText(raw.summary, 1200) || local.summary,
     criteria,
     strengths,
     tips,

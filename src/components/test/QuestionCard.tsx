@@ -16,6 +16,8 @@ import { normalizeLevel } from "@/lib/tests/schema";
 
 export interface QuestionCardProps {
   question: Question;
+  /** True in typing mode: show the untimed label instead of the speaking timer. */
+  untimed?: boolean;
   notes: string;
   showNotes: boolean;
   questionVisible: boolean;
@@ -31,6 +33,7 @@ const CARD_BTN =
 /** Question or Part 2 cue card. Hidden by default; the examiner reads it aloud. */
 export function QuestionCard({
   question,
+  untimed = false,
   notes,
   showNotes,
   questionVisible,
@@ -40,8 +43,9 @@ export function QuestionCard({
   onSpeak,
 }: QuestionCardProps) {
   const { t } = useI18n();
-  const timing =
-    question.part === 2
+  const timing = untimed
+    ? t("typed.untimed")
+    : question.part === 2
       ? t("run.timingPart2")
       : t("run.timingNormal", { seconds: question.answerSeconds });
   const topicLabel =

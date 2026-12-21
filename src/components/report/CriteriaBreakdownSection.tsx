@@ -23,7 +23,7 @@ const CRITERION_ICONS = {
   pronunciation: AudioLines,
 } satisfies Record<CriterionKey, typeof MessagesSquare>;
 
-const CRITERION_NAMES: Record<CriterionKey, { en: string; vi: string }> = {
+export const CRITERION_NAMES: Record<CriterionKey, { en: string; vi: string }> = {
   fluency: { en: "fluency", vi: "độ trôi chảy" },
   vocabulary: { en: "vocabulary", vi: "từ vựng" },
   grammar: { en: "grammar", vi: "ngữ pháp" },

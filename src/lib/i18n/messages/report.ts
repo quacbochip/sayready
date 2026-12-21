@@ -18,6 +18,7 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["report.retakeTop", "Retake test", "Thi lại"],
   ["report.overallLabel", "Estimated overall band", "Điểm tổng ước lượng"],
   ["report.estimatedFrom", "{count}-question {mode} · estimated from your answers", "{count} câu · {mode} · ước lượng từ câu trả lời của bạn"],
+  ["report.bandMathPartial", "Overall band is the average of the {count} scored criteria ({missing} not assessed on typed answers).", "Điểm tổng được tính từ {count} tiêu chí đã chấm ({missing} chưa được chấm vì bạn trả lời bằng chữ)."],
   ["report.sample", "sample", "bài mẫu"],
   ["report.mock", "mock test", "bài thi thử"],
   ["report.words", "Words", "Số từ"],
