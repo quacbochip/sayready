@@ -130,5 +130,6 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["error.loadTests", "We could not load the tests. Please try again.", "Không tải được danh sách bộ đề. Vui lòng thử lại."],
   ["error.saveReport", "Your report could not be saved in this browser. Check that site storage is enabled, then try again.", "Không lưu được báo cáo trong trình duyệt này. Hãy kiểm tra bộ nhớ trang web đang bật, rồi thử lại."],
   ["error.scoreGeneric", "We could not score your test. Please try again.", "Không chấm được bài thi. Vui lòng thử lại."],
+  ["error.botCheck", "We could not confirm you are a person. Reload the page and try again.", "Không xác nhận được bạn là người thật. Hãy tải lại trang và thử lại."],
   ["error.dailyLimit", "You have reached today's limit of {limit} scored tests. Please try again tomorrow.", "Bạn đã dùng hết lượt chấm điểm hôm nay ({limit} bài). Vui lòng thử lại vào ngày mai."],
 ];

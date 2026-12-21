@@ -5,6 +5,7 @@ import { Mail } from "lucide-react";
 
 import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
+import { turnstileHeaders } from "@/lib/turnstile/client";
 import type { Report } from "@/lib/types";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -27,9 +28,10 @@ export function EmailReportCard({ report }: { report: Report }) {
     setStatus("sending");
     setErrorMessage("");
     try {
+      const bot = await turnstileHeaders("email_report");
       const response = await fetch("/api/email-report", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...bot },
         body: JSON.stringify({ email: clean, lang, report }),
       });
       if (response.ok) {
@@ -39,6 +41,8 @@ export function EmailReportCard({ report }: { report: Report }) {
       }
       if (response.status === 503) {
         setErrorMessage(t("report.emailUnavailable"));
+      } else if (response.status === 403) {
+        setErrorMessage(t("error.botCheck"));
       } else {
         let message = "";
         try {

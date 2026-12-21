@@ -80,6 +80,7 @@ cp .env.example .env.local
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
 | `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
 | `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one Baseten scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Cloudflare Turnstile bot protection for `POST /api/assess`, `/api/transcribe`, `/api/contact` and `/api/email-report`. Both keys are needed. When blank, protection is off. Get keys at <https://dash.cloudflare.com/> → Turnstile → Add widget. Set the widget hostnames to your site domain(s). |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `test_started`, `test_completed`, `report_emailed`, `sign_in_clicked`, `word_clicked` and `word_saved`). Without a token, nothing is sent. |
@@ -146,6 +147,8 @@ The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJE
 - `GET /api/tests` — returns the active tests for the test page.
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `202` with `{ jobId, status: "queued" }`.
+
+When Cloudflare Turnstile is configured, the POST routes above require a valid turnstile token in the `x-turnstile-token` header. A missing or rejected token returns `403` with `code: "bot_check_failed"`. The browser gets the token with a hidden Turnstile widget. A Cloudflare outage lets requests through, so real users are not blocked.
 - `GET /api/assess?jobId=...` — returns `{ status, position, waiting }` while the job waits or runs, or `{ status: "done", report }` when ready.
 - `GET /api/admin/attempts?limit=50` — admin only. Returns recent saved tests (questions, text answers and report) from `sayready_attempts`, newest first. Max 200.
 - `POST /api/contact` — JSON `{ name, email, message, lang }` from the `/contact` page. Sends the message through Resend to `saythi@vizy-ai.com` with the sender as reply-to. Limit: 5 messages per IP per day. Needs `RESEND_API_KEY` and a verified sender domain.

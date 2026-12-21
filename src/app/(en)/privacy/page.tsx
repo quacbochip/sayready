@@ -118,6 +118,17 @@ export default function PrivacyPage() {
       </section>
 
       <section>
+        <h2>Bot protection</h2>
+        <p>
+          When enabled, we use Cloudflare Turnstile to check that requests come
+          from a person and not an automated script. Turnstile may collect
+          browser and network signals, such as your IP address and browser
+          type, to make that check. It runs when you submit a test, send a
+          recording for transcription, use the contact form or email a report.
+        </p>
+      </section>
+
+      <section>
         <h2>Scoring</h2>
         <p>
           When AI scoring is on, your transcripts and delivery signals are sent
@@ -161,8 +172,9 @@ export default function PrivacyPage() {
           service providers named above (hosting on Render, database on
           Supabase, speech recognition on Deepgram, AI scoring on Groq, Google
           Gemini and Baseten, sign-in on Clerk, analytics on PostHog, error monitoring on
-          Sentry and email delivery on Resend, when each is enabled) to run the
-          app, or when the law requires it.
+          Sentry, email delivery on Resend and bot protection on Cloudflare
+          Turnstile, when each is enabled) to run the app, or when the law
+          requires it.
         </p>
       </section>
 

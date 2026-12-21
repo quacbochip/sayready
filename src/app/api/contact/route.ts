@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isEmailConfigured, sendContactEmail } from "@/lib/email";
 import { captureServerError } from "@/lib/observability";
 import { clientIdentifier, consumeLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DAILY_CONTACT_LIMIT = 5;
@@ -11,6 +12,13 @@ const MAX_MESSAGE = 5000;
 
 /** Handles POST /api/contact and sends the message to the SayThi inbox. */
 export async function POST(request: Request): Promise<NextResponse> {
+  const bot = await verifyTurnstile(request);
+  if (!bot.ok) {
+    return NextResponse.json(
+      { error: "Bot check failed. Please reload the page and try again.", code: "bot_check_failed" },
+      { status: 403 },
+    );
+  }
   if (!isEmailConfigured()) {
     return NextResponse.json(
       { error: "Contact form is not set up yet.", code: "email_unavailable" },

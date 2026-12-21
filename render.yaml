@@ -26,6 +26,10 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       # Optional. Leave blank to hide sign-in, analytics, error reports and email.
       - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
         sync: false

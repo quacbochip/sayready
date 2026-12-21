@@ -1,4 +1,5 @@
 import { audioExtensionForMimeType } from "./audio";
+import { turnstileHeaders } from "./turnstile/client";
 
 const MIN_BLOB_BYTES = 1000;
 const REQUEST_TIMEOUT_MS = 45_000;
@@ -34,8 +35,10 @@ export async function transcribeWithServer(
       `answer.${audioExtensionForMimeType(mimeType)}`,
     );
     form.append("durationSec", String(durationSec));
+    const headers = await turnstileHeaders("transcribe");
     const response = await fetch("/api/transcribe", {
       method: "POST",
+      headers,
       body: form,
       signal: controller.signal,
     });

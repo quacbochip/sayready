@@ -11,6 +11,7 @@ import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
 import { captureEvent } from "@/lib/analytics";
 import { saveStoredReport } from "@/lib/report-store";
+import { turnstileHeaders } from "@/lib/turnstile/client";
 import type { AnswerRecord, Report } from "@/lib/types";
 
 import { gradingErrorMessage } from "./test/assessment-error";
@@ -250,10 +251,11 @@ export function TestExperience() {
     window.scrollTo(0, 0);
 
     try {
+      const bot = await turnstileHeaders("assess");
       const [response] = await Promise.all([
         fetch("/api/assess", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...bot },
           body: JSON.stringify({
             mode,
             testId: activeTest.id,
@@ -272,6 +274,9 @@ export function TestExperience() {
       }
       if (response.status === 429) {
         throw new Error(t("grading.dailyLimit"));
+      }
+      if (response.status === 403) {
+        throw new Error(t("error.botCheck"));
       }
       if (response.status === 503 && data?.error === "queue_full") {
         throw new Error(t("grading.queueFull"));

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isEmailConfigured, sendReportEmail } from "@/lib/email";
 import { captureServerError } from "@/lib/observability";
 import { clientIdentifier, consumeLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile/server";
 import type { Report } from "@/lib/types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,6 +51,13 @@ function isReport(value: unknown): value is Report {
 
 /** Handles POST /api/email-report and sends the report to the given address. */
 export async function POST(request: Request): Promise<NextResponse> {
+  const bot = await verifyTurnstile(request);
+  if (!bot.ok) {
+    return NextResponse.json(
+      { error: "Bot check failed. Please reload the page and try again.", code: "bot_check_failed" },
+      { status: 403 },
+    );
+  }
   if (!isEmailConfigured()) {
     return NextResponse.json(
       { error: "Email delivery is not set up yet.", code: "email_unavailable" },

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { turnstileHeaders } from "@/lib/turnstile/client";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -40,9 +41,10 @@ export function ContactForm() {
     setStatus("sending");
     setErrorMessage("");
     try {
+      const bot = await turnstileHeaders("contact");
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...bot },
         body: JSON.stringify({
           name: cleanName,
           email: cleanEmail,
@@ -60,7 +62,8 @@ export function ContactForm() {
       let messageText = "";
       try {
         const data = (await response.json()) as { code?: string };
-        if (data.code === "rate_limited") messageText = t("contact.tooMany");
+        if (data.code === "bot_check_failed") messageText = t("error.botCheck");
+        else if (data.code === "rate_limited") messageText = t("contact.tooMany");
         else if (data.code === "email_unavailable") messageText = t("report.emailUnavailable");
         else if (data.code === "name_invalid") messageText = t("contact.nameRequired");
         else if (data.code === "email_invalid") messageText = t("report.emailInvalid");

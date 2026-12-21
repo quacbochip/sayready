@@ -10,6 +10,7 @@ import {
   consumeLimit,
   dailyAssessLimit,
 } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile/server";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -18,6 +19,14 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * GET /api/assess?jobId=... returns the job state and the report when ready.
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const bot = await verifyTurnstile(request);
+  if (!bot.ok) {
+    return NextResponse.json(
+      { error: "Bot check failed. Please reload the page and try again.", code: "bot_check_failed" },
+      { status: 403, headers: NO_STORE },
+    );
+  }
+
   const limit = dailyAssessLimit();
   const usage = await consumeLimit(
     "assess-daily",
