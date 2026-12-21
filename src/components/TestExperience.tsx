@@ -228,11 +228,10 @@ export function TestExperience() {
     setInputMode(startMode);
     resetQuestionState(questions[0], startMode);
     setStage("running");
-    captureEvent("test_started", {
-      mode: selectedMode,
-      testId: test.id,
-      questionCount: questions.length,
-    });
+    captureEvent(
+      selectedMode === "quick" ? "quick_started" : "mock_started",
+      { mode: selectedMode },
+    );
     window.scrollTo(0, 0);
   };
 
@@ -364,12 +363,7 @@ export function TestExperience() {
       if (!saved) {
         throw new Error(t("error.saveReport"));
       }
-      captureEvent("test_completed", {
-        mode,
-        source: report.source,
-        overall: report.overall,
-        questionCount: finalAnswers.length,
-      });
+      captureEvent("mock_completed", { mode });
       router.push("/report");
     } catch (error) {
       setGradingError(gradingErrorMessage(error, t));

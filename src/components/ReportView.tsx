@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import Link from "next/link";
 
 import { useReportPrint } from "@/hooks/useReportPrint";
+import { captureEvent } from "@/lib/analytics";
 import { formatDateLang, levelLabelForBand } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { CONTACT_EMAIL } from "@/lib/legal";
@@ -56,6 +57,11 @@ export function ReportView({
   const { lang, t } = useI18n();
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const mode: TestMode = report.mode === "quick" ? "quick" : "full";
+
+  useEffect(() => {
+    captureEvent("report_viewed", { mode });
+  }, [mode]);
+
   const lowestAssessedKey = report.criteria
     .filter(
       (criterion): criterion is CriterionResult & { band: number } =>
