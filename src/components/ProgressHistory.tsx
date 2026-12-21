@@ -240,7 +240,7 @@ export function ProgressHistory() {
                   </span>
                 </p>
                 <p className="mt-1 text-sm text-muted">
-                  {criterionStats.filter((item) => item.average !== null).length > 1
+                  {rows.length > 1
                     ? t("progress.weakestBody", {
                         count: rows.length,
                         latest: formatBand(weakest.latest),
@@ -344,7 +344,9 @@ export function ProgressHistory() {
                 {t("progress.tests")}
               </h2>
               <p className="text-sm text-muted">
-                {t("progress.testsCount", { count: rows.length })}
+                {rows.length === 1
+                  ? t("progress.testsCountOne")
+                  : t("progress.testsCount", { count: rows.length })}
               </p>
             </div>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">

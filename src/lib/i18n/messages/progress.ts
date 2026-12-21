@@ -19,6 +19,7 @@ export const PROGRESS_MESSAGES: [string, string, string][] = [
   ["progress.trendSubtitle", "Each line is one criterion. Older tests are on the left, newer tests on the right.", "Mỗi đường là một tiêu chí. Bài cũ ở bên trái, bài mới ở bên phải."],
   ["progress.tests", "Saved tests", "Các bài đã lưu"],
   ["progress.testsCount", "{count} tests", "{count} bài"],
+  ["progress.testsCountOne", "1 test", "1 bài"],
   ["progress.overall", "Overall", "Điểm tổng"],
   ["progress.notScored", "Not scored", "Chưa chấm"],
   ["progress.noChange", "No change", "Không đổi"],
