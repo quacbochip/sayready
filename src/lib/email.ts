@@ -175,3 +175,63 @@ export async function sendReportEmail({
     return { ok: false, code: "email_send_failed" };
   }
 }
+
+/** Inbox that receives messages from the contact form. */
+export const CONTACT_INBOX = "saythi@vizy-ai.com";
+
+/** Sends one contact form message to the SayThi inbox through Resend. */
+export async function sendContactEmail({
+  name,
+  email,
+  message,
+  lang,
+}: {
+  name: string;
+  email: string;
+  message: string;
+  lang: "vi" | "en";
+}): Promise<
+  { ok: true; id: string | null } | { ok: false; code: EmailFailureCode }
+> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return { ok: false, code: "email_key_invalid" };
+
+  const sender =
+    process.env.RESEND_FROM?.trim() || "SayThi <onboarding@resend.dev>";
+  const senderDomain = sender.match(/@([^>\s]+)/)?.[1] ?? "unknown";
+  const resend = new Resend(apiKey);
+  const subject = `SayThi contact form — ${name}`;
+  const text = [
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Page language: ${lang}`,
+    "",
+    message,
+  ].join("\n");
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2933;max-width:640px"><p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Page language:</strong> ${escapeHtml(lang)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p></div>`;
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: sender,
+      to: [CONTACT_INBOX],
+      replyTo: email,
+      subject,
+      text,
+      html,
+    });
+    if (error) {
+      console.error(
+        `Resend contact email failed: ${error.message} (name=${error.name}, status=${error.statusCode ?? "none"}, from=${sender})`,
+      );
+      await logResendDomains(resend, senderDomain);
+      return { ok: false, code: failureCodeFor(error.message) };
+    }
+    return { ok: true, id: data?.id ?? null };
+  } catch (error) {
+    console.error(
+      "Resend contact email threw:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+    return { ok: false, code: "email_send_failed" };
+  }
+}

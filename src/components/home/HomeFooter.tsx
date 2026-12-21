@@ -46,9 +46,9 @@ export function HomeFooter(): ReactElement {
             <Link href="/terms" className="transition-colors hover:text-ink">
               {t("footer.terms")}
             </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-ink">
+            <Link href="/contact" className="transition-colors hover:text-ink">
               {t("footer.contact")}
-            </a>
+            </Link>
             <Link href="/test" className="transition-colors hover:text-ink">
               {t("nav.startTestLong")}
             </Link>

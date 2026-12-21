@@ -134,6 +134,7 @@ The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJE
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `202` with `{ jobId, status: "queued" }`.
 - `GET /api/assess?jobId=...` — returns `{ status, position, waiting }` while the job waits or runs, or `{ status: "done", report }` when ready.
+- `POST /api/contact` — JSON `{ name, email, message, lang }` from the `/contact` page. Sends the message through Resend to `saythi@vizy-ai.com` with the sender as reply-to. Limit: 5 messages per IP per day. Needs `RESEND_API_KEY` and a verified sender domain.
 - `POST /api/email-report` — JSON `{ email, lang, report }`. Sends the report through Resend. Limit: 5 emails per IP per day. On a 502, `code` is one of `email_sender_domain_unverified`, `email_recipient_not_allowed`, `email_key_invalid` or `email_send_failed`; the Render log also lists the Resend domains and their status.
 - `/api/admin/*` — admin login, logout, test create/update/delete and JSON import. All need the admin cookie.
 
