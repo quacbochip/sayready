@@ -17,6 +17,7 @@ interface AssessmentJob {
   startedAt?: number;
   finishedAt?: number;
   request?: AssessmentRequest;
+  clientId?: string | null;
   report?: Report;
   error?: string;
 }
@@ -94,6 +95,7 @@ function pump(): void {
     job.status = "running";
     job.startedAt = Date.now();
     const request = job.request;
+    const clientId = job.clientId ?? null;
     job.request = undefined;
     state.running += 1;
 
@@ -114,7 +116,7 @@ function pump(): void {
       .then(async (report) => {
         job.report = report;
         job.status = "done";
-        await saveAttempt(request, report);
+        await saveAttempt(request, report, clientId);
       })
       .catch(async (error: unknown) => {
         job.status = "error";
@@ -123,7 +125,7 @@ function pump(): void {
           "Assessment job failed.",
           error instanceof Error ? error.name : "UnknownError",
         );
-        await saveAttempt(request, null);
+        await saveAttempt(request, null, clientId);
       })
       .finally(() => {
         job.finishedAt = Date.now();
@@ -141,6 +143,7 @@ function pump(): void {
  */
 export function enqueueAssessment(
   request: AssessmentRequest,
+  clientId?: string | null,
 ): { jobId: string } | null {
   const state = queueState();
   prune(state);
@@ -151,6 +154,7 @@ export function enqueueAssessment(
     status: "queued",
     createdAt: Date.now(),
     request,
+    clientId: clientId ?? null,
   });
   state.waiting.push(id);
   pump();

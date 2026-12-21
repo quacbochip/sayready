@@ -14,6 +14,7 @@ const PUBLIC_PAGE_SOURCES = [
   "/",
   "/test",
   "/report",
+  "/progress",
   "/about",
   "/privacy",
   "/terms",

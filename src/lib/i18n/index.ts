@@ -2,10 +2,17 @@ import { CORE_MESSAGES } from "./messages/core";
 import { TEST_MESSAGES } from "./messages/test";
 import { REPORT_MESSAGES } from "./messages/report";
 import { LEGAL_MESSAGES } from "./messages/legal";
+import { PROGRESS_MESSAGES } from "./messages/progress";
 
 export type Lang = "vi" | "en";
 
-const ALL = [...CORE_MESSAGES, ...TEST_MESSAGES, ...REPORT_MESSAGES, ...LEGAL_MESSAGES];
+const ALL = [
+  ...CORE_MESSAGES,
+  ...TEST_MESSAGES,
+  ...REPORT_MESSAGES,
+  ...LEGAL_MESSAGES,
+  ...PROGRESS_MESSAGES,
+];
 const EN: Record<string, string> = {};
 const VI: Record<string, string> = {};
 for (const [key, en, vi] of ALL) {

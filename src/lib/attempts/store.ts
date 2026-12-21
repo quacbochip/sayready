@@ -2,7 +2,26 @@ import "server-only";
 
 import type { AssessmentRequest } from "@/lib/assessment/validation";
 import { getPool, hasDatabase } from "@/lib/db";
-import type { Report } from "@/lib/types";
+import type { CriterionKey, Report } from "@/lib/types";
+
+const CRITERION_KEYS: CriterionKey[] = [
+  "fluency",
+  "vocabulary",
+  "grammar",
+  "pronunciation",
+];
+
+/** One scored test summary for the candidate's own history page. */
+export interface ClientAttemptSummary {
+  id: string;
+  reportId: string | null;
+  createdAt: string;
+  mode: string;
+  testTitle: string;
+  overall: number | null;
+  reportSource: string | null;
+  criteria: Partial<Record<CriterionKey, number | null>>;
+}
 
 /** One submitted test as stored for admin review. Text only: no audio. */
 export interface SavedAttempt {
@@ -41,6 +60,7 @@ async function ensureSchema(): Promise<void> {
         CREATE TABLE IF NOT EXISTS sayready_attempts (
           id bigserial PRIMARY KEY,
           created_at timestamptz NOT NULL DEFAULT now(),
+          client_id text,
           mode text NOT NULL,
           test_id text NOT NULL,
           test_title text NOT NULL,
@@ -53,8 +73,17 @@ async function ensureSchema(): Promise<void> {
         )
       `);
       await getPool().query(`
+        ALTER TABLE sayready_attempts
+        ADD COLUMN IF NOT EXISTS client_id text
+      `);
+      await getPool().query(`
         CREATE INDEX IF NOT EXISTS sayready_attempts_created_at_idx
         ON sayready_attempts (created_at DESC)
+      `);
+      await getPool().query(`
+        CREATE INDEX IF NOT EXISTS sayready_attempts_client_idx
+        ON sayready_attempts (client_id, created_at DESC)
+        WHERE client_id IS NOT NULL
       `);
     })().catch((error) => {
       schemaReady = null;
@@ -72,6 +101,7 @@ async function ensureSchema(): Promise<void> {
 export async function saveAttempt(
   request: AssessmentRequest,
   report?: Report | null,
+  clientId?: string | null,
 ): Promise<void> {
   if (!hasDatabase()) return;
   try {
@@ -93,8 +123,8 @@ export async function saveAttempt(
     }));
     await getPool().query(
       `INSERT INTO sayready_attempts
-         (mode, test_id, test_title, lang, questions, answers, overall, report_source, report)
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, $9::jsonb)`,
+         (mode, test_id, test_title, lang, questions, answers, overall, report_source, report, client_id)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, $9::jsonb, $10)`,
       [
         request.mode,
         request.testId,
@@ -105,6 +135,7 @@ export async function saveAttempt(
         report ? report.overall : null,
         report ? report.source : null,
         report ? JSON.stringify(report) : null,
+        clientId ?? null,
       ],
     );
   } catch (error) {
@@ -152,5 +183,66 @@ export async function listAttempts(limit = 50): Promise<SavedAttempt[]> {
     overall: row.overall === null ? null : Number(row.overall),
     reportSource: row.report_source,
     report: row.report,
+  }));
+}
+
+function criteriaFromReport(value: unknown): Partial<Record<CriterionKey, number | null>> {
+  const criteria: Partial<Record<CriterionKey, number | null>> = {};
+  if (!Array.isArray(value)) return criteria;
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const entry = item as { key?: unknown; band?: unknown };
+    if (
+      typeof entry.key !== "string" ||
+      !CRITERION_KEYS.includes(entry.key as CriterionKey)
+    ) {
+      continue;
+    }
+    criteria[entry.key as CriterionKey] =
+      typeof entry.band === "number" && Number.isFinite(entry.band)
+        ? entry.band
+        : null;
+  }
+  return criteria;
+}
+
+/**
+ * Lists scored tests linked to one browser id, newest first.
+ * Returns only score data: no questions, no answers, no report text.
+ */
+export async function listClientAttempts(
+  clientId: string,
+  limit = 30,
+): Promise<ClientAttemptSummary[]> {
+  if (!hasDatabase() || !clientId) return [];
+  await ensureSchema();
+  const safeLimit = Math.min(100, Math.max(1, Math.round(limit)));
+  const result = await getPool().query<{
+    id: string;
+    report_id: string | null;
+    created_at: Date;
+    mode: string;
+    test_title: string;
+    overall: string | number | null;
+    report_source: string | null;
+    criteria: unknown;
+  }>(
+    `SELECT id, report->>'id' AS report_id, created_at, mode, test_title,
+            overall, report_source, report->'criteria' AS criteria
+     FROM sayready_attempts
+     WHERE client_id = $1 AND report IS NOT NULL
+     ORDER BY created_at DESC
+     LIMIT $2`,
+    [clientId, safeLimit],
+  );
+  return result.rows.map((row) => ({
+    id: String(row.id),
+    reportId: row.report_id,
+    createdAt: row.created_at.toISOString(),
+    mode: row.mode,
+    testTitle: row.test_title,
+    overall: row.overall === null ? null : Number(row.overall),
+    reportSource: row.report_source,
+    criteria: criteriaFromReport(row.criteria),
   }));
 }

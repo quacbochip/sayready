@@ -17,7 +17,7 @@ export function SiteHeader() {
         <Logo />
         <nav
           aria-label={t("nav.main")}
-          className="hidden items-center gap-7 text-sm font-medium text-muted md:flex"
+          className="hidden items-center gap-5 text-sm font-medium text-muted md:flex"
         >
           <Link href="/#how-it-works" className="transition-colors hover:text-ink">
             {t("nav.howItWorks")}
@@ -30,6 +30,9 @@ export function SiteHeader() {
           </Link>
           <Link href="/report" className="transition-colors hover:text-ink">
             {t("nav.myReport")}
+          </Link>
+          <Link href="/progress" className="transition-colors hover:text-ink">
+            {t("nav.progress")}
           </Link>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">

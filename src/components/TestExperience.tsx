@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useAnswerRecorder } from "@/hooks/useAnswerRecorder";
 import { notifyTimerEnd } from "@/lib/audio";
+import { clientIdHeaders } from "@/lib/client-id";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
@@ -252,10 +253,11 @@ export function TestExperience() {
 
     try {
       const bot = await turnstileHeaders("assess");
+      const client = clientIdHeaders();
       const [response] = await Promise.all([
         fetch("/api/assess", {
           method: "POST",
-          headers: { "Content-Type": "application/json", ...bot },
+          headers: { "Content-Type": "application/json", ...bot, ...client },
           body: JSON.stringify({
             mode,
             testId: activeTest.id,

@@ -40,7 +40,9 @@ export default function PrivacyPage() {
             <strong>Saved tests for review.</strong> When a test is scored, we
             save the test questions, your text answers, delivery signals and
             the report in our Supabase Postgres database. This helps us check
-            scoring quality. We do not save your voice recording or audio.
+            scoring quality. Your browser also sends a random ID so the
+            history page can show your own scores from this browser. We do not
+            save your voice recording or audio.
           </li>
           <li>
             <strong>Your report in your browser.</strong> Scores, feedback,

@@ -10,6 +10,7 @@ import {
   consumeLimit,
   dailyAssessLimit,
 } from "@/lib/rate-limit";
+import { isClientId } from "@/lib/client-id";
 import { verifyTurnstile } from "@/lib/turnstile/server";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -50,7 +51,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const job = enqueueAssessment(parsed.value);
+  const rawClientId = request.headers.get("x-saythi-client")?.trim().toLowerCase() ?? "";
+  const clientId = isClientId(rawClientId) ? rawClientId : null;
+  const job = enqueueAssessment(parsed.value, clientId);
   if (!job) {
     return NextResponse.json(
       { error: "queue_full" },
