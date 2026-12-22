@@ -1,6 +1,12 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 
+import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
+
+const EXAMPLE_QUESTION = "Do you prefer studying at home or at a library?";
+const EXAMPLE_GOOD_ANSWER =
+  "I usually study at home because my desk is quiet, and I can make tea whenever I need a short break. But when I have an important exam, I go to the library, since seeing other people work helps me stay focused.";
+
 export function Part1Content(): ReactElement {
   return (
     <>
@@ -74,18 +80,19 @@ export function Part1Content(): ReactElement {
             Ví dụ
           </p>
           <p className="mt-2">
-            <strong>Câu hỏi:</strong> Do you prefer studying at home or at a
-            library?
+            <strong>Câu hỏi:</strong> {EXAMPLE_QUESTION}
           </p>
           <p className="mt-2">
             <strong>Trả lời yếu:</strong> At home.
           </p>
           <p className="mt-2">
-            <strong>Trả lời tốt hơn:</strong> I usually study at home because
-            my desk is quiet, and I can make tea whenever I need a short break.
-            But when I have an important exam, I go to the library, since seeing
-            other people work helps me stay focused.
+            <strong>Trả lời tốt hơn:</strong> {EXAMPLE_GOOD_ANSWER}
           </p>
+          <GuideSampleVoice
+            id="part-1-example"
+            question={EXAMPLE_QUESTION}
+            answer={EXAMPLE_GOOD_ANSWER}
+          />
           <p className="mt-3 text-sm text-muted">
             Nhận xét: câu trả lời có ý kiến rõ ràng, lý do, so sánh hai nơi và
             từ vựng tự nhiên. Ba câu là đủ cho một câu hỏi Part 1.

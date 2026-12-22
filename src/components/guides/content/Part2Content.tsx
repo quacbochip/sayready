@@ -1,6 +1,20 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 
+import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
+
+const CUE_CARD_QUESTION =
+  "Describe a skill you learned that was difficult at first.";
+const CUE_CARD_BULLETS = [
+  "what the skill was",
+  "when and where you learned it",
+  "how you practised it",
+  "and explain how you felt when you could finally do it well.",
+];
+const CUE_CARD_SPEECH = `${CUE_CARD_QUESTION} You should say: ${CUE_CARD_BULLETS.join(", ")}`;
+const MODEL_ANSWER =
+  "I'd like to talk about swimming, which I learned when I was about nine years old at a small pool near my grandparents' house. At first, I was really afraid of putting my head under the water, so the first few lessons were quite frustrating. My instructor asked me to practise blowing bubbles and kicking with a board before I tried to swim on my own. I also went to the pool twice a week with my cousin, and he kept encouraging me. After about two months, something just clicked and I managed to swim across the pool without stopping. I felt so proud of myself that day, because I had almost given up a few times. Looking back, the whole experience taught me that progress takes patience, and that practising a little bit every week is better than trying to learn everything at once.";
+
 export function Part2Content(): ReactElement {
   return (
     <>
@@ -22,16 +36,18 @@ export function Part2Content(): ReactElement {
       <section>
         <h2>Ví dụ cue card</h2>
         <div className="rounded-2xl border border-line bg-cream p-5">
-          <p className="font-semibold text-ink">
-            Describe a skill you learned that was difficult at first.
-          </p>
+          <p className="font-semibold text-ink">{CUE_CARD_QUESTION}</p>
           <p className="mt-2">You should say:</p>
           <ul className="mt-1">
-            <li>what the skill was</li>
-            <li>when and where you learned it</li>
-            <li>how you practised it</li>
-            <li>and explain how you felt when you could finally do it well.</li>
+            {CUE_CARD_BULLETS.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
           </ul>
+          <GuideSampleVoice
+            id="part-2-cue-card"
+            question={CUE_CARD_SPEECH}
+            answer=""
+          />
         </div>
       </section>
 
@@ -85,22 +101,13 @@ export function Part2Content(): ReactElement {
         <h2>Bài nói mẫu kèm nhận xét</h2>
         <div className="rounded-2xl border border-line bg-cream p-5">
           <p>
-            <em>
-              I’d like to talk about swimming, which I learned when I was about
-              nine years old at a small pool near my grandparents’ house. At
-              first, I was really afraid of putting my head under the water, so
-              the first few lessons were quite frustrating. My instructor asked
-              me to practise blowing bubbles and kicking with a board before I
-              tried to swim on my own. I also went to the pool twice a week with
-              my cousin, and he kept encouraging me. After about two months,
-              something just clicked and I managed to swim across the pool
-              without stopping. I felt so proud of myself that day, because I
-              had almost given up a few times. Looking back, the whole
-              experience taught me that progress takes patience, and that
-              practising a little bit every week is better than trying to learn
-              everything at once.
-            </em>
+            <em>{MODEL_ANSWER}</em>
           </p>
+          <GuideSampleVoice
+            id="part-2-model"
+            question={CUE_CARD_SPEECH}
+            answer={MODEL_ANSWER}
+          />
         </div>
         <ul>
           <li>

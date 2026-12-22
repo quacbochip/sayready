@@ -8,6 +8,7 @@ import { formatBand, formatTime } from "@/lib/report-utils";
 import type { AnswerFeedback, InlineHighlight } from "@/lib/types";
 
 import { ClickableText } from "./ClickableText";
+import { SampleAnswers } from "./SampleAnswers";
 import type { ReportAnswerEntry } from "./report-types";
 
 interface TranscriptSegment {
@@ -244,6 +245,13 @@ export function AnswersSection({
                     &rdquo;
                   </blockquote>
                 </div>
+
+                {question ? (
+                  <SampleAnswers
+                    question={question}
+                    myBand={feedback?.band}
+                  />
+                ) : null}
               </div>
             </details>
           );

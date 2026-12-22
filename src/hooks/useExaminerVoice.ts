@@ -35,7 +35,7 @@ function getServerSpeechSupported(): boolean {
 }
 
 /** Text the examiner reads aloud for a question or cue card. */
-function examinerText(question: Question): string {
+export function examinerText(question: Question): string {
   if (question.part === 2) {
     const bullets = question.bullets ?? [];
     if (bullets.length > 0) {

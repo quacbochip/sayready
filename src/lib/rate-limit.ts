@@ -130,6 +130,18 @@ export function dailyTranscribeLimit(): number {
   return envLimit("DAILY_TRANSCRIBE_LIMIT", 200);
 }
 
+export function hourlySampleLimit(): number {
+  return envLimit("HOURLY_SAMPLE_LIMIT", 5);
+}
+
+export function dailySampleLimit(): number {
+  return envLimit("DAILY_SAMPLE_LIMIT", 15);
+}
+
+export function dailySampleCallCap(): number {
+  return envLimit("SAMPLE_DAILY_CALL_CAP", 60);
+}
+
 export function dailyAiCallCap(): number {
   return envLimit("AI_DAILY_CALL_CAP", 200);
 }

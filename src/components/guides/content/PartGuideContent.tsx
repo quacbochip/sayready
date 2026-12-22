@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
 import type { PartGuideData } from "@/lib/part-guides";
 
 interface PartGuideContentProps {
@@ -55,7 +56,7 @@ export function PartGuideContent({ data }: PartGuideContentProps): ReactElement 
       <section>
         <h2>3 câu hỏi và câu trả lời mẫu</h2>
         <div className="space-y-4">
-          {data.samples.map((sample) => (
+          {data.samples.map((sample, index) => (
             <div
               key={sample.question}
               className="rounded-2xl border border-line bg-cream p-5"
@@ -66,6 +67,11 @@ export function PartGuideContent({ data }: PartGuideContentProps): ReactElement 
               <p className="mt-2">
                 <em>{sample.answer}</em>
               </p>
+              <GuideSampleVoice
+                id={`${data.slug}-${index}`}
+                question={sample.question}
+                answer={sample.answer}
+              />
               <p className="mt-3 text-sm text-muted">Nhận xét: {sample.note}</p>
             </div>
           ))}

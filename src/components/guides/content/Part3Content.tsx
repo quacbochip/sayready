@@ -1,6 +1,13 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 
+import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
+
+const EXAMPLE_QUESTION =
+  "Do you think people rely too much on technology in their daily lives?";
+const EXAMPLE_ANSWER =
+  "I think many people do, yes, especially in big cities. Technology saves time, so it is easy to depend on it. For example, most of my friends cannot go to a new place without a map app, even when the route is quite simple. However, I would not say everyone relies on it too much. Some people still cook, read paper books and keep paper notes because they enjoy it. So I'd say the problem is not technology itself, but how much we use it without thinking.";
+
 export function Part3Content(): ReactElement {
   return (
     <>
@@ -69,22 +76,16 @@ export function Part3Content(): ReactElement {
         <h2>Ví dụ câu trả lời</h2>
         <div className="rounded-2xl border border-line bg-cream p-5">
           <p>
-            <strong>
-              Câu hỏi: Do you think people rely too much on technology in their
-              daily lives?
-            </strong>
+            <strong>Câu hỏi: {EXAMPLE_QUESTION}</strong>
           </p>
           <p className="mt-2">
-            <em>
-              I think many people do, yes, especially in big cities. Technology
-              saves time, so it is easy to depend on it. For example, most of my
-              friends cannot go to a new place without a map app, even when the
-              route is quite simple. However, I would not say everyone relies on
-              it too much. Some people still cook, read paper books and keep
-              paper notes because they enjoy it. So I’d say the problem is not
-              technology itself, but how much we use it without thinking.
-            </em>
+            <em>{EXAMPLE_ANSWER}</em>
           </p>
+          <GuideSampleVoice
+            id="part-3-example"
+            question={EXAMPLE_QUESTION}
+            answer={EXAMPLE_ANSWER}
+          />
           <p className="mt-3 text-sm text-muted">
             Nhận xét: câu trả lời nêu ý kiến rõ ràng, có lý do, ví dụ cụ thể, ý
             ngược lại và kết luận. Từ nối (<em>For example</em>,{" "}
