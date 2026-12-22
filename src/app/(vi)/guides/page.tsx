@@ -3,6 +3,8 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { GuideTestCta } from "@/components/guides/GuideTestCta";
+import { GuideViewTracker } from "@/components/guides/GuideViewTracker";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { formatGuideDate, GUIDES_LIST } from "@/lib/guides";
@@ -80,17 +82,12 @@ export default function GuidesPage(): ReactElement {
               Làm một bài thi thử IELTS Speaking gồm 3 phần và nhận điểm ước
               lượng cùng góp ý cụ thể. Miễn phí, không cần tài khoản.
             </p>
-            <Link
-              href="/test"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
-            >
-              Bắt đầu thi thử
-              <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
-            </Link>
+            <GuideTestCta slug="index" />
           </aside>
         </div>
       </main>
       <HomeFooter />
+      <GuideViewTracker slug="index" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

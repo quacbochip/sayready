@@ -68,8 +68,9 @@ export default function PrivacyPage() {
             PostHog to count page views and test events (mock started, quick
             practice started, question answered, test quit, mock completed,
             report viewed, report shared, report printed, retake clicked,
-            report emailed, sign-in clicked). We do not send your transcripts,
-            question text or answers to PostHog. When enabled, Sentry receives
+            report emailed, sign-in clicked, guide opened, guide test-link
+            clicked). We do not send your transcripts, question text or answers
+            to PostHog. When enabled, Sentry receives
             error reports and technical details such as browser type and the
             page address where an error occurred. Both stay off when not
             configured.

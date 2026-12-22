@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
+import { GuideTestCta } from "@/components/guides/GuideTestCta";
+import { GuideViewTracker } from "@/components/guides/GuideViewTracker";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { formatGuideDate, GUIDES_LIST, type Guide } from "@/lib/guides";
@@ -72,31 +73,7 @@ export function GuidePage({
               nói hoặc gõ chữ, rồi nhận điểm ước lượng và góp ý cụ thể. Miễn
               phí, không cần tài khoản.
             </p>
-            {quickCta ? (
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link
-                  href="/test?mode=quick"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
-                >
-                  Luyện nhanh 4 phút
-                  <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
-                </Link>
-                <Link
-                  href="/test"
-                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-ink/80 ring-1 ring-line transition-colors hover:bg-cream hover:text-ink"
-                >
-                  Thi thử đầy đủ
-                </Link>
-              </div>
-            ) : (
-              <Link
-                href="/test"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
-              >
-                Bắt đầu thi thử
-                <ArrowRight size={15} strokeWidth={2.2} aria-hidden />
-              </Link>
-            )}
+            <GuideTestCta slug={guide.slug} quickCta={quickCta} />
           </aside>
 
           <section className="mt-12" aria-labelledby="related-guides">
@@ -127,6 +104,7 @@ export function GuidePage({
         </div>
       </main>
       <HomeFooter />
+      <GuideViewTracker slug={guide.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildGuideJsonLd(guide)) }}

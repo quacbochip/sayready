@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Lightbulb, TrendingUp } from "lucide-react";
 
+import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
 
 import { SAMPLE_SKILLS } from "./home-content";
@@ -70,6 +71,9 @@ export function HomeHero(): ReactElement {
             </Link>
             <Link
               href="/guides"
+              onClick={() =>
+                captureEvent("guide_link_clicked", { place: "home_hero" })
+              }
               className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[15px] font-semibold text-ink/80 ring-1 ring-line transition-colors hover:bg-cream hover:text-ink"
             >
               {t("hero.guideCta")}
