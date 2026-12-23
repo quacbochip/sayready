@@ -63,7 +63,10 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["stats.parts", "parts, one realistic test flow", "phần, một bài thi như thi thật"],
   ["stats.questions", "questions in the full mock", "câu hỏi trong bài thi đầy đủ"],
   ["stats.criteria", "IELTS-style criteria scored", "tiêu chí được chấm điểm"],
-  ["stats.minutes", "minutes for the full mock", "phút cho bài thi đầy đủ"],
+  ["stats.completed", "completed mock tests", "lượt thi hoàn thành"],
+  ["stats.completedOne", "completed mock test", "lượt thi hoàn thành"],
+  ["stats.visits", "site visits", "lượt truy cập"],
+  ["stats.visitsOne", "site visit", "lượt truy cập"],
 
   // Latest report
   ["last.label", "Your last mock test", "Bài thi thử gần nhất"],

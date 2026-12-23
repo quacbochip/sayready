@@ -17,11 +17,6 @@ export interface SampleSkill {
   width: string;
 }
 
-export interface Stat {
-  value: string;
-  label: string;
-}
-
 export interface Step {
   number: string;
   icon: LucideIcon;
@@ -47,13 +42,6 @@ export const SAMPLE_SKILLS: readonly SampleSkill[] = [
   { label: "Lexical resource", score: "6.5", width: "72%" },
   { label: "Grammatical range & accuracy", score: "7.0", width: "78%" },
   { label: "Pronunciation", score: "7.5", width: "83%" },
-];
-
-export const STATS: readonly Stat[] = [
-  { value: "3", label: "parts, one realistic test flow" },
-  { value: "7", label: "questions in the full mock" },
-  { value: "4", label: "IELTS-style criteria scored" },
-  { value: "~8", label: "minutes for the full mock" },
 ];
 
 export const STEPS: readonly Step[] = [

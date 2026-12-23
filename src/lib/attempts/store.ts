@@ -146,6 +146,19 @@ export async function saveAttempt(
   }
 }
 
+/**
+ * Counts saved tests that have a report (completed scored tests).
+ * Returns 0 when no database is configured.
+ */
+export async function countCompletedAttempts(): Promise<number> {
+  if (!hasDatabase()) return 0;
+  await ensureSchema();
+  const result = await getPool().query<{ count: string | number }>(
+    "SELECT COUNT(*) AS count FROM sayready_attempts WHERE report IS NOT NULL",
+  );
+  return Number(result.rows[0]?.count ?? 0);
+}
+
 /** Lists recent saved tests, newest first, for the admin area. */
 export async function listAttempts(limit = 50): Promise<SavedAttempt[]> {
   if (!hasDatabase()) return [];

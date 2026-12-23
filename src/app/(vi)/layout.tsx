@@ -5,6 +5,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "../globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { VisitTracker } from "@/components/VisitTracker";
 import { LanguageProvider } from "@/lib/i18n/provider";
 import { SITE_URL } from "@/lib/site";
 
@@ -35,6 +36,7 @@ export default function VietnameseRootLayout({
   return (
     <html lang={INITIAL_LANG} data-scroll-behavior="smooth" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-paper font-sans text-ink">
+        <VisitTracker />
         <AuthProvider>
           <LanguageProvider initialLang={INITIAL_LANG}>
             {children}
