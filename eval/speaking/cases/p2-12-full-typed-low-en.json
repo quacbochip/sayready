@@ -1,0 +1,67 @@
+{
+  "id": "p2-12",
+  "title": "Full test, short typed answers with basic errors (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all typed. Short answers with frequent basic errors. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a apartment near city centre. It is small but I like it because near my work.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "I like my neighbourhood because it have many shop and market. People are friendly.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At weekend I sleep and play game with my friend. Is very fun.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learn to swimming last year. It is very hard because I am afraid of water. My friend teach me every Sunday. Now I can swim a little and I feel happy.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "Some people give up because it is difficult. They no have time to practise. I think they need more patient.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Internet is good for learn. In past people go to library, but now we can watch video. It make learning easy and fast.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think school should teach practical skill. For example how to cook and how to find a job. Academic subject is important too but practical is more useful for life.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

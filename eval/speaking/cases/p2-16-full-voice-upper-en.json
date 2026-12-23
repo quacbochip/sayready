@@ -1,0 +1,67 @@
+{
+  "id": "p2-16",
+  "title": "Full test, developed spoken answers with a few errors (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all voice. Good answer length, linking phrases, some precise words and a few clear errors. Part 2 is 100 s.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I currently live in a two-bedroom apartment with my sister. We are on the third floor, so we have a small balcony with a view of the street. To be honest, I would prefer a house because we could have a garden, but the apartment is convenient for work.",
+      "durationSec": 24,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "What I enjoy most about my neighbourhood is how lively it is. There is a local market every Saturday where you can buy fresh vegetables, and there are several nice cafés. In addition, the area is well connected by bus, which makes my daily commute much easier.",
+      "durationSec": 24,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "On weekends, I usually try to spend some time outdoors. I often go cycling with a friend along the river, and we stop for a coffee halfway. Afterwards, I like to cook something simple at home. It helps me recharge after a busy week.",
+      "durationSec": 26,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to drive a manual car, which turned out to be much harder than I expected. I started learning about three years ago, mainly because I got a job in another town and I needed my own transport, so I booked weekly lessons with a patient instructor near my home. Initially, I kept stalling at traffic lights and I found it really difficult to change gears smoothly while watching the road at the same time. What helped me most was my instructor's calm approach. She broke everything down into small steps and encouraged me to practise on quiet roads first. I also went out with my father on Sunday mornings, although we did argue a couple of times. I used to lose my confidence whenever another car waited behind me, so I learned to ignore the pressure and focus on my own controls. After about four months of lessons, I managed to pass my driving test on the second attempt. I felt absolutely relieved, and I was proud that I had kept going. Looking back, I think the hardest part was simply not giving up after small mistakes, and that experience taught me that patience matters more than speed.",
+      "durationSec": 100,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "There are several reasons why people abandon a new skill, but I think the main one is unrealistic expectations. At the beginning, progress is often slow, so learners feel frustrated and assume they have no talent. In addition, some people try to learn on their own without any feedback. For instance, I would probably have given up on driving if my instructor had not explained my mistakes clearly. Getting support and setting small goals can make a big difference.",
+      "durationSec": 34,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has made practical learning far more accessible. Instead of relying on books or local teachers, learners can now find step by step tutorials on almost any skill, often for free. For example, a friend of mine taught herself photography through online courses and feedback from a forum. Nevertheless, I believe there is a limit. Watching a demonstration is not the same as doing it yourself, so the internet is most effective when it supports hands on practice rather than replacing it.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "In my view, schools should devote more time to practical skills, but not at the expense of academic subjects. Skills such as cooking, budgeting and basic repair are directly useful in everyday life, and many young people leave school without them. On the other hand, academic subjects develop critical thinking and research skills that students need later. A balanced curriculum, perhaps with more project work, would be better than choosing one side.",
+      "durationSec": 36,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    }
+  ]
+}

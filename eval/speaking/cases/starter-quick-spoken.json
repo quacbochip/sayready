@@ -1,0 +1,35 @@
+{
+  "id": "starter-quick-spoken",
+  "title": "Quick practice, spoken answers (starter, unlabeled)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Starter case for harness smoke only. Human bands are not set yet.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually go for a short walk near my house, and then I cook dinner for my family. I enjoy cooking because it helps me relax after a busy week.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.95
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about swimming, which I learned about two years ago. I decided to learn it because I wanted to join a swimming class with my friends, and I also felt nervous about deep water. At first, it was really difficult for me. I could not control my breathing, and I used to hold my breath for too long. Um, my teacher told me to practise slowly, so I started with simple exercises near the pool wall. I went to the pool twice a week, and I also watched a few short videos to remember the movements. After about two months, I could swim one full length without stopping. I felt so proud and happy, and now swimming is one of my favourite ways to relax.",
+      "durationSec": 95,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has changed learning a lot. For example, people can watch free lessons on video sites and follow step by step guides. However, they still need to practise the skill in real life.",
+      "durationSec": 25,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.92
+    }
+  ]
+}

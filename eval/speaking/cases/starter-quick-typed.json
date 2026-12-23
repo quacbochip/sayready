@@ -1,0 +1,35 @@
+{
+  "id": "starter-quick-typed",
+  "title": "Quick practice, short typed answers (starter, unlabeled)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Starter case for harness smoke only. Human bands are not set yet.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I sleep and watch TV.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learned swimming. It was hard. My friend taught me. Now I like it.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet is good. I watch videos.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "p2-06",
+  "title": "Quick practice, fluent spoken answers (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Natural pace, some stronger phrases, long Part 2 (96 s) and a few minor errors.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend, I usually try to switch off from work. I often go for a long walk in the park, and sometimes I meet my friends for coffee. I find that walking helps me clear my head and gives me fresh energy for the next week.",
+      "durationSec": 27,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.94
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to swim, which was quite a challenge for me. I decided to learn it two years ago because I wanted to join my friends on a trip to the beach, and I didn't want to stay on the sand all day. At the beginning, it was really tough. I was afraid of deep water, and I couldn't control my breathing at all. I also kept forgetting how to kick properly. The hardest part was putting my face in the water. It took me almost two weeks just to feel comfortable with that. I joined a beginners' class at a local pool, and the teacher asked us to practise with a floating board first. I went to the pool twice a week and practised the basic movements step by step. My teacher gave me a lot of encouragement, and my friends also told me to be patient. After about three months, I could swim a full length without stopping. I felt absolutely delighted, and I was proud of myself for sticking with it. Now swimming is one of my favourite ways to stay fit.",
+      "durationSec": 96,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "I think the internet has completely changed the way we learn practical skills. In the past, you often had to find a teacher or attend a course, which was expensive and time-consuming. Nowadays, you can simply watch a tutorial online and follow the steps in your own home. For instance, my brother learned how to repair his motorbike by watching short videos. On the other hand, I believe real practice is still essential, because you cannot master a skill just by watching a screen.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    }
+  ]
+}

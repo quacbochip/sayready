@@ -1,0 +1,35 @@
+{
+  "id": "p2-02",
+  "title": "Quick practice, spoken short answers with fillers (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Short spoken answers, many fillers, slow pace and lower ASR confidence (0.77 to 0.80).",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "Um, at the weekend I sleep and, you know, I watch TV with my family.",
+      "durationSec": 10,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.78
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "Um, I learn to cook, you know, last year. Um, my mother, she teach me. It is very hard for me. Um, I burn the rice and, you know, I feel sad. But I try again. Now I can cook some food, um, for my family. I am happy.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.77
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Um, internet help me learn, you know, cooking. I watch video.",
+      "durationSec": 9,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    }
+  ]
+}

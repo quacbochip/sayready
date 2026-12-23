@@ -1,0 +1,35 @@
+{
+  "id": "p2-03",
+  "title": "Quick practice, mixed typed and spoken answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Mixed input: Part 1 typed, Part 2 and Part 3 voice. Short Part 2 (46 s).",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually stay at home. I listen to music and sometimes I cook a simple meal for my family.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I want to talk about riding a bike. I learned it when I was twelve years old because my friends always went to the park by bike, and I wanted to go with them. At first it was very hard for me. I fell down many times and my legs were hurt. My father helped me every evening after work. He held the back of the bike and told me to look forward. I practised in a small park near my house for about two weeks. Then one day I could ride alone for a short time. I felt very happy and proud because I could go out with my friends.",
+      "durationSec": 46,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.88
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet is very useful for learning. In the past, people had to go to a class or ask a friend. Now they can watch videos on YouTube and learn step by step. For example, my sister learned to make cakes from online videos. It is easy and free, and you can learn at any time.",
+      "durationSec": 28,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    }
+  ]
+}

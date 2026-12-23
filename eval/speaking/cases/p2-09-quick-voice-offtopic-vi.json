@@ -1,0 +1,35 @@
+{
+  "id": "p2-09",
+  "title": "Quick practice, fluent spoken answers off topic (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Answers are fluent and fairly long but do not answer the questions (off-topic).",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "In my city, the traffic is a very big problem. Every morning, there are many cars and motorbikes on the road, and people cannot move quickly. I think it is because the roads are small and many people go to work at the same time. The government should build more roads and buses for people to use. I hope in the future the traffic will be better for everyone.",
+      "durationSec": 34,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.92
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I want to talk about the market near my house. It is very big and it opens every morning. There are many people selling fruit, vegetables and fish there. The food is very fresh and the price is cheap. I often go there with my mother on Sunday to buy food for the week. I like the market because the sellers are friendly and the place is always busy. It is a very important part of my neighbourhood.",
+      "durationSec": 42,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The weather in my country is very hot in summer and cool in winter. In summer, it can be more than thirty five degrees, so people often stay in the house and use the air conditioner. In winter, it is cool and sometimes it rains a lot. I like the winter more because the weather is comfortable and I can sleep well at night. Many tourists come to my city in the winter, too.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.91
+    }
+  ]
+}

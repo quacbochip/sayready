@@ -1,0 +1,67 @@
+{
+  "id": "p2-14",
+  "title": "Full test, spoken answers with linking words (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all voice. Steady answers with linking words, limited word range and some grammar slips. Part 2 is 80 s.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in an apartment in the city with my parents. It is not very big, but it is comfortable. We live on the fifth floor, and there is a small balcony. I like it because it is close to my school and the bus stop.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.91
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "I like my neighbourhood because it is quiet and safe. There are many small shops near my house, and the people are friendly. Also, there is a library where I can study at the weekend.",
+      "durationSec": 20,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend, I usually relax by listening to music or watching a film. Sometimes I go to the park with my friends, and we play badminton. It is a good way to forget the stress of the week, because I can spend time with people I like.",
+      "durationSec": 25,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about learning to repair my bicycle. I decided to learn it because I use my bike every day to go to school, and it was expensive to take it to the shop every time something went wrong. At first, it was quite difficult for me. I did not know the name of the parts, and when I tried to fix the chain, I made a big mess on my hands. I learned it by watching short videos on the internet and by asking my uncle, who knows a lot about bikes. I practised on an old bicycle that my father kept in our garage. After a few weeks, I could change a tyre and fix the brakes by myself. When I repaired my own bike for the first time, I felt very proud. Now I can help my friends too, and I think it is a very useful skill.",
+      "durationSec": 80,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think some people give up because they cannot see progress quickly. When a new skill is difficult, they feel frustrated and they think they are not good at it. For instance, when I learned to ride a bike, I fell many times. But I continue because my father told me to be patient. So help from other people is important.",
+      "durationSec": 30,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has changed learning in many ways. In the past, if you want to learn something, you had to find a teacher or buy a book. Now you can watch videos online and learn by yourself. For example, I learned to repair my bike from videos. However, you still need to practise the skill in real life.",
+      "durationSec": 32,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach more practical skills, because students need to use them in real life. For example, cooking, managing money and maybe basic repair are very useful. However, academic subjects are also important because they help students think carefully. So I think schools should teach both, not only one. In my opinion practical skills should be a part of every school year.",
+      "durationSec": 33,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    }
+  ]
+}

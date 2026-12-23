@@ -1,0 +1,67 @@
+{
+  "id": "p2-13",
+  "title": "Full test, spoken short answers with short Part 2 (Vietnamese feedback)",
+  "mode": "full",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "Full test, all voice. Short Part 2 (38 s), short answers elsewhere, many fillers and ASR confidence around 0.79 to 0.80.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "Um, I live in a small apartment with my family. It is near the market, you know, and it is not very big.",
+      "durationSec": 12,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "Um, I like my neighbourhood because it is quiet. And, you know, there is a park near my house.",
+      "durationSec": 10,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.79
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "Um, at the weekend I sleep a lot and, you know, I watch TV with my mother. That is all.",
+      "durationSec": 11,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "Um, I want to talk about cooking. I learn it from my mother, you know, because I live alone now. Um, at first it is very hard. Um, I put too much salt and the food is not good. But my mother help me and I practise every day. Now, you know, I can cook rice and some simple food. I feel happy.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "Um, I think people give up because, you know, it is too hard. They need more time, um, and more help.",
+      "durationSec": 11,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.79
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Um, internet is very good for learn. You know, we can watch video and learn cooking. It help me a lot.",
+      "durationSec": 12,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "Um, I think school should teach, you know, practical skill like cooking. Academic subject is also important, um, but practical is useful for life.",
+      "durationSec": 12,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.8
+    }
+  ]
+}

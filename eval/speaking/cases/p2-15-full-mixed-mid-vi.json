@@ -1,0 +1,67 @@
+{
+  "id": "p2-15",
+  "title": "Full test, mixed typed and spoken answers (Vietnamese feedback)",
+  "mode": "full",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "Full test, mixed input: Part 1 typed, Parts 2 and 3 voice. Clear ideas with limited word range. Part 2 is 85 s.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a three-bedroom house in a quiet area outside the city centre. I share it with my parents and my younger brother. We have a small garden at the back, and I like it because it is close to my university.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "What I like most about my neighbourhood is the friendly atmosphere. There are several small shops and a nice park within walking distance. It feels safe in the evening, and the neighbours often talk to each other.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend, I usually relax by playing badminton with my friends in the morning. In the afternoon, I sometimes watch a cooking video and try a new recipe. It helps me forget about my studies for a while.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about learning to make a cake. I decided to learn it last year because my mother's birthday was coming, and I wanted to give her something special. At first, it was very difficult for me. The cake was too hard, and sometimes it was not sweet enough. I learned it by watching videos on the internet and asking my aunt for help. I practised every weekend, and my aunt showed me how to mix the flour and the eggs in the right way. After about two months, I could make a nice cake with fruit on the top. When my mother tasted it, she was very happy, and I felt so proud. Now I sometimes make cakes for my friends, and I think it is a very good skill to have. The most important thing I learned is to be patient.",
+      "durationSec": 85,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think some people give up because they want to see results very quickly. When they practise for a short time and nothing changes, they feel sad and they stop. For example, some people start learning English, but after one month they think it is too hard. I think they need a clear goal and some support from family or friends.",
+      "durationSec": 34,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has changed the way people learn skills a lot. In the past, people had to go to a class or ask a teacher. Now they can find many videos and guides online. For example, my brother learned to use a camera from free videos. It is very convenient, but I think people still need to practise by themselves.",
+      "durationSec": 36,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach more practical skills, because students need them for daily life. For example, cooking, using money carefully and first aid are very useful. But academic subjects are important too, because they give students knowledge and help them think. In my opinion, schools should teach both kinds of subjects in a balanced way.",
+      "durationSec": 34,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    }
+  ]
+}

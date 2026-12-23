@@ -1,0 +1,67 @@
+{
+  "id": "p2-19",
+  "title": "Full test, basic typed answers (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all typed. Basic on-topic words with short reasons. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a small house with my family. It has two bedrooms and a small garden. I like it because it is quiet and close to the market.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "I like my neighbourhood because there are many shops and a park near my house. People are friendly there. In the evening, the area is quiet.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually stay at home and watch films. Sometimes I go to a café with my friends. It is relaxing after a busy week.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learned to ride a bike when I was ten years old. I wanted to go to the park with my friends. My father taught me in front of our house. At first I was afraid and I fell down many times. After one week I could ride a little. I was happy because I could go with my friends.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think some people give up because they need to see results quickly. If a skill is hard, they feel sad and stop. I think it is better to take a break and try again later, or ask a friend for help.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet helps people learn new skills because there are many videos online. For example, I learned to repair my phone with a video on YouTube. It is cheap and easy to use. But people still need to practise a lot.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach practical skills like cooking and how to save money. These skills are useful in daily life. Academic subjects are also important, so schools should teach both. But practical skills can help students find a job faster.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

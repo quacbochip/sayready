@@ -1,0 +1,67 @@
+{
+  "id": "p2-17",
+  "title": "Full test, typed answers with complex grammar (Vietnamese feedback)",
+  "mode": "full",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "Full test, all typed. Strong answers with complex grammar and good word range. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a compact apartment on the outskirts of the city. Although it is not particularly spacious, it has been carefully arranged to make the most of the available space. What I appreciate most is its location, which allows me to reach the office in under twenty minutes.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "My neighbourhood has a strong sense of community. There are charming independent shops, a well maintained park and a weekly market that attracts residents from nearby areas. I especially value the fact that neighbours regularly exchange news and help one another.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually try to strike a balance between activity and rest. I often go for a long run early on Saturday, and later I might meet friends for lunch at a small café. Reading in the evening is my way of winding down before the new week begins.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about learning to play tennis, which I initially found surprisingly demanding. I decided to take it up two years ago because a colleague invited me to join a local club and I was eager to try something more active than my usual routine. At first, my progress was slow: my serves rarely landed in the court, and I struggled to judge the speed of the ball. Rather than relying on luck, I booked a fortnightly lesson and made a point of practising my footwork between sessions. I also recorded videos of matches, which allowed me to identify habits that I had not noticed before. Over several months, my shots became more consistent and my confidence grew. When I finally won a friendly match against a more experienced player, I felt genuinely elated. The experience showed me that structured practice can turn a frustrating challenge into a rewarding habit.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I believe people abandon new skills for several interconnected reasons. The most common is that early progress is rarely visible, which can lead learners to conclude that they lack talent. Others give up because they set ambitious targets without a realistic plan, and they interpret temporary setbacks as failure. In my opinion, breaking a skill into manageable stages and seeking feedback from someone more experienced makes a substantial difference.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has transformed practical learning in several ways. For one thing, it has lowered the cost of instruction: learners can access professional tutorials and structured courses from anywhere at almost no expense. For another, it offers flexibility, since individuals can review difficult steps at their own pace. Nevertheless, digital resources can only complement hands on practice; genuine competence still requires sustained repetition and, ideally, direct feedback from an expert.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "This is a difficult question, as both kinds of knowledge have clear value. Practical skills such as budgeting, cooking and basic first aid prepare students for independent living, and schools often overlook them. However, academic subjects cultivate reasoning and curiosity, which are invaluable in a rapidly changing job market. In my opinion, the most effective approach is to integrate practical projects into academic courses rather than replace them.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

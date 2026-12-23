@@ -1,0 +1,35 @@
+{
+  "id": "p2-11",
+  "title": "Quick practice, typed answers with strong range (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All typed. Strong vocabulary and grammar. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I usually unwind at the weekend by visiting a local bookshop and reading for an hour or two. It allows me to slow down after a demanding week. Occasionally, I meet friends at a small café and we discuss the books we have been reading.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "Learning to ski was a particularly demanding challenge for me. I decided to try it because I had been invited on a winter trip with colleagues, and I did not want to sit in the lodge all week. Initially, I found it extremely frustrating: I struggled to keep my balance and fell repeatedly on the gentlest slopes. Rather than giving up, I booked several hours of instruction and focused on mastering the basic stance before attempting anything more ambitious. I also practised for short periods each day, which gradually built my confidence. By the end of the trip, I was able to descend a beginner slope with reasonable control. I felt thoroughly satisfied, as the experience proved that steady effort can turn reluctance into genuine enjoyment.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has fundamentally altered the way practical skills are acquired. Whereas learners once depended on formal courses or skilled mentors, they can now access an immense wealth of tutorials and expert guidance online. For instance, an aspiring photographer can study composition techniques and edit images along with professionals through widely available resources. Admittedly, such material cannot substitute for persistent practice; nevertheless, it lowers the barriers to entry and allows motivated individuals to progress at their own pace.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

@@ -9,7 +9,22 @@ import { isRecord } from "./guards";
  * All three speak the OpenAI chat-completions API, so one request shape
  * works for each.
  */
-type ProviderId = "groq" | "gemini" | "baseten";
+export type ProviderId = "groq" | "gemini" | "baseten";
+
+/** Which provider answered, and whether any fallback was used. */
+export interface AssessmentMeta {
+  provider: ProviderId;
+  model: string;
+  /** True when the schema request was retried in JSON object mode. */
+  schemaFallback: boolean;
+  /** True when an earlier provider in the chain failed. */
+  providerFallback: boolean;
+}
+
+export interface AssessmentResponse {
+  raw: unknown;
+  meta: AssessmentMeta;
+}
 
 interface ProviderConfig {
   id: ProviderId;
@@ -306,34 +321,47 @@ async function requestFromProvider(
  * Tries the configured providers in order: Groq, then Gemini, then Baseten.
  * For each provider, a schema rejection (400 or 422) is retried once with
  * JSON object mode. Any other failure moves to the next provider.
+ * Returns the parsed reply with the provider and fallback details.
  */
-export async function requestAssessment(
+export async function requestAssessmentWithMeta(
   payload: string,
   format: Record<string, unknown>,
   systemPrompt: string = SYSTEM_PROMPT,
-): Promise<unknown> {
+): Promise<AssessmentResponse> {
   const providers = providerChain();
   if (providers.length === 0) {
     throw new Error("No AI scoring API key is configured.");
   }
 
   let lastError: unknown = null;
-  for (const provider of providers) {
+  for (let index = 0; index < providers.length; index += 1) {
+    const provider = providers[index];
+    const providerFallback = index > 0;
     try {
+      let raw: unknown;
+      let schemaFallback = false;
       try {
-        return await requestFromProvider(provider, payload, format, systemPrompt);
+        raw = await requestFromProvider(provider, payload, format, systemPrompt);
       } catch (error) {
         const status = (error as StatusError | null)?.status;
-        if (status === 400 || status === 422) {
-          return await requestFromProvider(
-            provider,
-            payload,
-            { type: "json_object" },
-            systemPrompt,
-          );
-        }
-        throw error;
+        if (status !== 400 && status !== 422) throw error;
+        raw = await requestFromProvider(
+          provider,
+          payload,
+          { type: "json_object" },
+          systemPrompt,
+        );
+        schemaFallback = true;
       }
+      return {
+        raw,
+        meta: {
+          provider: provider.id,
+          model: provider.model,
+          schemaFallback,
+          providerFallback,
+        },
+      };
     } catch (error) {
       lastError = error;
       const status = (error as StatusError | null)?.status;
@@ -350,4 +378,14 @@ export async function requestAssessment(
   throw lastError instanceof Error
     ? lastError
     : new Error("All AI scoring providers failed.");
+}
+
+/** Same as requestAssessmentWithMeta, without the provider details. */
+export async function requestAssessment(
+  payload: string,
+  format: Record<string, unknown>,
+  systemPrompt: string = SYSTEM_PROMPT,
+): Promise<unknown> {
+  const response = await requestAssessmentWithMeta(payload, format, systemPrompt);
+  return response.raw;
 }

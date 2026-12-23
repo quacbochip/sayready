@@ -1,0 +1,35 @@
+{
+  "id": "p2-01",
+  "title": "Quick practice, typed short answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Very short answers with clear gaps. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I sleep and watch TV.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learn cooking. It was hard.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Internet is good. I watch video.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

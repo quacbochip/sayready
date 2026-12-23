@@ -13,6 +13,10 @@
 # testing
 /coverage
 
+# local speaking evaluation results and private audio
+/eval/speaking/results/
+/eval/speaking/private-audio/
+
 # next.js
 /.next/
 /out/

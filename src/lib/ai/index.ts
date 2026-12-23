@@ -11,26 +11,33 @@ import {
   buildPayload,
   systemPromptFor,
 } from "./assessment-prompt";
-import { requestAssessment } from "./baseten-client";
+import { requestAssessmentWithMeta, type AssessmentMeta } from "./baseten-client";
 
 export { isAiScoringConfigured } from "./baseten-client";
+export type { AssessmentMeta } from "./baseten-client";
+
+/** An AI report together with the provider details of the call that made it. */
+export interface DetailedAssessment {
+  report: Report;
+  meta: AssessmentMeta;
+}
 
 /**
  * Scores a test attempt with the AI provider chain (Groq, Gemini, Baseten).
  * For each provider, falls back to JSON object mode when the provider rejects
- * the JSON schema.
+ * the JSON schema. Also returns the provider, model and fallback details.
  */
-export async function assessWithAi(
+export async function assessWithAiDetailed(
   mode: TestMode,
   answers: AnswerRecord[],
   context: ReportTestContext = {},
-): Promise<Report> {
+): Promise<DetailedAssessment> {
   const local = buildPracticeReport(mode, answers, undefined, context);
   const lang: Lang = context.lang ?? "en";
   const payload = buildPayload(mode, answers, context.questions, lang);
   const systemPrompt = systemPromptFor(lang);
 
-  const raw = await requestAssessment(
+  const { raw, meta } = await requestAssessmentWithMeta(
     payload,
     {
       type: "json_schema",
@@ -45,5 +52,19 @@ export async function assessWithAi(
     systemPrompt,
   );
 
-  return normalizeAiReport(raw, mode, answers, local);
+  return { report: normalizeAiReport(raw, mode, answers, local), meta };
+}
+
+/**
+ * Scores a test attempt with the AI provider chain (Groq, Gemini, Baseten).
+ * For each provider, falls back to JSON object mode when the provider rejects
+ * the JSON schema.
+ */
+export async function assessWithAi(
+  mode: TestMode,
+  answers: AnswerRecord[],
+  context: ReportTestContext = {},
+): Promise<Report> {
+  const { report } = await assessWithAiDetailed(mode, answers, context);
+  return report;
 }

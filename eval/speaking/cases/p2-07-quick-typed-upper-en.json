@@ -1,0 +1,35 @@
+{
+  "id": "p2-07",
+  "title": "Quick practice, typed answers with complex sentences (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Wide vocabulary, complex sentences and few errors. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "On weekends, I tend to unwind by hiking along the trails near my hometown. Being surrounded by greenery helps me recharge after a demanding week. If the weather is poor, I stay indoors and lose myself in a good novel.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to play the piano, a skill that initially felt far beyond my reach. I decided to take it up roughly three years ago, largely because I had always admired musicians who could perform effortlessly in front of an audience. Initially, the process was frustrating: my fingers seemed clumsy, and coordinating both hands while reading sheet music felt almost impossible. Rather than rushing, I committed to a disciplined routine. I practised for half an hour each morning, focusing on short passages until they sounded smooth. I also occasionally recorded myself, which helped me notice small mistakes that I would otherwise have overlooked. Gradually, my coordination improved, and after several months I was able to perform a complete piece without stopping. The sense of achievement was overwhelming, and it taught me that patience and consistent effort matter far more than natural talent.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has transformed practical learning beyond recognition. Previously, acquiring a new skill usually required enrolling in a course or finding a local mentor, both of which could be costly and inconvenient. Today, an enormous range of tutorials, forums and online courses is available at the click of a button, allowing learners to progress at their own pace. For example, my cousin taught himself basic woodworking by following video demonstrations and asking questions in online communities. Nevertheless, I would argue that digital resources can only take someone so far; genuine mastery still depends on deliberate practice in the real world.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

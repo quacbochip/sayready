@@ -1,0 +1,35 @@
+{
+  "id": "p2-04",
+  "title": "Quick practice, spoken answers with linking words (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Moderate answer length, linking words, limited word range and a few grammar slips.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "In my free time, I usually go to the coffee shop with my friends. We talk about our work and our study. Sometimes I stay at home and I watch a movie on my phone. It is a good way to relax after a long week.",
+      "durationSec": 24,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I want to describe the skill of playing the guitar. I decided to learn it two years ago because I really like music and I want to play songs for my friends. However, at first it was difficult for me because my fingers were small and the strings hurt my hands. I did not know how to change the chords quickly. I learned it by watching videos on the internet and practising about thirty minutes every day. Sometimes my friend helped me and showed me the correct way. After three months, I could play a simple song from the beginning to the end. I felt very happy and I think it is a good hobby. Now I often play the guitar at home to relax.",
+      "durationSec": 74,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "I think the internet changed learning a lot. Because in the past, people need to buy books or go to a class. But now, you can find many videos and instructions online. For example, I learned how to fix my bike with a video on YouTube. It is very convenient and it saves time for everyone.",
+      "durationSec": 32,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    }
+  ]
+}

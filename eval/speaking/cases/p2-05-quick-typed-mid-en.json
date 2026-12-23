@@ -1,0 +1,35 @@
+{
+  "id": "p2-05",
+  "title": "Quick practice, organized typed answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Clear structure with reasons and examples. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend, I usually spend time on two things. First, I go for a walk in a park near my house to get some fresh air. Then I cook dinner for my family. Cooking is relaxing for me because I can try simple new recipes.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about baking bread, which I learned last year. I decided to learn it because I wanted to make fresh bread for my family, and I was also tired of buying bread from the shop. At the beginning, it was quite difficult. My first loaf was too hard, and I did not understand how to control the temperature. I learned by following a few simple recipes and practising every weekend. I also asked my aunt for advice, because she bakes bread very often. After about two months, I could make a soft loaf with a nice smell. When my family tried it, they said it was delicious. I felt proud of myself because I did not give up, and now baking bread is one of my favourite hobbies.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has changed the way people learn practical skills in several ways. First, it gives everyone access to free lessons. For example, if you want to learn to cook, you can watch a short video and follow the steps. Second, people can learn at their own speed. They can pause a video or watch it again when something is difficult. However, I think learners still need time to practise in real life.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "p2-08",
+  "title": "Quick practice, fluent spoken answers with long Part 2 (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All voice. Fluent and developed answers, long Part 2 (116 s), very high ASR confidence.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "Honestly, my weekend routine is fairly simple but it keeps me balanced. On Saturday mornings I usually go bouldering at an indoor climbing gym, which is a brilliant way to switch off mentally. After that, I often cook a proper meal from scratch, maybe a Thai curry or a fresh pasta dish. I find the whole process strangely therapeutic, and it gives me a real sense of accomplishment before the working week begins.",
+      "durationSec": 29,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to sail, which was by far the most demanding skill I've ever picked up. I decided to learn it about four years ago, when a close friend invited me to join a weekend sailing trip along the coast. I had always loved being near the sea, and I wanted to pull my own weight on the boat rather than simply sit back as a passenger. Initially, though, I found the whole business quite overwhelming. There seemed to be an endless list of things to remember: which rope controlled which sail, how to read the wind, and how to steer without letting the boat heel over. During my first few lessons I capsized twice and ended up completely soaked, which was frankly rather humiliating. What helped most was my instructor's advice to break everything down into small, repeatable steps. I spent hours practising knots in the evenings, and on Sundays I crewed on a small dinghy with people far more experienced than me. Gradually, the movements became automatic, and after roughly six months I was able to handle a small boat on my own in calm conditions. When I finally sailed across the bay without any help, I felt an incredible mixture of relief and pride. It taught me that patience and honest feedback are far more valuable than raw talent, and that making mistakes is simply part of the process.",
+      "durationSec": 116,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "I think the internet has fundamentally reshaped how people acquire practical skills. In the past, learning something hands-on usually meant relying on a local expert, which made time and money significant barriers. Now, anyone with a decent connection can access detailed tutorials and specialist forums. My own experience with sailing is a good example: I used video demonstrations to memorise knots long before I set foot on a boat. That said, digital learning cannot replace genuine practice. Watching someone else cook, code or sail is no substitute for doing it yourself, so the internet works best when it supports real world experience.",
+      "durationSec": 42,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    }
+  ]
+}

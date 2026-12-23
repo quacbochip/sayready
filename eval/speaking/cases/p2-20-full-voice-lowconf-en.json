@@ -1,0 +1,67 @@
+{
+  "id": "p2-20",
+  "title": "Full test, clear spoken answers with low recognition confidence (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all voice. Clear on-topic answers, but low speech-recognition confidence (0.73 to 0.77).",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in an apartment with my parents near the city centre. It is on the second floor and it has two bedrooms. It is a bit small, but it is close to my office, so I do not need to travel far in the morning.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.75
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "I like my neighbourhood because there are a lot of small shops and a park. The people are friendly, and I can walk to the market in a few minutes. Sometimes it is a little noisy at the weekend, but I don't mind.",
+      "durationSec": 21,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.73
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually meet my friends and we play football in the park. After that we go for a drink or something to eat. It is a good way to relax, because I can forget about my work for a while.",
+      "durationSec": 24,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.76
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to drive a car. I decided to learn it last summer because I got a job in a different part of the city, and the bus took almost an hour. At the beginning, it was quite difficult for me. I was nervous about the traffic, and I often forgot to check the mirror before turning. I learned with a driving instructor, and I also practised with my uncle on quiet roads at the weekend. Every week I tried to fix one small problem. My uncle told me to stay calm, and that advice helped me a lot when I was in heavy traffic. After about three months, I passed my test on the first try. I felt really happy and relieved, because it made my daily life much easier. Now I enjoy driving, but I am still careful on busy roads.",
+      "durationSec": 82,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.74
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think people give up when a new skill feels too difficult because they do not see any progress. When I started learning to drive, I felt like that sometimes, but my uncle told me to be patient. I think having a clear plan and someone to encourage you can help people continue.",
+      "durationSec": 30,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.75
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has changed the way people learn practical skills a lot. For example, you can watch a video and learn how to fix something at home. In the past, you had to ask a friend or pay someone. But I think you still need a lot of practice to be good at a skill.",
+      "durationSec": 32,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.77
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach more practical skills. For example, students could learn how to cook, how to manage money or how to do basic first aid. These things are useful in daily life. But academic subjects are also important, so I think schools should have both.",
+      "durationSec": 28,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.76
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "p2-18",
+  "title": "Full test, fluent spoken answers with long Part 2 (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Full test, all voice. Fluent and precise, wide vocabulary, long Part 2 (114 s) and very high ASR confidence.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a first floor apartment in a relatively quiet part of the city. It is not especially large, but it has high ceilings and plenty of natural light, which makes it feel far more spacious than it actually is. Ideally I would eventually move to a place with a garden, but for now the location suits my lifestyle perfectly.",
+      "durationSec": 28,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "What I appreciate most about my neighbourhood is its diversity. Within a ten minute walk you can find family run bakeries, a lively street market and a surprisingly good independent bookshop. There is also a real sense of community; people greet each other in the street, and local events are well supported.",
+      "durationSec": 29,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.96
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "It really depends on my mood, but more often than not I spend my weekends outdoors. I go trail running in the hills behind the city, which clears my head far better than lying on the sofa. Afterwards I usually cook something fairly elaborate for friends. It sounds simple, but that combination restores my energy for the week ahead.",
+      "durationSec": 28,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I'd like to talk about learning to surf, which was unquestionably the hardest skill I've ever attempted. I decided to give it a go three years ago, when a friend invited me on a trip to a coastal town known for its beginner friendly waves. I had always been drawn to the sea, and I liked the idea of learning something that depended so much on timing and patience. To be honest, my first few sessions were humbling. I swallowed a lot of salt water, and for days I simply could not keep my balance for more than a second. What made the difference was learning to read the waves before trying to ride them. My instructor encouraged me to spend a whole afternoon just watching how experienced surfers positioned themselves and when they paddled. I also took up a few core strengthening exercises, which improved my stability considerably. After perhaps ten lessons, I finally stood up properly on a small wave and rode it all the way to the shore. The feeling was exhilarating, and I remember laughing out loud with relief. It taught me that progress rarely follows a straight line, and that a little humility actually speeds up the learning process.",
+      "durationSec": 114,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think people tend to give up for a mixture of psychological and practical reasons. Largely, it comes down to how they interpret early failure. If someone views difficulty as evidence that they are simply not cut out for the task, they are far more likely to stop; whereas learners who treat difficulty as part of the process tend to persevere. In addition, many people set overly ambitious goals and practise without any structured feedback. In my experience, a supportive teacher and visible small wins are vastly more motivating than sheer determination alone.",
+      "durationSec": 40,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.96
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has revolutionised practical learning in ways that are hard to overstate. Whereas learners once depended on local teachers and formal courses, they can now consult detailed tutorials, expert demonstrations and specialist communities from anywhere. That breadth is genuinely remarkable, and it has lowered the threshold for all sorts of activities, from woodworking to web design. Yet I would argue that online instruction works best as a supplement rather than a substitute. Real skill develops through deliberate, repeated practice, and the internet cannot provide the immediate, physical feedback that a good coach gives.",
+      "durationSec": 40,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think this is a false choice, because schools can and should teach both. Practical skills, like managing finances, cooking and basic first aid, are essential for independent adult life, and it is a real weakness that they are sometimes treated as optional. At the same time, academic subjects develop the kind of analytical thinking that underpins so many careers. The ideal approach, in my view, is to weave practical projects into academic teaching so that students can see the immediate relevance of what they are studying.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.96
+    }
+  ]
+}
