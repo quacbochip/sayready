@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { examinerText } from "@/lib/examiner-text";
+import { questionAudioPath } from "@/lib/question-audio";
 import type { Question } from "@/lib/questions";
 
 export { examinerText };
@@ -37,14 +38,14 @@ function getServerSpeechSupported(): boolean {
   return false;
 }
 
-/** URL of the cached examiner MP3 for one test question. */
-export function questionAudioUrl(testId: string, questionId: string): string {
-  return `/api/questions/audio?testId=${encodeURIComponent(testId)}&questionId=${encodeURIComponent(questionId)}`;
+/** URL of the pre-made examiner MP3 for one question. */
+export function questionAudioUrl(question: Question): string {
+  return questionAudioPath(examinerText(question));
 }
 
 /**
- * Reads a question aloud. It plays the cached server MP3 when a test id is
- * known, and falls back to the browser speech synthesizer on any failure.
+ * Reads a question aloud. It plays the static MP3 file when it exists, and
+ * falls back to the browser speech synthesizer on any failure.
  */
 export function useExaminerVoice() {
   const supported = useSyncExternalStore(
@@ -157,7 +158,7 @@ export function useExaminerVoice() {
   );
 
   const speak = useCallback(
-    (question: Question, testId?: string) => {
+    (question: Question) => {
       if (typeof window === "undefined") return;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
@@ -172,8 +173,8 @@ export function useExaminerVoice() {
         audioRef.current = null;
       }
 
-      if (testId && question.id && typeof Audio !== "undefined") {
-        const audio = new Audio(questionAudioUrl(testId, question.id));
+      if (examinerText(question).trim() && typeof Audio !== "undefined") {
+        const audio = new Audio(questionAudioUrl(question));
         audio.preload = "auto";
         let fellBack = false;
         const fallback = () => {

@@ -17,7 +17,6 @@ export interface TestRunningProps extends AnswerAreaProps {
   mode: TestMode;
   /** True when the candidate answers in typing mode, so timing labels say untimed. */
   untimed?: boolean;
-  testId?: string;
   testTitle?: string;
   questions: Question[];
   currentIndex: number;
@@ -33,7 +32,6 @@ interface WakeLockLike {
 export function TestRunning({
   mode,
   untimed = false,
-  testId,
   testTitle,
   questions,
   question,
@@ -68,8 +66,8 @@ export function TestRunning({
   // The examiner reads each new question aloud. Questions stay hidden unless opened.
   useEffect(() => {
     if (!supported) return;
-    speak(question, testId);
-  }, [question, supported, speak, testId]);
+    speak(question);
+  }, [question, supported, speak]);
 
   // Stop the examiner voice before the microphone records.
   useEffect(() => {
@@ -162,7 +160,7 @@ export function TestRunning({
               speechSupported={supported}
               examinerSpeaking={speaking}
               onToggleQuestion={() => setQuestionVisible((current) => !current)}
-              onSpeak={() => (speaking ? stop() : speak(question, testId))}
+              onSpeak={() => (speaking ? stop() : speak(question))}
             />
           </div>
 

@@ -1,106 +1,126 @@
 #!/usr/bin/env bun
-// Pre-generates examiner MP3 audio for every question in the test store and
-// saves it in the server audio cache (Postgres). It needs DEEPGRAM_API_KEY and
-// DATABASE_URL. It does not touch the app flow, scoring or prompts.
+// Pre-generates examiner MP3 audio for every built-in question with Kokoro-82M
+// and saves it as static files in public/audio/questions. No API is called.
+// The browser plays these files and uses browser speech when a file is missing.
 
-import { mock } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { examinerText } from "@/lib/examiner-text";
-import type { PracticeTest } from "@/lib/tests/schema";
+import { questionAudioKey } from "@/lib/question-audio";
+import { createBuiltInTests } from "@/lib/tests/builtinTests";
 
-mock.module("server-only", () => ({}));
-
-const { hasDatabase } = await import("@/lib/db");
-const { listTests } = await import("@/lib/tests/store");
-const { readCachedAudio } = await import("@/lib/tts/cache");
-const {
-  audioCacheKey,
-  getAudioForText,
-} = await import("@/lib/tts/question-audio");
-const { hasSpeechProvider, questionVoiceModel } = await import(
-  "@/lib/tts/provider"
-);
+const OUT_DIR = path.join(process.cwd(), "public", "audio", "questions");
+const MODEL_DIR =
+  process.env.KOKORO_MODEL_DIR?.trim() ||
+  path.join(process.cwd(), ".venv", "kokoro");
+const PYTHON =
+  process.env.KOKORO_PYTHON?.trim() ||
+  (process.platform === "win32"
+    ? path.join(process.cwd(), ".venv", "Scripts", "python.exe")
+    : path.join(process.cwd(), ".venv", "bin", "python"));
 
 function printHelp(): void {
   console.log(
     [
       "Usage: bun scripts/generate-question-audio.ts [options]",
       "",
-      "Creates one MP3 per test question and saves it in the server cache.",
-      "Needs DEEPGRAM_API_KEY and DATABASE_URL in the environment.",
+      "Makes one MP3 per built-in question with Kokoro-82M (kokoro-onnx).",
+      "Files go to public/audio/questions/<key>.mp3 and are served as static files.",
+      "Needs Python packages kokoro-onnx and soundfile, the model files in .venv/kokoro,",
+      "and ffmpeg on PATH. Set KOKORO_MODEL_DIR or KOKORO_PYTHON to change paths.",
       "",
       "Options:",
-      "  --test <id>  Only warm the questions of one test",
-      "  --help       Show this help",
+      "  --test <id>     Only make files for one built-in test",
+      "  --voice <name>  Kokoro voice (default bf_emma)",
+      "  --speed <n>     Speech speed (default 0.95)",
+      "  --force         Re-make files that already exist",
+      "  --help          Show this help",
     ].join("\n"),
   );
 }
 
-function parseTestId(argv: string[]): string | null {
-  for (let index = 0; index < argv.length; index += 1) {
-    if (argv[index] === "--test") return argv[index + 1]?.trim() || null;
-  }
-  return null;
+function argValue(argv: string[], name: string): string | null {
+  const index = argv.indexOf(name);
+  if (index < 0) return null;
+  return argv[index + 1]?.trim() || null;
 }
 
-async function main(): Promise<number> {
+function main(): number {
   const argv = process.argv.slice(2);
   if (argv.includes("--help") || argv.includes("-h")) {
     printHelp();
     return 0;
   }
-  if (!hasSpeechProvider()) {
-    console.error("DEEPGRAM_API_KEY is not set. No audio was made.");
+  if (!existsSync(PYTHON)) {
+    console.error(`Python was not found at ${PYTHON}. Set KOKORO_PYTHON.`);
     return 1;
   }
-  if (!hasDatabase()) {
-    console.error("DATABASE_URL is not set. The server cache needs Postgres.");
+  const modelPath = path.join(MODEL_DIR, "kokoro-v1.0.onnx");
+  const voicesPath = path.join(MODEL_DIR, "voices-v1.0.bin");
+  if (!existsSync(modelPath) || !existsSync(voicesPath)) {
+    console.error(`Kokoro model files are missing in ${MODEL_DIR}. Set KOKORO_MODEL_DIR.`);
     return 1;
   }
 
-  const onlyTest = parseTestId(argv);
-  const tests: PracticeTest[] = await listTests();
-  const selected = onlyTest
-    ? tests.filter((test) => test.id === onlyTest)
-    : tests;
+  const onlyTest = argValue(argv, "--test");
+  const tests = createBuiltInTests();
+  const selected = onlyTest ? tests.filter((test) => test.id === onlyTest) : tests;
   if (selected.length === 0) {
-    console.error(onlyTest ? `Test not found: ${onlyTest}` : "No tests found.");
+    console.error(onlyTest ? `Test not found: ${onlyTest}` : "No built-in tests found.");
     return 1;
   }
 
-  const model = questionVoiceModel();
-  const seen = new Set<string>();
-  let cached = 0;
-  let created = 0;
-  const failed: string[] = [];
-
+  const texts = new Map<string, string>();
   for (const test of selected) {
     for (const question of test.questions) {
       const text = examinerText(question).trim();
-      if (!text || seen.has(text)) continue;
-      seen.add(text);
-      if (await readCachedAudio(audioCacheKey(text, model))) {
-        cached += 1;
-        continue;
-      }
-      const audio = await getAudioForText(text);
-      if (audio) {
-        created += 1;
-        console.log(`Made MP3: ${test.id} / ${question.id}`);
-      } else {
-        failed.push(`${test.id}/${question.id}`);
-      }
+      if (!text) continue;
+      texts.set(questionAudioKey(text), text);
     }
   }
 
-  console.log(
-    `Done. ${created} new MP3, ${cached} already cached, ${failed.length} failed.`,
+  const scratch = mkdtempSync(path.join(tmpdir(), "saythi-audio-"));
+  const inputPath = path.join(scratch, "texts.json");
+  writeFileSync(
+    inputPath,
+    JSON.stringify([...texts].map(([key, text]) => ({ key, text }))),
+    "utf8",
   );
-  if (failed.length > 0) {
-    console.error(`Failed: ${failed.join(", ")}`);
-    return 1;
+
+  const pythonArgs = [
+    path.join(process.cwd(), "scripts", "kokoro-question-audio.py"),
+    "--input", inputPath,
+    "--out", OUT_DIR,
+    "--model-dir", MODEL_DIR,
+  ];
+  const voice = argValue(argv, "--voice");
+  if (voice) pythonArgs.push("--voice", voice);
+  const speed = argValue(argv, "--speed");
+  if (speed) pythonArgs.push("--speed", speed);
+  if (argv.includes("--force")) pythonArgs.push("--force");
+
+  try {
+    const result = spawnSync(PYTHON, pythonArgs, { stdio: "inherit" });
+    if (result.status !== 0) {
+      console.error("Audio generation failed.");
+      return result.status ?? 1;
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
+
+  const files = readdirSync(OUT_DIR).filter((name) => name.endsWith(".mp3"));
+  const total = files.reduce(
+    (sum, name) => sum + statSync(path.join(OUT_DIR, name)).size,
+    0,
+  );
+  console.log(
+    `Done. ${files.length} MP3 files, ${(total / 1024 / 1024).toFixed(2)} MB in public/audio/questions.`,
+  );
   return 0;
 }
 
-process.exit(await main());
+process.exit(main());
