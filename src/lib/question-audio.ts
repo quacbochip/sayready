@@ -25,3 +25,13 @@ export function questionAudioKey(text: string): string {
 export function questionAudioPath(text: string): string {
   return `/audio/questions/${questionAudioKey(text)}.mp3`;
 }
+
+/** Stable file key for one guide conversation (question and answer text). */
+export function guideAudioKey(question: string, answer: string): string {
+  return questionAudioKey(`${question.trim()}\n${answer.trim()}`);
+}
+
+/** Static file path of the pre-made guide conversation MP3. */
+export function guideAudioPath(question: string, answer: string): string {
+  return `/audio/guides/${guideAudioKey(question, answer)}.mp3`;
+}

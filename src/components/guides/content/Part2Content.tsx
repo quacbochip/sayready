@@ -2,18 +2,12 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
-
-const CUE_CARD_QUESTION =
-  "Describe a skill you learned that was difficult at first.";
-const CUE_CARD_BULLETS = [
-  "what the skill was",
-  "when and where you learned it",
-  "how you practised it",
-  "and explain how you felt when you could finally do it well.",
-];
-const CUE_CARD_SPEECH = `${CUE_CARD_QUESTION} You should say: ${CUE_CARD_BULLETS.join(", ")}`;
-const MODEL_ANSWER =
-  "I'd like to talk about swimming, which I learned when I was about nine years old at a small pool near my grandparents' house. At first, I was really afraid of putting my head under the water, so the first few lessons were quite frustrating. My instructor asked me to practise blowing bubbles and kicking with a board before I tried to swim on my own. I also went to the pool twice a week with my cousin, and he kept encouraging me. After about two months, something just clicked and I managed to swim across the pool without stopping. I felt so proud of myself that day, because I had almost given up a few times. Looking back, the whole experience taught me that progress takes patience, and that practising a little bit every week is better than trying to learn everything at once.";
+import {
+  PART2_CUE_CARD_BULLETS as CUE_CARD_BULLETS,
+  PART2_CUE_CARD_QUESTION as CUE_CARD_QUESTION,
+  PART2_CUE_CARD_SPEECH as CUE_CARD_SPEECH,
+  PART2_MODEL_ANSWER as MODEL_ANSWER,
+} from "@/lib/guide-samples";
 
 export function Part2Content(): ReactElement {
   return (

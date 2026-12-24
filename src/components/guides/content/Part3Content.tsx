@@ -2,11 +2,10 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
-
-const EXAMPLE_QUESTION =
-  "Do you think people rely too much on technology in their daily lives?";
-const EXAMPLE_ANSWER =
-  "I think many people do, yes, especially in big cities. Technology saves time, so it is easy to depend on it. For example, most of my friends cannot go to a new place without a map app, even when the route is quite simple. However, I would not say everyone relies on it too much. Some people still cook, read paper books and keep paper notes because they enjoy it. So I'd say the problem is not technology itself, but how much we use it without thinking.";
+import {
+  PART3_EXAMPLE_ANSWER as EXAMPLE_ANSWER,
+  PART3_EXAMPLE_QUESTION as EXAMPLE_QUESTION,
+} from "@/lib/guide-samples";
 
 export function Part3Content(): ReactElement {
   return (

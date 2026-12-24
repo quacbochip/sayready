@@ -68,7 +68,8 @@ function pickVoices(): {
 
 /**
  * Plays a two-voice conversation: the question in a lower examiner voice,
- * then the sample answer in a higher second voice.
+ * then the sample answer in a higher second voice. When a static MP3 URL is
+ * given it plays that file first, and falls back to browser speech on error.
  */
 export function useSampleVoice() {
   const supported = useSyncExternalStore(
@@ -78,23 +79,34 @@ export function useSampleVoice() {
   );
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const tokenRef = useRef(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const stop = useCallback(() => {
-    tokenRef.current += 1;
+  const clearAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
-    setActiveKey(null);
   }, []);
 
-  const play = useCallback(
-    (key: string, question: string, answer: string) => {
+  const stop = useCallback(() => {
+    tokenRef.current += 1;
+    clearAudio();
+    setActiveKey(null);
+  }, [clearAudio]);
+
+  const speakConversation = useCallback(
+    (token: number, key: string, question: string, answer: string) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setActiveKey(null);
         return;
       }
       const synth = window.speechSynthesis;
-      tokenRef.current += 1;
-      const token = tokenRef.current;
       synth.cancel();
       const voices = pickVoices();
       setActiveKey(key);
@@ -147,14 +159,46 @@ export function useSampleVoice() {
     [],
   );
 
+  const play = useCallback(
+    (key: string, question: string, answer: string, audioUrl?: string) => {
+      if (typeof window === "undefined") return;
+      tokenRef.current += 1;
+      const token = tokenRef.current;
+      clearAudio();
+
+      if (audioUrl && typeof Audio !== "undefined") {
+        const audio = new Audio(audioUrl);
+        audio.preload = "auto";
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || token !== tokenRef.current) return;
+          fellBack = true;
+          if (audioRef.current === audio) audioRef.current = null;
+          speakConversation(token, key, question, answer);
+        };
+        audio.onended = () => {
+          if (token !== tokenRef.current) return;
+          if (audioRef.current === audio) audioRef.current = null;
+          setActiveKey(null);
+        };
+        audio.onerror = fallback;
+        audioRef.current = audio;
+        setActiveKey(key);
+        void audio.play().catch(fallback);
+        return;
+      }
+
+      speakConversation(token, key, question, answer);
+    },
+    [clearAudio, speakConversation],
+  );
+
   useEffect(() => {
     return () => {
       tokenRef.current += 1;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      clearAudio();
     };
-  }, []);
+  }, [clearAudio]);
 
   return { supported, activeKey, play, stop };
 }

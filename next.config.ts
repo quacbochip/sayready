@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
         headers: PUBLIC_PAGE_HEADERS,
       })),
       { source: "/audio/questions/:path*", headers: STATIC_AUDIO_HEADERS },
+      { source: "/audio/guides/:path*", headers: STATIC_AUDIO_HEADERS },
     ];
   },
   turbopack: {

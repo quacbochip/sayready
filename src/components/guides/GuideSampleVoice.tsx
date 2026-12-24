@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { Play, Square } from "lucide-react";
 
 import { useSampleVoice } from "@/hooks/useSampleVoice";
+import { guideAudioPath } from "@/lib/question-audio";
 
 interface GuideSampleVoiceProps {
   /** Unique id of the sample on this page. */
@@ -31,7 +32,9 @@ export function GuideSampleVoice({
     <button
       type="button"
       onClick={() =>
-        playing ? voice.stop() : voice.play(id, question, answer)
+        playing
+          ? voice.stop()
+          : voice.play(id, question, answer, guideAudioPath(question, answer))
       }
       title="Giọng giám khảo đọc câu hỏi, giọng thứ hai đọc câu trả lời."
       className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"

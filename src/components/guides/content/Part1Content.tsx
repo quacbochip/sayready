@@ -2,10 +2,10 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { GuideSampleVoice } from "@/components/guides/GuideSampleVoice";
-
-const EXAMPLE_QUESTION = "Do you prefer studying at home or at a library?";
-const EXAMPLE_GOOD_ANSWER =
-  "I usually study at home because my desk is quiet, and I can make tea whenever I need a short break. But when I have an important exam, I go to the library, since seeing other people work helps me stay focused.";
+import {
+  PART1_EXAMPLE_ANSWER as EXAMPLE_GOOD_ANSWER,
+  PART1_EXAMPLE_QUESTION as EXAMPLE_QUESTION,
+} from "@/lib/guide-samples";
 
 export function Part1Content(): ReactElement {
   return (
