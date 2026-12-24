@@ -130,6 +130,10 @@ export function dailyTranscribeLimit(): number {
   return envLimit("DAILY_TRANSCRIBE_LIMIT", 200);
 }
 
+export function hourlyVisitLimit(): number {
+  return envLimit("HOURLY_VISIT_LIMIT", 10);
+}
+
 export function hourlySampleLimit(): number {
   return envLimit("HOURLY_SAMPLE_LIMIT", 5);
 }
