@@ -8,7 +8,10 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { examinerText } from "@/lib/examiner-text";
 import type { Question } from "@/lib/questions";
+
+export { examinerText };
 
 const PREFERRED_VOICES = [
   /Google UK English Female/i,
@@ -23,29 +26,26 @@ function subscribeToNothing(): () => void {
 }
 
 function getSpeechSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
+  if (typeof window === "undefined") return false;
+  const hasSynth =
     "speechSynthesis" in window &&
-    typeof SpeechSynthesisUtterance !== "undefined"
-  );
+    typeof SpeechSynthesisUtterance !== "undefined";
+  return hasSynth || typeof Audio !== "undefined";
 }
 
 function getServerSpeechSupported(): boolean {
   return false;
 }
 
-/** Text the examiner reads aloud for a question or cue card. */
-export function examinerText(question: Question): string {
-  if (question.part === 2) {
-    const bullets = question.bullets ?? [];
-    if (bullets.length > 0) {
-      return `${question.prompt} You should say: ${bullets.join("; ")}.`;
-    }
-  }
-  return question.prompt;
+/** URL of the cached examiner MP3 for one test question. */
+export function questionAudioUrl(testId: string, questionId: string): string {
+  return `/api/questions/audio?testId=${encodeURIComponent(testId)}&questionId=${encodeURIComponent(questionId)}`;
 }
 
-/** Reads a question aloud with the browser speech synthesizer. */
+/**
+ * Reads a question aloud. It plays the cached server MP3 when a test id is
+ * known, and falls back to the browser speech synthesizer on any failure.
+ */
 export function useExaminerVoice() {
   const supported = useSyncExternalStore(
     subscribeToNothing,
@@ -56,6 +56,7 @@ export function useExaminerVoice() {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const timerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const pickVoice = useCallback((): SpeechSynthesisVoice | null => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -78,6 +79,7 @@ export function useExaminerVoice() {
 
   useEffect(() => {
     if (!supported) return;
+    if (!("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     voiceRef.current = pickVoice();
     const onVoicesChanged = () => {
@@ -92,6 +94,13 @@ export function useExaminerVoice() {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    const audio = audioRef.current;
+    if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -99,9 +108,10 @@ export function useExaminerVoice() {
     setSpeaking(false);
   }, []);
 
-  const speak = useCallback(
+  const speakWithBrowser = useCallback(
     (question: Question) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setSpeaking(false);
         return;
       }
       const synth = window.speechSynthesis;
@@ -146,11 +156,61 @@ export function useExaminerVoice() {
     [pickVoice],
   );
 
+  const speak = useCallback(
+    (question: Question, testId?: string) => {
+      if (typeof window === "undefined") return;
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      const previousAudio = audioRef.current;
+      if (previousAudio) {
+        previousAudio.onended = null;
+        previousAudio.onerror = null;
+        previousAudio.pause();
+        audioRef.current = null;
+      }
+
+      if (testId && question.id && typeof Audio !== "undefined") {
+        const audio = new Audio(questionAudioUrl(testId, question.id));
+        audio.preload = "auto";
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || audioRef.current !== audio) return;
+          fellBack = true;
+          audioRef.current = null;
+          speakWithBrowser(question);
+        };
+        audio.onended = () => {
+          if (audioRef.current !== audio) return;
+          audioRef.current = null;
+          setSpeaking(false);
+        };
+        audio.onerror = fallback;
+        audioRef.current = audio;
+        setSpeaking(true);
+        void audio.play().catch(fallback);
+        return;
+      }
+
+      speakWithBrowser(question);
+    },
+    [speakWithBrowser],
+  );
+
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
+      }
+      const audio = audioRef.current;
+      if (audio) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
+        audioRef.current = null;
       }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
