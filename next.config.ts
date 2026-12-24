@@ -22,14 +22,6 @@ const PUBLIC_PAGE_SOURCES = [
   "/guides/:slug*",
 ];
 
-// Pre-made question MP3 files never change: a new text makes a new file name.
-const STATIC_AUDIO_HEADERS = [
-  {
-    key: "Cache-Control",
-    value: "public, max-age=31536000, immutable",
-  },
-];
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -40,8 +32,6 @@ const nextConfig: NextConfig = {
         source,
         headers: PUBLIC_PAGE_HEADERS,
       })),
-      { source: "/audio/questions/:path*", headers: STATIC_AUDIO_HEADERS },
-      { source: "/audio/guides/:path*", headers: STATIC_AUDIO_HEADERS },
     ];
   },
   turbopack: {

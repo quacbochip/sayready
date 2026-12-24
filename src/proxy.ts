@@ -34,8 +34,19 @@ function mayNeedClerk(request: NextRequest): boolean {
     );
 }
 
+/** MP3 files are only served through the signed /api/audio route. */
+function isBlockedAudioPath(pathname: string): boolean {
+  return pathname.toLowerCase().startsWith("/audio/");
+}
+
 /** Runs Clerk session handling only when Clerk keys are set and the request needs it. */
 export default async function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (isBlockedAudioPath(request.nextUrl.pathname)) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   if (!hasClerkKeys) return NextResponse.next();
   if (!mayNeedClerk(request)) return NextResponse.next();
   if (!clerk) clerk = clerkMiddleware();

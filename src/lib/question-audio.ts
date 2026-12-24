@@ -1,3 +1,6 @@
+/** Folder name of one group of MP3 files under public/audio. */
+export type AudioKind = "questions" | "guides";
+
 function fnv1a32(bytes: Uint8Array, seed: number): number {
   let hash = seed >>> 0;
   for (const byte of bytes) {

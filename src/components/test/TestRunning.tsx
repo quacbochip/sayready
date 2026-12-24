@@ -44,7 +44,7 @@ export function TestRunning({
   ...answerAreaProps
 }: TestRunningProps) {
   const { t } = useI18n();
-  const { supported, speaking, speak, stop } = useExaminerVoice();
+  const { supported, speaking, speak, stop, prefetch } = useExaminerVoice();
   const [questionVisible, setQuestionVisible] = useState(false);
   const answerRef = useRef<HTMLDivElement>(null);
   const prevIndexRef = useRef(currentIndex);
@@ -64,10 +64,13 @@ export function TestRunning({
   }, [currentIndex, step, recorder.phase]);
 
   // The examiner reads each new question aloud. Questions stay hidden unless opened.
+  // The next question gets its signed audio link early, so its MP3 can start at once.
   useEffect(() => {
     if (!supported) return;
+    const next = questions[currentIndex + 1];
+    if (next) prefetch(next);
     speak(question);
-  }, [question, supported, speak]);
+  }, [question, questions, currentIndex, supported, prefetch, speak]);
 
   // Stop the examiner voice before the microphone records.
   useEffect(() => {
