@@ -1,5 +1,5 @@
 /** Folder name of one group of MP3 files under public/audio. */
-export type AudioKind = "questions" | "guides";
+export type AudioKind = "questions" | "guides" | "samples";
 
 function fnv1a32(bytes: Uint8Array, seed: number): number {
   let hash = seed >>> 0;

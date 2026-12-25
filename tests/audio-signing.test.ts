@@ -183,6 +183,7 @@ describe("signed audio links", () => {
     expect(isAudioKey("../questions/abc")).toBe(false);
     expect(isAudioKind("questions")).toBe(true);
     expect(isAudioKind("guides")).toBe(true);
+    expect(isAudioKind("samples")).toBe(true);
     expect(isAudioKind("other")).toBe(false);
     const { exp, sig } = tokenFromUrl(
       signAudioUrl("questions", QUESTION_KEY, nowSeconds() + 300),

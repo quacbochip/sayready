@@ -6,7 +6,7 @@ import type { AudioKind } from "@/lib/question-audio";
 
 export type { AudioKind };
 
-export const AUDIO_KINDS: readonly AudioKind[] = ["questions", "guides"];
+export const AUDIO_KINDS: readonly AudioKind[] = ["questions", "guides", "samples"];
 
 const KEY_PATTERN = /^[0-9a-f]{16}$/;
 const FILE_PATTERN = /^([0-9a-f]{16})\.mp3$/;

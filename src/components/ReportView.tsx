@@ -35,6 +35,7 @@ import { ReportHeader } from "./report/ReportHeader";
 import { ReportNotice } from "./report/ReportNotice";
 import { ReportTopActions } from "./report/ReportTopActions";
 import { SavedWordsSection } from "./report/SavedWordsSection";
+import { SampleConversationSection } from "./report/SampleConversationSection";
 import { SaveReportPrompt } from "./report/SaveReportPrompt";
 import { ScoreOverviewCard } from "./report/ScoreOverviewCard";
 import { StrengthsSection } from "./report/StrengthsSection";
@@ -187,6 +188,7 @@ export function ReportView({
           lowestAssessedKey={lowestAssessedKey}
         />
         <PracticePlanSection tips={report.tips} />
+        <SampleConversationSection overall={report.overall} />
         <AnswersSection
           entries={answerEntries}
           answerByQuestion={answerByQuestion}
