@@ -22,9 +22,21 @@ import { countWords } from "@/lib/report-utils";
 import { captureEvent } from "@/lib/analytics";
 import { saveStoredReport } from "@/lib/report-store";
 import {
+  readSetupPreferences,
+  saveSetupPreferences,
+  type AnswerInputMode,
+  type SetupPreferences,
+} from "@/lib/setup-preferences";
+import {
   clearTeacherAudio,
   uploadTeacherAudio,
 } from "@/lib/teacher-audio-client";
+import {
+  clearTestDraft,
+  readTestDraft,
+  saveTestDraft,
+  type TestDraft,
+} from "@/lib/test-draft";
 import { turnstileHeaders } from "@/lib/turnstile/client";
 import type { AnswerRecord, Report } from "@/lib/types";
 
@@ -35,7 +47,7 @@ import { TestRunning } from "./test/TestRunning";
 import { TestSetup } from "./test/TestSetup";
 import type { TestStage, TestStep } from "./test/types";
 
-type InputMode = "voice" | "typed";
+type InputMode = AnswerInputMode;
 
 /** Everything needed to score one finished test. */
 interface ScoringInput {
@@ -47,48 +59,9 @@ interface ScoringInput {
   lang: Lang;
 }
 
-const INPUT_MODE_KEY = "saythi:v1:answer-mode";
-const ANSWER_FLOW_KEY = "saythi:v1:answer-flow";
-
-function readHandsFree(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    return window.sessionStorage.getItem(ANSWER_FLOW_KEY) !== "tap";
-  } catch {
-    return true;
-  }
-}
-
-function storeHandsFree(handsFree: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(
-      ANSWER_FLOW_KEY,
-      handsFree ? "hands-free" : "tap",
-    );
-  } catch {
-    // Storage can be blocked; the in-memory choice still works.
-  }
-}
-
-function readInputMode(): InputMode {
-  if (typeof window === "undefined") return "voice";
-  try {
-    return window.sessionStorage.getItem(INPUT_MODE_KEY) === "typed"
-      ? "typed"
-      : "voice";
-  } catch {
-    return "voice";
-  }
-}
-
-function storeInputMode(mode: InputMode): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(INPUT_MODE_KEY, mode);
-  } catch {
-    // Storage can be blocked; the in-memory choice still works.
-  }
+/** Saves one setup choice change and keeps the other saved choices. */
+function patchPreferences(patch: Partial<SetupPreferences>): void {
+  saveSetupPreferences({ ...readSetupPreferences(), ...patch });
 }
 
 async function fetchActiveTests(): Promise<PublicTest[]> {
@@ -121,9 +94,10 @@ export function TestExperience() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [step, setStep] = useState<TestStep>("ready");
-  const [inputMode, setInputMode] = useState<InputMode>(() => readInputMode());
-  const [handsFree, setHandsFree] = useState<boolean>(() => readHandsFree());
+  const [inputMode, setInputMode] = useState<InputMode>("voice");
+  const [handsFree, setHandsFree] = useState<boolean>(true);
   const [teacherReview, setTeacherReview] = useState(false);
+  const [draft, setDraft] = useState<TestDraft | null>(null);
   const [notes, setNotes] = useState("");
   const [prepRemaining, setPrepRemaining] = useState(0);
   const prepEndsAtRef = useRef(0);
@@ -148,11 +122,14 @@ export function TestExperience() {
       const loaded = await fetchActiveTests();
       setTests(loaded);
       setTestsError(null);
-      setSelectedTestId((current) =>
-        loaded.some((test) => test.id === current)
-          ? current
-          : (loaded[0]?.id ?? ""),
-      );
+      const prefs = readSetupPreferences();
+      setSelectedTestId((current) => {
+        if (loaded.some((test) => test.id === current)) return current;
+        if (prefs.testId && loaded.some((test) => test.id === prefs.testId)) {
+          return prefs.testId;
+        }
+        return loaded[0]?.id ?? "";
+      });
     } catch {
       setTestsError(t("error.loadTests"));
     } finally {
@@ -173,27 +150,27 @@ export function TestExperience() {
         if (cancelled) return;
         // The hero's quick-practice link opens /test?mode=quick. A retake
         // link also names the test to repeat in /test?test=...
+        const prefs = readSetupPreferences();
         let requestedTest = "";
+        let resolvedMode: TestMode = prefs.mode;
         try {
           const params = new URLSearchParams(window.location.search);
-          if (params.get("mode") === "quick") setMode("quick");
+          if (params.get("mode") === "quick") resolvedMode = "quick";
           requestedTest = params.get("test") ?? "";
         } catch {
           // Ignore a missing location.
         }
+        const resolvedTestId =
+          requestedTest && loaded.some((test) => test.id === requestedTest)
+            ? requestedTest
+            : prefs.testId && loaded.some((test) => test.id === prefs.testId)
+              ? prefs.testId
+              : (loaded[0]?.id ?? "");
+        setMode(resolvedMode);
         setTests(loaded);
         setTestsError(null);
-        setSelectedTestId((current) => {
-          if (
-            requestedTest &&
-            loaded.some((test) => test.id === requestedTest)
-          ) {
-            return requestedTest;
-          }
-          return loaded.some((test) => test.id === current)
-            ? current
-            : (loaded[0]?.id ?? "");
-        });
+        setSelectedTestId(resolvedTestId);
+        patchPreferences({ mode: resolvedMode, testId: resolvedTestId });
       })
       .catch(() => {
         if (cancelled) return;
@@ -253,6 +230,42 @@ export function TestExperience() {
     return () => window.removeEventListener("beforeunload", handler);
   }, [stage, t]);
 
+  // Save the unfinished test after each change, so a reload can resume it.
+  useEffect(() => {
+    if (stage !== "running" || !activeTest) return;
+    const timer = window.setTimeout(() => {
+      saveTestDraft({
+        savedAt: Date.now(),
+        mode,
+        testId: activeTest.id,
+        testTitle: activeTest.title,
+        questions: activeQuestions,
+        answers,
+        currentIndex,
+        typedText,
+        notes,
+        inputMode,
+        handsFree,
+        teacherReview,
+        lang,
+      });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [
+    stage,
+    activeTest,
+    activeQuestions,
+    mode,
+    answers,
+    currentIndex,
+    typedText,
+    notes,
+    inputMode,
+    handsFree,
+    teacherReview,
+    lang,
+  ]);
+
   // Count down the Part 2 preparation minute.
   useEffect(() => {
     if (stage !== "running" || step !== "prep") return;
@@ -285,12 +298,27 @@ export function TestExperience() {
 
   const chooseInputMode = (next: InputMode) => {
     setInputMode(next);
-    storeInputMode(next);
+    patchPreferences({ inputMode: next });
   };
 
   const chooseHandsFree = (next: boolean) => {
     setHandsFree(next);
-    storeHandsFree(next);
+    patchPreferences({ handsFree: next });
+  };
+
+  const selectMode = (next: TestMode) => {
+    setMode(next);
+    patchPreferences({ mode: next });
+  };
+
+  const selectTest = (id: string) => {
+    setSelectedTestId(id);
+    patchPreferences({ testId: id });
+  };
+
+  const selectTeacherReview = (value: boolean) => {
+    setTeacherReview(value);
+    patchPreferences({ teacherReview: value });
   };
 
   const resetQuestionState = (next: Question, mode: InputMode = inputMode) => {
@@ -321,16 +349,15 @@ export function TestExperience() {
     setGradingStep(0);
     setGradingQueuePosition(null);
     clearTeacherAudio();
+    clearTestDraft();
+    setDraft(null);
     teacherUploadsRef.current = [];
-    const startMode = readInputMode();
-    const startHandsFree = readHandsFree();
-    setInputMode(startMode);
-    setHandsFree(startHandsFree);
-    if (startMode === "voice" && startHandsFree) {
+    patchPreferences({ mode: selectedMode, testId: test.id });
+    if (inputMode === "voice" && handsFree) {
       // Ask for microphone access on this tap, before the first question ends.
       void recorder.warmUpMicrophone();
     }
-    resetQuestionState(questions[0], startMode);
+    resetQuestionState(questions[0], inputMode);
     setStage("running");
     captureEvent(
       selectedMode === "quick" ? "quick_started" : "mock_started",
@@ -348,8 +375,52 @@ export function TestExperience() {
       });
       recorder.reset();
       clearTeacherAudio();
+      clearTestDraft();
+      setDraft(null);
       router.push("/");
     }
+  };
+
+  const resumeDraft = () => {
+    if (!draft) return;
+    const current = draft.questions[draft.currentIndex];
+    if (!current) return;
+    setMode(draft.mode);
+    setActiveTest({ id: draft.testId, title: draft.testTitle });
+    setActiveQuestions(draft.questions);
+    setAnswers(draft.answers);
+    setCurrentIndex(draft.currentIndex);
+    setInputMode(draft.inputMode);
+    setHandsFree(draft.handsFree);
+    setTeacherReview(draft.teacherReview);
+    setNotes(draft.notes);
+    setTypedText(draft.typedText);
+    setTypedError(null);
+    setAnswerError(null);
+    setPrepRemaining(0);
+    setStep(
+      draft.inputMode === "typed"
+        ? "typed"
+        : current.part === 2
+          ? "cue"
+          : "ready",
+    );
+    recorder.reset();
+    setDraft(null);
+    setStage("running");
+    patchPreferences({
+      mode: draft.mode,
+      testId: draft.testId,
+      inputMode: draft.inputMode,
+      handsFree: draft.handsFree,
+      teacherReview: draft.teacherReview,
+    });
+    window.scrollTo(0, 0);
+  };
+
+  const discardDraft = () => {
+    clearTestDraft();
+    setDraft(null);
   };
 
   async function runAssessment(input: ScoringInput, resume?: PendingAssessment) {
@@ -530,6 +601,7 @@ export function TestExperience() {
       await Promise.allSettled(teacherUploadsRef.current);
       if (stopped()) return;
       clearPendingAssessment();
+      clearTestDraft();
       scoringRef.current = null;
       captureEvent("mock_completed", { mode: input.mode });
       router.push("/report");
@@ -550,21 +622,28 @@ export function TestExperience() {
   // submission up again instead of sending a new one.
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      const prefs = readSetupPreferences();
+      setHandsFree(prefs.handsFree);
+      setTeacherReview(prefs.teacherReview);
+      setInputMode(prefs.inputMode);
       const pending = readPendingAssessment();
-      if (!pending) return;
-      const input: ScoringInput = {
-        mode: pending.mode,
-        testId: pending.testId,
-        testTitle: pending.testTitle,
-        questions: pending.questions,
-        answers: pending.answers,
-        lang: pending.lang,
-      };
-      setMode(input.mode);
-      setActiveTest({ id: input.testId, title: input.testTitle });
-      setActiveQuestions(input.questions);
-      setAnswers(input.answers);
-      void runAssessment(input, pending);
+      if (pending) {
+        const input: ScoringInput = {
+          mode: pending.mode,
+          testId: pending.testId,
+          testTitle: pending.testTitle,
+          questions: pending.questions,
+          answers: pending.answers,
+          lang: pending.lang,
+        };
+        setMode(input.mode);
+        setActiveTest({ id: input.testId, title: input.testTitle });
+        setActiveQuestions(input.questions);
+        setAnswers(input.answers);
+        void runAssessment(input, pending);
+        return;
+      }
+      setDraft(readTestDraft());
     }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -581,6 +660,7 @@ export function TestExperience() {
     });
     if (isLastQuestion) {
       // Release the browser playback copy as soon as the last answer is saved.
+      clearTestDraft();
       recorder.reset();
       if (activeTest) {
         void runAssessment({
@@ -717,10 +797,22 @@ export function TestExperience() {
         error={testsError}
         handsFree={handsFree}
         teacherReview={teacherReview}
-        onSelectMode={setMode}
-        onSelectTest={setSelectedTestId}
+        resume={
+          draft
+            ? {
+                title: draft.testTitle,
+                answered: draft.answers.length,
+                total: draft.questions.length,
+                questionNumber: draft.currentIndex + 1,
+              }
+            : null
+        }
+        onSelectMode={selectMode}
+        onSelectTest={selectTest}
         onSelectHandsFree={chooseHandsFree}
-        onSelectTeacherReview={setTeacherReview}
+        onSelectTeacherReview={selectTeacherReview}
+        onResumeDraft={resumeDraft}
+        onDiscardDraft={discardDraft}
         onRetry={retryLoadTests}
         onStart={startTest}
       />

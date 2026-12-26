@@ -170,11 +170,15 @@ export function QuestionCard({
                     : t("run.questionHidden")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {t("run.hiddenHintBefore")}{" "}
+                  {untimed
+                    ? t("run.hiddenHintTypedBefore")
+                    : t("run.hiddenHintBefore")}{" "}
                   <span className="font-semibold text-ink/80">
                     {t("run.showQuestion")}
                   </span>{" "}
-                  {t("run.hiddenHintAfter")}
+                  {untimed
+                    ? t("run.hiddenHintTypedAfter")
+                    : t("run.hiddenHintAfter")}
                 </p>
               </div>
             </div>
@@ -185,6 +189,7 @@ export function QuestionCard({
           <button
             type="button"
             onClick={onToggleQuestion}
+            aria-expanded={questionVisible}
             className={CARD_BTN}
           >
             {questionVisible ? (
@@ -209,11 +214,11 @@ export function QuestionCard({
 
       {showNotes ? (
         <div className="mt-4 rounded-2xl bg-lime/20 p-4 ring-1 ring-ink/5">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/50">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink/70">
             <NotebookPen size={13} aria-hidden />
             {t("run.notes")}
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/65">
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/75">
             {notes}
           </p>
         </div>

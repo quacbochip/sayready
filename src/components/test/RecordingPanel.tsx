@@ -43,7 +43,7 @@ export function RecordingPanel({
       ? "text-lime"
       : ratio > 0.2
         ? "text-amber-400"
-        : "text-accent";
+        : "text-accent-bright";
 
   return (
     <section className="relative overflow-hidden rounded-[2rem] bg-ink p-6 text-paper ring-1 ring-ink sm:p-8">
@@ -51,7 +51,7 @@ export function RecordingPanel({
       <div className="relative">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-lime">
-            <span className="relative flex h-2.5 w-2.5">
+            <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
             </span>
@@ -60,7 +60,7 @@ export function RecordingPanel({
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium tabular-nums text-paper/85">
             <Clock size={13} className="text-lime" aria-hidden />
             {formatTime(elapsed)}{" "}
-            <span className="text-paper/40">/ {formatTime(answerSeconds)}</span>
+            <span className="text-paper/70">/ {formatTime(answerSeconds)}</span>
           </span>
         </div>
 
@@ -114,35 +114,37 @@ export function RecordingPanel({
         </div>
 
         <div className="mt-6 min-h-[112px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-paper/45">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-paper/70">
             {t("rec.liveTranscript")}
           </p>
-          {liveFinal || liveInterim ? (
-            <p className="mt-2 text-[15px] leading-relaxed text-paper/90">
-              {liveFinal}{" "}
-              {liveInterim ? (
-                <span className="italic text-paper/45">{liveInterim}</span>
-              ) : null}
-            </p>
-          ) : (
-            <p className="mt-2 text-sm leading-relaxed text-paper/45">
-              {browserSpeechSupported
-                ? t("rec.startSpeaking")
-                : t("rec.listeningFallback")}
-            </p>
-          )}
+          <div aria-live="polite" aria-atomic="true">
+            {liveFinal || liveInterim ? (
+              <p className="mt-2 text-[15px] leading-relaxed text-paper/90">
+                {liveFinal}{" "}
+                {liveInterim ? (
+                  <span className="italic text-paper/70">{liveInterim}</span>
+                ) : null}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-paper/70">
+                {browserSpeechSupported
+                  ? t("rec.startSpeaking")
+                  : t("rec.listeningFallback")}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="mt-5 flex flex-col items-center gap-2.5">
           <button
             type="button"
             onClick={onStop}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#d55730] sm:w-auto sm:px-8"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#8f3517] focus-visible:outline-paper sm:w-auto sm:px-8"
           >
             <Square size={13} fill="currentColor" aria-hidden />
             {t("rec.stop")}
           </button>
-          <p className="text-center text-xs text-paper/45">
+          <p className="text-center text-xs text-paper/70">
             {handsFree
               ? t("rec.autoStopHandsFree", { time: formatTime(answerSeconds) })
               : t("rec.autoStop", { time: formatTime(answerSeconds) })}

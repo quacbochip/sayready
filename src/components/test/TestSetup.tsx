@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -27,6 +27,14 @@ import {
 import { SETUP_POINTS } from "./constants";
 import { PRIMARY, SECONDARY } from "./styles";
 
+/** Short description of an unfinished test, shown on the setup screen. */
+export interface ResumeSummary {
+  title: string;
+  answered: number;
+  total: number;
+  questionNumber: number;
+}
+
 export interface TestSetupProps {
   mode: TestMode;
   tests: PublicTest[];
@@ -35,12 +43,41 @@ export interface TestSetupProps {
   error: string | null;
   handsFree: boolean;
   teacherReview: boolean;
+  resume: ResumeSummary | null;
   onSelectMode: (mode: TestMode) => void;
   onSelectTest: (id: string) => void;
   onSelectHandsFree: (value: boolean) => void;
   onSelectTeacherReview: (value: boolean) => void;
+  onResumeDraft: () => void;
+  onDiscardDraft: () => void;
   onRetry: () => void;
   onStart: (mode: TestMode) => void;
+}
+
+/** Arrow, Home and End keys move the choice inside a radio group. */
+function handleRadioKeys(event: KeyboardEvent<HTMLButtonElement>): void {
+  const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+  if (!keys.includes(event.key)) return;
+  const group = event.currentTarget.closest('[role="radiogroup"]');
+  if (!group) return;
+  const radios = Array.from(
+    group.querySelectorAll<HTMLButtonElement>('[role="radio"]'),
+  );
+  const index = radios.indexOf(event.currentTarget);
+  if (index < 0 || radios.length === 0) return;
+  let next = index;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    next = (index + 1) % radios.length;
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    next = (index - 1 + radios.length) % radios.length;
+  } else if (event.key === "Home") {
+    next = 0;
+  } else {
+    next = radios.length - 1;
+  }
+  event.preventDefault();
+  radios[next]?.focus();
+  radios[next]?.click();
 }
 
 const MODE_KEYS: Record<
@@ -68,10 +105,13 @@ export function TestSetup({
   error,
   handsFree,
   teacherReview,
+  resume,
   onSelectMode,
   onSelectTest,
   onSelectHandsFree,
   onSelectTeacherReview,
+  onResumeDraft,
+  onDiscardDraft,
   onRetry,
   onStart,
 }: TestSetupProps) {
@@ -113,7 +153,7 @@ export function TestSetup({
         </div>
       </header>
 
-      <main className="relative overflow-hidden">
+      <main id="main-content" className="relative overflow-hidden">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-32 top-0 h-96 w-96 rounded-full bg-accent-soft/70 blur-3xl"
@@ -139,6 +179,42 @@ export function TestSetup({
 
           <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="animate-fade-up [animation-delay:80ms]">
+              {resume ? (
+                <div className="mb-5 flex flex-col gap-4 rounded-[1.6rem] bg-ink p-5 text-paper ring-1 ring-ink sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-lime">
+                      {t("setup.resumeTitle")}
+                    </p>
+                    <p className="mt-1.5 font-display text-xl font-semibold leading-tight tracking-[-0.02em]">
+                      {resume.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-paper/70">
+                      {t("setup.resumeDetail", {
+                        current: resume.questionNumber,
+                        total: resume.total,
+                        answered: resume.answered,
+                      })}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onResumeDraft}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-cream"
+                    >
+                      {t("setup.resumeButton")}
+                      <ArrowRight size={15} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onDiscardDraft}
+                      className="rounded-full px-4 py-2.5 text-sm font-semibold text-paper/80 transition-colors hover:bg-white/10 hover:text-paper"
+                    >
+                      {t("setup.resumeDiscard")}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               <div className="rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
                 <label
                   htmlFor="test-select"
@@ -232,7 +308,9 @@ export function TestSetup({
                       type="button"
                       role="radio"
                       aria-checked={selected}
+                      tabIndex={selected ? 0 : -1}
                       onClick={() => onSelectMode(key)}
+                      onKeyDown={handleRadioKeys}
                       className={`group flex h-full flex-col rounded-[1.75rem] p-6 text-left transition-all ${
                         selected
                           ? "bg-cream shadow-[0_18px_40px_-30px_rgba(20,38,31,0.45)] ring-2 ring-ink"
@@ -305,7 +383,9 @@ export function TestSetup({
                         type="button"
                         role="radio"
                         aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
                         onClick={() => onSelectHandsFree(value)}
+                        onKeyDown={handleRadioKeys}
                         className={`flex flex-col rounded-2xl p-4 text-left transition-all ${
                           selected
                             ? "bg-paper ring-2 ring-ink shadow-[0_12px_30px_-24px_rgba(20,38,31,0.55)]"

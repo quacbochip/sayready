@@ -59,7 +59,7 @@ export function ReadyPanel({
           type="button"
           onClick={onStart}
           aria-label={t("ready.startAria")}
-          className="grid h-[76px] w-[76px] place-items-center rounded-full bg-accent text-white shadow-[0_18px_36px_-14px_rgba(226,99,58,0.7)] transition-transform hover:scale-105 active:scale-95"
+          className="grid h-[76px] w-[76px] place-items-center rounded-full bg-accent text-white shadow-[0_18px_36px_-14px_rgba(168,64,28,0.7)] transition-transform hover:scale-105 focus-visible:outline-ink active:scale-95"
         >
           <Mic size={29} strokeWidth={2.1} aria-hidden />
         </button>
@@ -98,7 +98,7 @@ export function ReadyPanel({
         </button>
       </div>
       {part !== 2 ? (
-        <p className="mt-2 text-center text-xs leading-relaxed text-muted/80">
+        <p className="mt-2 text-center text-xs leading-relaxed text-muted">
           {t("ready.liveHint")}
         </p>
       ) : null}
