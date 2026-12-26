@@ -1,3 +1,5 @@
+import { speechText } from "@/lib/speech-text";
+
 /** Folder name of one group of MP3 files under public/audio. */
 export type AudioKind = "questions" | "guides" | "samples";
 
@@ -31,7 +33,8 @@ export function questionAudioPath(text: string): string {
 
 /** Stable file key for one guide conversation (question and answer text). */
 export function guideAudioKey(question: string, answer: string): string {
-  return questionAudioKey(`${question.trim()}\n${answer.trim()}`);
+  const spoken = `${speechText(question).trim()}\n${speechText(answer).trim()}`;
+  return questionAudioKey(spoken);
 }
 
 /** Static file path of the pre-made guide conversation MP3. */

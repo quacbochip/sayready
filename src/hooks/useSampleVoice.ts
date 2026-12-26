@@ -8,6 +8,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { speechText } from "@/lib/speech-text";
+
 const PREFERRED_VOICES = [
   /Google UK English Female/i,
   /Google UK English Male/i,
@@ -109,6 +111,8 @@ export function useSampleVoice() {
       const synth = window.speechSynthesis;
       synth.cancel();
       const voices = pickVoices();
+      const spokenQuestion = speechText(question);
+      const spokenAnswer = speechText(answer);
       setActiveKey(key);
 
       const speak = (
@@ -138,8 +142,8 @@ export function useSampleVoice() {
       };
 
       const speakAnswer = () =>
-        answer
-          ? speak(answer, voices.answer, ANSWER_RATE, ANSWER_PITCH, () =>
+        spokenAnswer
+          ? speak(spokenAnswer, voices.answer, ANSWER_RATE, ANSWER_PITCH, () =>
               setActiveKey(null),
             )
           : setActiveKey(null);
@@ -147,7 +151,7 @@ export function useSampleVoice() {
       window.setTimeout(
         () =>
           speak(
-            question,
+            spokenQuestion,
             voices.examiner,
             EXAMINER_RATE,
             EXAMINER_PITCH,

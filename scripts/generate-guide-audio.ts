@@ -10,6 +10,7 @@ import path from "node:path";
 
 import { guideConversations } from "@/lib/guide-samples";
 import { guideAudioKey } from "@/lib/question-audio";
+import { speechText } from "@/lib/speech-text";
 
 const OUT_DIR = path.join(process.cwd(), "public", "audio", "guides");
 const MODEL_DIR =
@@ -66,8 +67,8 @@ function main(): number {
 
   const items = guideConversations().map((guide) => ({
     key: guideAudioKey(guide.question, guide.answer),
-    question: guide.question,
-    answer: guide.answer,
+    question: speechText(guide.question),
+    answer: speechText(guide.answer),
   }));
 
   const scratch = mkdtempSync(path.join(tmpdir(), "saythi-guide-audio-"));
