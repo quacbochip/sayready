@@ -17,8 +17,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
 import { formatBand } from "@/lib/report-utils";
 
-import { ClickableText } from "./ClickableText";
-
 /** Props for the band sample conversation section on the report. */
 export interface SampleConversationSectionProps {
   /** Overall band of the report, used to pick the sample band. */
@@ -184,7 +182,7 @@ export function SampleConversationSection({
                           : t("report.sampleConversationCandidate")}
                         :{" "}
                       </span>
-                      <ClickableText text={turn.text} />
+                      {turn.text}
                     </p>
                   ))}
                 </div>

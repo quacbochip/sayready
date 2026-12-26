@@ -1,5 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 
+import { turnstileAfterTests } from "@/lib/turnstile/policy";
+
 /** Logs once at server start whether Turnstile bot protection will run. */
 function logBotProtection(): void {
   const hasSecret = Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
@@ -7,7 +9,12 @@ function logBotProtection(): void {
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim(),
   );
   if (hasSecret && hasSiteKey) {
-    console.log("[startup] Bot protection (Turnstile): ON.");
+    const after = turnstileAfterTests();
+    console.log(
+      after > 0
+        ? `[startup] Bot protection (Turnstile): ON. Token required after ${after} tests per device per day.`
+        : "[startup] Bot protection (Turnstile): ON. Token required for every test.",
+    );
     return;
   }
   const missing: string[] = [];

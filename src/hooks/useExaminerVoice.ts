@@ -134,6 +134,7 @@ export function useExaminerVoice() {
       }
       synth.cancel();
 
+      const token = playTokenRef.current;
       const utterance = new SpeechSynthesisUtterance(text);
       const voice = voiceRef.current ?? pickVoice();
       voiceRef.current = voice;
@@ -145,20 +146,18 @@ export function useExaminerVoice() {
       }
       utterance.rate = 0.95;
       utterance.pitch = 1;
-      utterance.onend = () => {
-        if (utteranceRef.current === utterance) {
+      const done = () => {
+        if (
+          token === playTokenRef.current &&
+          utteranceRef.current === utterance
+        ) {
           utteranceRef.current = null;
           setSpeaking(false);
           finish();
         }
       };
-      utterance.onerror = () => {
-        if (utteranceRef.current === utterance) {
-          utteranceRef.current = null;
-          setSpeaking(false);
-          finish();
-        }
-      };
+      utterance.onend = done;
+      utterance.onerror = done;
 
       utteranceRef.current = utterance;
       setSpeaking(true);
@@ -220,6 +219,8 @@ export function useExaminerVoice() {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+      playTokenRef.current += 1;
+      const token = playTokenRef.current;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const previousAudio = audioRef.current;
       if (previousAudio) {
@@ -228,8 +229,6 @@ export function useExaminerVoice() {
         previousAudio.pause();
         audioRef.current = null;
       }
-      playTokenRef.current += 1;
-      const token = playTokenRef.current;
       finish();
       if (!text) return Promise.resolve();
 

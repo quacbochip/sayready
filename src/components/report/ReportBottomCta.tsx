@@ -8,10 +8,18 @@ import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
 import type { TestMode } from "@/lib/questions";
 
+import { retakeHref } from "./report-helpers";
+
 /**
  * Shows the closing call to action under the report.
  */
-export function ReportBottomCta({ mode }: { mode: TestMode }): ReactElement {
+export function ReportBottomCta({
+  mode,
+  testId,
+}: {
+  mode: TestMode;
+  testId?: string;
+}): ReactElement {
   const { t } = useI18n();
   return (
     <section className="no-print mt-10 overflow-hidden rounded-[2rem] bg-cream p-7 ring-1 ring-line sm:p-9">
@@ -29,7 +37,7 @@ export function ReportBottomCta({ mode }: { mode: TestMode }): ReactElement {
         </div>
         <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
           <Link
-            href="/test"
+            href={retakeHref(mode, testId)}
             onClick={() =>
               captureEvent("report_retake_clicked", { mode, place: "bottom" })
             }

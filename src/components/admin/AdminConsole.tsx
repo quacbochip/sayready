@@ -20,6 +20,7 @@ import {
   type PracticeTest,
 } from "@/lib/tests/schema";
 
+import { ScoringHealthPanel } from "./ScoringHealthPanel";
 import { TeacherRequestsPanel } from "./TeacherRequestsPanel";
 import { TestEditor } from "./TestEditor";
 
@@ -97,7 +98,7 @@ export function AdminConsole() {
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importResult, setImportResult] = useState<string | null>(null);
-  const [tab, setTab] = useState<"tests" | "requests">("tests");
+  const [tab, setTab] = useState<"tests" | "requests" | "health">("tests");
   const handleUnauthorized = useCallback(() => setView("login"), []);
 
   const loadTests = async () => {
@@ -456,11 +457,21 @@ export function AdminConsole() {
                   >
                     Teacher requests
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab("health")}
+                    aria-pressed={tab === "health"}
+                    className={`${tab === "health" ? PRIMARY : SECONDARY} px-4 py-2 text-xs`}
+                  >
+                    Scoring health
+                  </button>
                 </div>
                 {tab === "requests" ? (
                   <TeacherRequestsPanel
                     onUnauthorized={handleUnauthorized}
                   />
+                ) : tab === "health" ? (
+                  <ScoringHealthPanel onUnauthorized={handleUnauthorized} />
                 ) : (
                   <>
                 <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4">

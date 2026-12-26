@@ -102,10 +102,9 @@ export async function transcribeWithDeepgram(
   }
 
   if (!response.ok) {
-    const upstreamText = await response.text().catch(() => "");
+    // Log the status only. Never log the reply body or the recording.
     console.error(
-      `Deepgram transcription failed (${response.status}):`,
-      upstreamText.slice(0, 300),
+      `Deepgram transcription failed with status ${response.status}.`,
     );
     throw new DeepgramHttpError(response.status);
   }

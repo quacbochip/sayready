@@ -155,7 +155,8 @@ export const TEST_MODES: Record<
   full: {
     name: "Full mock test",
     shortName: "Full mock",
-    summary: "All three parts, with seven questions and a full written report.",
+    summary:
+      "All three parts, seven questions and a full report. Shorter than the real test, which has 12–14 questions.",
     minutes: "About 8 min",
     questionCount: FULL_IDS.length,
   },

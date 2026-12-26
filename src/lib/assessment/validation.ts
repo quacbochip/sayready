@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isSubmissionId } from "@/lib/assessment/submission-id";
 import type { Lang } from "@/lib/i18n";
 import type { Question, TestMode } from "@/lib/questions";
 import type { AnswerRecord, SttProvider } from "@/lib/types";
@@ -23,6 +24,8 @@ export interface AssessmentRequest {
   questions: Question[];
   answers: AnswerRecord[];
   lang: Lang;
+  /** Random id per submitted test, used to avoid scoring the same test twice. */
+  submissionId: string | null;
 }
 
 /** Result of validating an assessment request body. */
@@ -219,6 +222,11 @@ export async function parseAssessmentRequest(
     return failure(checked.status, checked.error);
   }
 
+  const rawSubmission =
+    typeof body.submissionId === "string"
+      ? body.submissionId.trim().toLowerCase()
+      : "";
+
   return {
     ok: true,
     value: {
@@ -228,6 +236,7 @@ export async function parseAssessmentRequest(
       questions,
       answers: checked.answers,
       lang: body.lang === "vi" ? "vi" : "en",
+      submissionId: isSubmissionId(rawSubmission) ? rawSubmission : null,
     },
   };
 }

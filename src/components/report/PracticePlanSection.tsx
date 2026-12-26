@@ -4,8 +4,6 @@ import { NotebookPen } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Tip } from "@/lib/types";
 
-import { ClickableText } from "./ClickableText";
-
 /** Props for the practice plan section. */
 export interface PracticePlanSectionProps {
   tips: Tip[];
@@ -58,7 +56,7 @@ export function PracticePlanSection({
                 {tip.title}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-paper/70">
-                <ClickableText text={tip.detail} tone="dark" />
+                {tip.detail}
               </p>
               <div className="mt-auto pt-6">
                 <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
@@ -67,7 +65,7 @@ export function PracticePlanSection({
                     {t("report.drill")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-paper/80">
-                    <ClickableText text={tip.drill} tone="dark" />
+                    {tip.drill}
                   </p>
                 </div>
               </div>

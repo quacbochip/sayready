@@ -220,6 +220,20 @@ function criteriaFromReport(value: unknown): Partial<Record<CriterionKey, number
 }
 
 /**
+ * Deletes every saved test linked to one browser id.
+ * Returns how many rows were removed.
+ */
+export async function deleteClientAttempts(clientId: string): Promise<number> {
+  if (!hasDatabase() || !clientId) return 0;
+  await ensureSchema();
+  const result = await getPool().query(
+    "DELETE FROM sayready_attempts WHERE client_id = $1",
+    [clientId],
+  );
+  return result.rowCount ?? 0;
+}
+
+/**
  * Lists scored tests linked to one browser id, newest first.
  * Returns only score data: no questions, no answers, no report text.
  */

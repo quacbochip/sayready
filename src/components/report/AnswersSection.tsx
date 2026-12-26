@@ -152,7 +152,7 @@ export function AnswersSection({
                         aria-hidden
                       />
                       <span>
-                        <ClickableText text={feedback.note} />
+                        {feedback.note}
                       </span>
                     </p>
                     {feedback.upgrade && !hasInlineFixes ? (
@@ -162,7 +162,7 @@ export function AnswersSection({
                         </span>{" "}
                         <span className="italic">
                           &ldquo;
-                          <ClickableText text={feedback.upgrade} />
+                          {feedback.upgrade}
                           &rdquo;
                         </span>
                       </div>
@@ -174,7 +174,7 @@ export function AnswersSection({
                           {t("report.estimatedPronunciation")}
                         </p>
                         <p className="mt-1.5 text-ink/80">
-                          <ClickableText text={feedback.pronunciation.note} />
+                          {feedback.pronunciation.note}
                         </p>
                       </div>
                     ) : null}
@@ -189,7 +189,7 @@ export function AnswersSection({
                           <span className="font-semibold text-ink">
                             {t("report.yourDrill")}
                           </span>{" "}
-                          <ClickableText text={feedback.drill} />
+                          {feedback.drill}
                         </span>
                       </p>
                     ) : null}
@@ -228,7 +228,7 @@ export function AnswersSection({
                             {segment.text}
                           </del>{" "}
                           <ins className="rounded bg-sage px-1.5 py-0.5 font-semibold text-ink no-underline">
-                            <ClickableText text={segment.highlight.better} />
+                            {segment.highlight.better}
                           </ins>
                           {segment.highlight.gloss ? (
                             <span className="ml-1 text-xs text-muted">

@@ -23,6 +23,8 @@ import {
   subscribeStoredReport,
 } from "@/lib/report-store";
 
+import { retakeHref } from "./report/report-helpers";
+
 export function LatestReport() {
   const { t, lang } = useI18n();
   const stored = useSyncExternalStore(
@@ -119,7 +121,7 @@ export function LatestReport() {
             <ArrowRight size={15} aria-hidden />
           </Link>
           <Link
-            href="/test"
+            href={retakeHref(report.mode, report.testId)}
             className="inline-flex items-center gap-1 rounded-full px-3 py-2.5 text-sm font-semibold text-ink/70 transition-colors hover:bg-paper hover:text-ink"
           >
             {t("last.retake")}

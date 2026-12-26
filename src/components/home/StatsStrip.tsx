@@ -13,8 +13,7 @@ function toCount(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-function formatCount(value: number | null, lang: "vi" | "en"): string {
-  if (value === null) return "—";
+function formatCount(value: number, lang: "vi" | "en"): string {
   return new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-GB").format(value);
 }
 
@@ -40,7 +39,7 @@ export function StatsStrip(): ReactElement {
           completedTests: toCount(data.completedTests),
         });
       } catch {
-        // Keep the placeholders when the counts cannot be loaded.
+        // The count row stays hidden when the number cannot be loaded.
       }
     })();
     return () => {
@@ -48,21 +47,31 @@ export function StatsStrip(): ReactElement {
     };
   }, []);
 
+  const completed = counts.completedTests;
+  // A missing count must never show as a dash: hide the row until it loads.
   const stats = [
     { value: "3", label: t("stats.parts") },
     { value: "7", label: t("stats.questions") },
     { value: "4", label: t("stats.criteria") },
-    {
-      value: formatCount(counts.completedTests, lang),
-      label:
-        counts.completedTests === 1
-          ? t("stats.completedOne")
-          : t("stats.completed"),
-    },
+    ...(completed === null
+      ? []
+      : [
+          {
+            value: formatCount(completed, lang),
+            label:
+              completed === 1
+                ? t("stats.completedOne")
+                : t("stats.completed"),
+          },
+        ]),
   ];
   return (
     <section aria-label={t("stats.label")} className="border-y border-line bg-cream/65">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-7 px-5 py-8 sm:grid-cols-3 sm:px-8 lg:grid-cols-4 lg:gap-y-0 lg:divide-x lg:divide-line">
+      <div
+        className={`mx-auto grid max-w-6xl grid-cols-2 gap-y-7 px-5 py-8 sm:grid-cols-3 sm:px-8 lg:gap-y-0 lg:divide-x lg:divide-line ${
+          completed === null ? "" : "lg:grid-cols-4"
+        }`}
+      >
         {stats.map((stat) => (
           <div
             key={stat.label}

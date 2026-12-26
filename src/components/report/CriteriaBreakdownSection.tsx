@@ -14,8 +14,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { formatBand } from "@/lib/report-utils";
 import type { CriterionKey, CriterionResult } from "@/lib/types";
 
-import { ClickableText } from "./ClickableText";
-
 const CRITERION_ICONS = {
   fluency: MessagesSquare,
   vocabulary: BookOpen,
@@ -132,7 +130,7 @@ export function CriteriaBreakdownSection({
               </div>
 
               <p className="mt-4 text-[15px] leading-relaxed text-ink/75">
-                <ClickableText text={criterion.summary} />
+                {criterion.summary}
               </p>
 
               <div className="mt-auto pt-5">
@@ -146,7 +144,7 @@ export function CriteriaBreakdownSection({
                     <span className="font-semibold text-ink">
                       {t("report.coachTip")}
                     </span>{" "}
-                    <ClickableText text={criterion.tip} />
+                    {criterion.tip}
                   </p>
                 </div>
               </div>

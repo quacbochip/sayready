@@ -19,15 +19,20 @@ export type TurnstileCheck =
  * passes, so the app works without the optional keys.
  * The check fails open when Cloudflare cannot be reached, so a Cloudflare
  * outage does not block real users.
+ * With allowMissingToken, a request without a token passes; a token that is
+ * present is always checked. POST /api/assess uses this for the first tests
+ * of a day, before the bot check starts.
  */
 export async function verifyTurnstile(
   request: Request,
+  options?: { allowMissingToken?: boolean },
 ): Promise<TurnstileCheck> {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret) return { ok: true };
 
   const token = request.headers.get("x-turnstile-token")?.trim() ?? "";
   if (!token || token.length > 2048) {
+    if (options?.allowMissingToken) return { ok: true };
     return { ok: false, reason: "missing_token" };
   }
 

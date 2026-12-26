@@ -164,6 +164,7 @@ export function ReportView({
       <main className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <ReportTopActions
           mode={mode}
+          testId={report.testId}
           onPrint={handlePrintClick}
           onShare={() => void handleShare()}
           shareStatus={shareStatus}
@@ -175,13 +176,13 @@ export function ReportView({
           untimed={allTyped}
         />
         <section className="mt-7 grid items-stretch gap-5 lg:grid-cols-[0.82fr_1.18fr]">
-          <ScoreOverviewCard report={report} mode={mode} />
+          <ScoreOverviewCard report={report} mode={mode} untimed={allTyped} />
           <CoachTakeCard
             report={report}
             lowestAssessedKey={lowestAssessedKey}
           />
         </section>
-        <ReportNotice message={noticeForReport(report, t)} />
+        <ReportNotice message={noticeForReport(report, t, allTyped)} />
         <ProgressSection report={report} />
         <StrengthsSection strengths={report.strengths} />
         <CriteriaBreakdownSection
@@ -230,7 +231,7 @@ export function ReportView({
             </a>
           </p>
         </div>
-        <ReportBottomCta mode={mode} />
+        <ReportBottomCta mode={mode} testId={report.testId} />
       </main>
     </div>
     </DictionaryProvider>

@@ -38,7 +38,7 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["hero.title1", "Speak up.", "Thi thử IELTS Speaking miễn phí."],
   ["hero.title2", "Get the score.", "Xem điểm ngay,"],
   ["hero.title3", "Know what to fix.", "không cần đăng ký."],
-  ["hero.subtitle", "A realistic IELTS-style speaking test in three parts. Answer by voice, get an estimated band on all four criteria, and leave with clear tips for your next attempt.", "Bài thi 3 phần như thi thật, khoảng 8 phút. Nói bằng micro hoặc gõ chữ. Nhận điểm ước lượng 4 tiêu chí và gợi ý sửa cụ thể."],
+  ["hero.subtitle", "A realistic IELTS-style speaking test in three parts. Answer by voice, get an estimated band on all four criteria, and leave with clear tips for your next attempt.", "Bài thi thử 3 phần, 7 câu hỏi (đề thi thật khoảng 12–14 câu), khoảng 8 phút. Nói bằng micro hoặc gõ chữ. Nhận điểm ước lượng 4 tiêu chí và gợi ý sửa cụ thể."],
   ["hero.primaryCta", "Start a free mock test", "Bắt đầu thi thử miễn phí"],
   ["hero.secondaryCta", "Quick practice, 4 minutes", "Luyện nhanh 4 phút"],
   ["hero.guideCta", "Guides", "Hướng dẫn"],
@@ -60,7 +60,7 @@ export const CORE_MESSAGES: [string, string, string][] = [
 
   // Stats
   ["stats.label", "Test at a glance", "Bài thi trong vài giây"],
-  ["stats.parts", "parts, one realistic test flow", "phần, một bài thi như thi thật"],
+  ["stats.parts", "parts, one realistic test flow", "phần, theo trình tự bài thi thật"],
   ["stats.questions", "questions in the full mock", "câu hỏi trong bài thi đầy đủ"],
   ["stats.criteria", "IELTS-style criteria scored", "tiêu chí được chấm điểm"],
   ["stats.completed", "completed mock tests", "lượt thi hoàn thành"],

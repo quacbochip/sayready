@@ -45,6 +45,9 @@ services:
         sync: false
       - key: TURNSTILE_SECRET_KEY
         sync: false
+      # Optional. Scoring alert inbox (failures and slow scoring). Defaults to the contact inbox.
+      - key: ALERT_EMAIL
+        sync: false
       # Optional. Leave blank to hide sign-in, analytics, error reports and email.
       - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
         sync: false

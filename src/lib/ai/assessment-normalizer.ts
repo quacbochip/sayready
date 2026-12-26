@@ -47,6 +47,7 @@ function normalizeCriteria(
   rawCriteria: unknown[],
   local: Report,
   hasSpoken: boolean,
+  allTyped: boolean,
 ): CriterionResult[] {
   const fallbackCriterion = localCriterion(local, "pronunciation");
 
@@ -73,6 +74,8 @@ function normalizeCriteria(
         throw new Error(`AI assessment had an invalid ${criterion.key} band.`);
       }
       band = roundHalf(rawBand);
+      // Typed answers show no spoken fluency. Keep the written score honest.
+      if (allTyped && criterion.key === "fluency" && band > 7) band = 7;
     }
     return {
       key: criterion.key,
@@ -284,7 +287,9 @@ export function normalizeAiReport(
   const hasSpoken = answers.some(
     (answer) => answer.source === "voice" && answer.durationSec >= 5,
   );
-  const criteria = normalizeCriteria(rawCriteria, local, hasSpoken);
+  const allTyped =
+    answers.length > 0 && answers.every((answer) => answer.source === "typed");
+  const criteria = normalizeCriteria(rawCriteria, local, hasSpoken, allTyped);
   const overall = averageBand(criteria.map((criterion) => criterion.band));
   const strengths = normalizeStrengths(
     Array.isArray(raw.strengths) ? raw.strengths : [],

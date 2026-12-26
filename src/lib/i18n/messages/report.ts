@@ -79,6 +79,9 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["report.noticeAi", "AI review. Scores are estimated from your transcripts and delivery signals by an AI reviewer. They are not official IELTS results.", "AI chấm. Điểm được ước lượng từ bản ghi câu trả lời và tín hiệu nói của bạn. Đây không phải kết quả IELTS chính thức."],
   ["report.noticePractice", "Practice estimate. {notice} This report uses our practice estimator, which reads your words, pace and word choice. It is not a human examiner's review.", "Ước lượng luyện tập. {notice} Báo cáo dùng cách ước lượng từ câu chữ, tốc độ nói và cách dùng từ. Đây không phải nhận xét của giám khảo."],
   ["report.noticeQuick", " Quick practice uses a three-question sample, so treat the band as a rough guide.", " Luyện nhanh chỉ dùng 3 câu mẫu, nên hãy xem điểm band như một chỉ dẫn tương đối."],
+  ["report.noticeTyped", " Writing-based estimate: all answers were typed, so spoken fluency and pronunciation were not tested.", " Ước lượng từ bài viết: tất cả câu trả lời đều được gõ chữ, nên độ trôi chảy khi nói và phát âm chưa được kiểm tra."],
+  ["report.writtenEstimate", "Writing-based estimate", "Ước lượng từ bài viết"],
+  ["report.writtenEstimateShort", "Writing-based estimate · not a speaking score", "Ước lượng từ bài viết · không phải điểm nói"],
   ["report.noticeDefault", "This report uses our practice estimator, which reads your words, pace and word choice. It is not a human examiner's review.", "Báo cáo dùng cách ước lượng từ câu chữ, tốc độ nói và cách dùng từ. Đây không phải nhận xét của giám khảo."],
   ["report.methodAi", "This report was written by an AI reviewer from your transcripts and delivery signals. It is a practice estimate, not an official IELTS result.", "Báo cáo này do AI viết từ bản ghi câu trả lời và tín hiệu nói. Đây là ước lượng luyện tập, không phải kết quả IELTS chính thức."],
   ["report.methodPractice", "This report uses our practice estimator, which reads your words, pace and word choice. It is a practice estimate, not an official IELTS result.", "Báo cáo này dùng cách ước lượng từ câu chữ, tốc độ nói và cách dùng từ. Đây là ước lượng luyện tập, không phải kết quả IELTS chính thức."],
@@ -138,5 +141,5 @@ export const REPORT_MESSAGES: [string, string, string][] = [
   ["dictionary.savedEyebrow", "Your words", "Từ của bạn"],
   ["dictionary.savedTitle", "Saved words.", "Từ đã lưu."],
   ["dictionary.savedSubtitle", "{count} words you saved from the report. They stay in this browser only, with no login.", "{count} từ bạn đã lưu từ báo cáo. Chúng chỉ được giữ trong trình duyệt này, không cần đăng nhập."],
-  ["dictionary.credit", "Dictionary data: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Tap a word in the report to see its meaning.", "Dữ liệu từ điển: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Chạm vào một từ trong báo cáo để xem nghĩa."],
+  ["dictionary.credit", "Dictionary data: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Tap a word in your answer transcript to see its meaning.", "Dữ liệu từ điển: Skypedia English-Vietnamese Dictionary (CC BY-SA 4.0). Chạm vào một từ trong bản ghi câu trả lời để xem nghĩa."],
 ];

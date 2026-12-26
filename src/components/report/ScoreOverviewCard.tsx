@@ -12,6 +12,8 @@ import { CRITERION_NAMES } from "./CriteriaBreakdownSection";
 export interface ScoreOverviewCardProps {
   report: Report;
   mode: TestMode;
+  /** True when every answer was typed, so the score is a written estimate. */
+  untimed?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export interface ScoreOverviewCardProps {
 export function ScoreOverviewCard({
   report,
   mode,
+  untimed = false,
 }: ScoreOverviewCardProps): ReactElement {
   const { lang, t } = useI18n();
   const count = report.questions?.length ?? (mode === "quick" ? 3 : 7);
@@ -61,6 +64,11 @@ export function ScoreOverviewCard({
               mode === "quick" ? t("report.sample") : t("report.mock"),
           })}
         </p>
+        {untimed ? (
+          <p className="mt-2 text-xs font-semibold leading-relaxed text-lime">
+            {t("report.writtenEstimateShort")}
+          </p>
+        ) : null}
         {missing.length > 0 ? (
           <p className="mt-2 text-xs leading-relaxed text-paper/55">
             {t("report.bandMathPartial", {

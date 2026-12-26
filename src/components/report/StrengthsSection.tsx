@@ -3,8 +3,6 @@ import { Check } from "lucide-react";
 
 import { useI18n } from "@/lib/i18n/provider";
 
-import { ClickableText } from "./ClickableText";
-
 /** Props for the strengths section. */
 export interface StrengthsSectionProps {
   strengths: string[];
@@ -40,7 +38,7 @@ export function StrengthsSection({
               <Check size={12} strokeWidth={3} aria-hidden />
             </span>
             <span>
-              <ClickableText text={strength} />
+              {strength}
             </span>
           </li>
         ))}

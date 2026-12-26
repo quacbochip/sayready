@@ -422,6 +422,45 @@ export async function markTeacherEmailSent(id: string): Promise<void> {
 }
 
 /**
+ * Deletes the recordings and teacher requests linked to one browser id.
+ * Recordings are removed from storage first; a failed delete keeps its row
+ * so the 30-day cleanup tries again.
+ */
+export async function deleteClientTeacherData(
+  clientId: string,
+): Promise<{ requests: number; recordings: number }> {
+  if (!hasDatabase() || !clientId) return { requests: 0, recordings: 0 };
+  await ensureSchema();
+  const clientHash = hashClientId(clientId);
+  const uploads = await getPool().query<{ object_key: string }>(
+    `SELECT object_key FROM sayready_teacher_uploads
+     WHERE client_hash = $1 AND deleted_at IS NULL`,
+    [clientHash],
+  );
+  let recordings = 0;
+  for (const row of uploads.rows) {
+    const ok = await deleteTeacherAudioObject(row.object_key);
+    if (!ok) continue;
+    await getPool()
+      .query(
+        "UPDATE sayready_teacher_uploads SET deleted_at = now() WHERE object_key = $1",
+        [row.object_key],
+      )
+      .catch(() => {});
+    recordings += 1;
+  }
+  await getPool().query(
+    "DELETE FROM sayready_teacher_uploads WHERE client_hash = $1 AND deleted_at IS NOT NULL",
+    [clientHash],
+  );
+  const requests = await getPool().query(
+    "DELETE FROM sayready_teacher_requests WHERE client_hash = $1",
+    [clientHash],
+  );
+  return { requests: requests.rowCount ?? 0, recordings };
+}
+
+/**
  * Deletes recordings whose 30 days are over. Runs on normal site visits to
  * the teacher routes and the admin list. Returns how many were deleted.
  */

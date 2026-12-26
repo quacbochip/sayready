@@ -105,9 +105,9 @@ export function TestRunning({
     if (!supported) return;
     const next = questions[currentIndex + 1];
     if (next) prefetch(next);
-    if (handsFree) return;
+    if (handsFree || untimed) return;
     void speakRef.current(question);
-  }, [question, questions, currentIndex, supported, prefetch, handsFree]);
+  }, [question, questions, currentIndex, supported, prefetch, handsFree, untimed]);
 
   // Warm the signed links for the fixed Part 2 examiner lines.
   useEffect(() => {

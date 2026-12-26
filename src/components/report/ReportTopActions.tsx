@@ -8,9 +8,12 @@ import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
 import type { TestMode } from "@/lib/questions";
 
+import { retakeHref } from "./report-helpers";
+
 /** Props for the top action row of the report. */
 export interface ReportTopActionsProps {
   mode: TestMode;
+  testId?: string;
   onPrint: () => void;
   onShare: () => void;
   shareStatus: string | null;
@@ -21,6 +24,7 @@ export interface ReportTopActionsProps {
  */
 export function ReportTopActions({
   mode,
+  testId,
   onPrint,
   onShare,
   shareStatus,
@@ -54,7 +58,7 @@ export function ReportTopActions({
             {t("report.download")}
           </button>
           <Link
-            href="/test"
+            href={retakeHref(mode, testId)}
             onClick={() =>
               captureEvent("report_retake_clicked", { mode, place: "top" })
             }

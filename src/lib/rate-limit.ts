@@ -51,6 +51,25 @@ function consumeInMemory(key: string, limit: number): LimitResult {
   };
 }
 
+function limitKey(
+  scope: string,
+  identifier: string,
+  now: Date,
+): { key: string; monthly: boolean } {
+  const monthly = scope.endsWith("monthly");
+  const hourly = scope.endsWith("hourly");
+  const period = monthly
+    ? now.toISOString().slice(0, 7)
+    : hourly
+      ? now.toISOString().slice(0, 13)
+      : now.toISOString().slice(0, 10);
+  const idHash = createHash("sha256")
+    .update(`${scope}:${identifier}`)
+    .digest("hex")
+    .slice(0, 24);
+  return { key: `${scope}:${period}:${idHash}`, monthly };
+}
+
 /**
  * Counts one request for a scope and identifier in the current hour, day or month.
  * Scopes ending in "hourly" use an hour bucket, "monthly" a month bucket, and
@@ -64,18 +83,7 @@ export async function consumeLimit(
 ): Promise<LimitResult> {
   const safeLimit = Math.max(1, Math.round(limit));
   const now = new Date();
-  const monthly = scope.endsWith("monthly");
-  const hourly = scope.endsWith("hourly");
-  const period = monthly
-    ? now.toISOString().slice(0, 7)
-    : hourly
-      ? now.toISOString().slice(0, 13)
-      : now.toISOString().slice(0, 10);
-  const idHash = createHash("sha256")
-    .update(`${scope}:${identifier}`)
-    .digest("hex")
-    .slice(0, 24);
-  const key = `${scope}:${period}:${idHash}`;
+  const { key, monthly } = limitKey(scope, identifier, now);
 
   if (hasDatabase()) {
     try {
@@ -113,6 +121,33 @@ export async function consumeLimit(
   return consumeInMemory(key, safeLimit);
 }
 
+/**
+ * Reads a counter for the current hour, day or month without counting a
+ * request. Used to check how many tests a device already started today.
+ */
+export async function peekLimit(
+  scope: string,
+  identifier: string,
+): Promise<number> {
+  const { key } = limitKey(scope, identifier, new Date());
+  if (hasDatabase()) {
+    try {
+      await ensureSchema();
+      const result = await getPool().query<{ count: number }>(
+        "SELECT count FROM sayready_rate_limits WHERE key = $1",
+        [key],
+      );
+      return Number(result.rows[0]?.count ?? 0);
+    } catch (error) {
+      console.error(
+        "Rate limit store failed; using memory counters.",
+        error instanceof Error ? error.name : "UnknownError",
+      );
+    }
+  }
+  return memoryCounters.get(key) ?? 0;
+}
+
 function envLimit(name: string, fallback: number): number {
   const parsed = Number(process.env[name]);
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
@@ -124,6 +159,10 @@ export function hourlyAssessLimit(): number {
 
 export function dailyAssessLimit(): number {
   return envLimit("DAILY_ASSESS_LIMIT", 10);
+}
+
+export function deviceDailyAssessLimit(): number {
+  return envLimit("DEVICE_DAILY_ASSESS_LIMIT", 10);
 }
 
 export function dailyTranscribeLimit(): number {

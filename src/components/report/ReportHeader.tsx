@@ -39,7 +39,7 @@ export function ReportHeader({
         </span>
         {untimed ? (
           <span className="rounded-full bg-cream px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink/70 ring-1 ring-line">
-            {t("typed.untimed")}
+            {t("report.writtenEstimate")}
           </span>
         ) : null}
         <span className="text-xs text-muted">

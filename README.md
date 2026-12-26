@@ -9,7 +9,7 @@ An IELTS-style speaking mock test. Answer seven timed questions across three par
 - **Full mock test** — Part 1 interview, Part 2 cue card (1 minute to prepare, up to 2 minutes to speak) and Part 3 discussion.
 - **Quick practice** — one question from each part when time is short.
 - **Many tests** — users pick a test on the setup screen. Each test is a full set of Part 1, Part 2 and Part 3 questions.
-- **Admin area** — `/admin` lets you add, edit, hide and delete tests, or import many tests from JSON.
+- **Admin area** — `/admin` lets you add, edit, hide and delete tests, import many tests from JSON, review teacher requests and see scoring health (failures, latency, alert state).
 - **Voice answers** — timed recording with live captions where the browser supports them, audio playback, and an editable transcript before you save.
 - **Typing fallback** — type instead of speaking on any question. Typed-only reports leave pronunciation as "not assessed".
 - **Score report** — estimated overall band (0–9, 0.5 steps), CEFR level, four criterion scores, strengths, three practice tips with drills, and answer-by-answer notes and transcripts.
@@ -77,6 +77,7 @@ cp .env.example .env.local
 | `DATABASE_URL` | Postgres connection string for test storage and shared rate-limit counters. Optional locally (tests go to `data/tests.json`). Needed to save admin changes and keep shared limits on the deployed site. |
 | `HOURLY_ASSESS_LIMIT` | Optional. Scored tests per IP per hour. Defaults to `3`. |
 | `DAILY_ASSESS_LIMIT` | Optional. Scored tests per IP per day. Defaults to `10`. |
+| `DEVICE_DAILY_ASSESS_LIMIT` | Optional. Scored tests per browser id per day, so a new IP alone does not reset the limit. Defaults to `10`. |
 | `DAILY_TRANSCRIBE_LIMIT` | Optional. Transcription requests per IP per day. Defaults to `200`. |
 | `AI_DAILY_CALL_CAP` | Optional. Hard daily cap on AI scoring calls before falling back to the practice estimator. Defaults to `200`. |
 | `AI_MONTHLY_CALL_CAP` | Optional. Hard monthly cap on AI scoring calls before falling back to the practice estimator. Defaults to `2000`. |
@@ -86,6 +87,8 @@ cp .env.example .env.local
 | `AI_MAX_CONCURRENCY` | Optional. How many AI scoring calls run at the same time. Other tests wait in a queue. Defaults to `10`. |
 | `AI_REQUEST_TIMEOUT_MS` | Optional. Maximum wait for one Baseten scoring call in milliseconds. Defaults to `540000` (9 minutes). A timeout is not retried, because Baseten keeps a waiting request in its own queue. Fast busy or server errors (429/500/502/503/504/529 or a failed connection) are retried up to 2 times. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Cloudflare Turnstile bot protection for `POST /api/assess`, `/api/transcribe`, `/api/contact`, `/api/email-report` and `/api/sample-answers`. Both keys are needed. When blank, protection is off. Get keys at <https://dash.cloudflare.com/> → Turnstile → Add widget. Set the widget hostnames to your site domain(s). |
+| `TURNSTILE_AFTER_TESTS` | Optional. Number of scored tests per browser or IP per day that pass without a Turnstile token. After that, a valid token is needed. Defaults to `3`. `0` checks every test. A token that is present is always checked. |
+| `ALERT_EMAIL`, `SCORING_ALERT_WINDOW`, `SCORING_ALERT_MIN_JOBS`, `SCORING_ALERT_FAILURE_RATE`, `SCORING_ALERT_P95_MS`, `SCORING_ALERT_COOLDOWN_MS` | Optional. Scoring alerts. An alert email and a Sentry error go out when recent scoring crosses the failure-rate or p95 latency threshold. `ALERT_EMAIL` defaults to the contact inbox. Defaults: 20 jobs, at least 5 jobs, 50% failure rate, 120000 ms p95, 30 minute cooldown. Email needs `RESEND_API_KEY`. Without it, the alert goes to the server log and Sentry only. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Contact email shown in the footer, About page and legal pages. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional. Enables sign-in with Clerk. Without keys the sign-in buttons are hidden and the app works as before. |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Optional. Enables PostHog analytics (page views plus `mock_started`, `quick_started`, `question_answered`, `test_quit`, `mock_completed`, `report_viewed`, `report_shared`, `report_printed`, `report_retake_clicked`, `report_emailed`, `sign_in_clicked`, `word_clicked`, `word_saved`, `guide_viewed`, `guide_cta_clicked` and `guide_link_clicked`). Test events send only the mode, part and question count, never transcripts, question text or answers. Guide events send only the guide slug and link mode. Without a token, nothing is sent. |
@@ -122,6 +125,7 @@ Every report states whether it came from AI review or the practice estimator.
 - Transcripts are sent to the configured AI scoring providers only: Groq when `GROQ_API_KEY` is set, Google Gemini when `GEMINI_API_KEY` is set, and Baseten when `BASETEN_API_KEY` is set. Waiting tests are kept in server memory only, and their answers are removed as soon as scoring starts. Queued jobs are lost if the server restarts, and the browser asks the user to try again.
 - When scoring finishes, the test questions, text answers, delivery signals and report are saved in Postgres table `sayready_attempts` for admin review. Audio recordings are never saved in that table; the only saved voice copies are the optional teacher review files in private B2 storage. Both tables are created on first use when `DATABASE_URL` is set. Without `DATABASE_URL`, nothing is saved.
 - Reports are stored in `localStorage` under `sayready:v1:*`.
+- Server logs never include audio bytes, uploaded files or transcripts. The server handles recordings in memory only. Sentry error reports drop request bodies, so recorded answers are not sent to Sentry.
 - When enabled, PostHog receives page views and the events listed above, and Sentry receives error reports. Both stay off when their env vars are blank.
 - Tests are stored in `data/tests.json` locally, or in a Postgres database when `DATABASE_URL` is set.
 - Users must confirm they are 18+ and agree to voice processing before starting a test. A microphone disclosure shows before each recording.
@@ -155,9 +159,10 @@ The PostHog script reads `POSTHOG_PERSONAL_API_KEY` (and optional `POSTHOG_PROJE
 - `POST /api/transcribe` — multipart form with `file` (audio blob). Returns `{ transcript, confidence, durationSec }` or an error with `{ error, code }`.
 - `POST /api/assess` — JSON `{ mode: "full" | "quick", testId, answers: AnswerRecord[] }`. Returns `202` with `{ jobId, status: "queued" }`.
 
-When Cloudflare Turnstile is configured, the POST routes above require a valid turnstile token in the `x-turnstile-token` header. A missing or rejected token returns `403` with `code: "bot_check_failed"`. The browser gets the token with a hidden Turnstile widget. A Cloudflare outage lets requests through, so real users are not blocked.
+When Cloudflare Turnstile is configured, the POST routes above require a valid turnstile token in the `x-turnstile-token` header. A missing or rejected token returns `403` with `code: "bot_check_failed"`. The browser gets the token with a hidden Turnstile widget. For `POST /api/assess`, the first `TURNSTILE_AFTER_TESTS` scored tests per browser or IP per day pass without a token; after that the token is required. A Cloudflare outage lets requests through, so real users are not blocked.
 - `GET /api/assess?jobId=...` — returns `{ status, position, waiting }` while the job waits or runs, or `{ status: "done", report }` when ready.
 - `GET /api/admin/attempts?limit=50` — admin only. Returns recent saved tests (questions, text answers and report) from `sayready_attempts`, newest first. Max 200.
+- `GET /api/admin/scoring-health` — admin only. Returns scoring counts, failure rate, p50/p95 scoring time, alert state and queue size since the server started. Counts and times only: no answers, transcripts or audio. `/admin` → **Scoring health** shows it.
 - `GET /api/history` — needs the `x-saythi-client` header with the browser's random UUID. Returns score summaries (overall and four criterion bands, max 30, newest first) for tests saved with that ID. No questions, answers or report text. The `/progress` page shows this history together with the browser's local test list.
 - `POST /api/contact` — JSON `{ name, email, message, lang }` from the `/contact` page. Sends the message through Resend to `saythi@vizy-ai.com` with the sender as reply-to. Limit: 5 messages per IP per day. Needs `RESEND_API_KEY` and a verified sender domain.
 - `POST /api/sample-answers` — JSON `{ prompt, part, bullets? }`. Returns `{ examples: [{ band, text }] }` for band 5, 6, 7, 8 and 9. Results are cached per question, so a question is written by AI only once. Limits: 5 requests per IP per hour, 15 per day, and a global `SAMPLE_DAILY_CALL_CAP` (60) AI calls per day. Returns `sample_failed` (502) when AI writing fails and `samples_unavailable` (503) when no AI key is set.

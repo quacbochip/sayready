@@ -290,6 +290,51 @@ export async function sendTeacherResultEmail({
   }
 }
 
+/**
+ * Sends one internal scoring alert (failures or slow scoring) to ALERT_EMAIL.
+ * Falls back to the contact inbox. Returns true when Resend accepted it.
+ */
+export async function sendScoringAlertEmail({
+  subject,
+  lines,
+}: {
+  subject: string;
+  lines: string[];
+}): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return false;
+  const sender =
+    process.env.RESEND_FROM?.trim() || "SayThi <onboarding@resend.dev>";
+  const to = process.env.ALERT_EMAIL?.trim() || CONTACT_INBOX;
+  const text = lines.join("\n");
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2933;max-width:640px">${lines
+    .map((line) => `<div>${escapeHtml(line)}</div>`)
+    .join("")}</div>`;
+  try {
+    const resend = new Resend(apiKey);
+    const { error } = await resend.emails.send({
+      from: sender,
+      to: [to],
+      subject,
+      text,
+      html,
+    });
+    if (error) {
+      console.error(
+        `Resend scoring alert failed: ${error.message} (name=${error.name})`,
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error(
+      "Resend scoring alert threw:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+    return false;
+  }
+}
+
 /** Sends one contact form message to the SayThi inbox through Resend. */
 export async function sendContactEmail({
   name,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { DeleteDataCard } from "@/components/DeleteDataCard";
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
 
@@ -227,6 +228,12 @@ export default function PrivacyPage() {
         <h2>Your choices and deletion</h2>
         <ul>
           <li>
+            <strong>Delete saved data for this browser.</strong> Use the button
+            below to delete the saved tests (questions, text answers and
+            report) and any teacher review requests and recordings linked to
+            this browser. It also clears reports kept in this browser.
+          </li>
+          <li>
             Clear your report and transcripts in this browser: open your
             browser settings and delete site data for SayThi.
           </li>
@@ -244,6 +251,9 @@ export default function PrivacyPage() {
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </li>
         </ul>
+        <div className="mt-5">
+          <DeleteDataCard />
+        </div>
       </section>
 
       <section>

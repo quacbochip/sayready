@@ -423,5 +423,29 @@ describe("AI report normalizer", () => {
     expect(typedFirst.wordsPerMinute).toBeNull();
     expect(typedFirst.asrConfidence).toBeNull();
     expect(String(typedFirst.editingNote)).toContain("Typed");
+
+    const spokenMode = JSON.parse(buildPayload("quick", SPOKEN_ANSWERS)) as {
+      answerMode: string;
+    };
+    expect(spokenMode.answerMode).toBe("all-spoken");
+    const typedMode = JSON.parse(buildPayload("quick", TYPED_ANSWERS)) as {
+      answerMode: string;
+    };
+    expect(typedMode.answerMode).toBe("all-typed");
+  });
+
+  test("all-typed report caps fluency and keeps pronunciation unassessed", () => {
+    const local = localReportFor(TYPED_ANSWERS);
+    const raw = makeRaw(TYPED_ANSWERS, {
+      criteria: [
+        { key: "fluency", band: 8.5, summary: "Smooth.", tip: "Link ideas." },
+        { key: "vocabulary", band: 8, summary: "Strong words.", tip: "Keep going." },
+        { key: "grammar", band: 8, summary: "Few errors.", tip: "Vary sentences." },
+        { key: "pronunciation", band: 8, summary: "Clear.", tip: "Final sounds." },
+      ],
+    });
+    const result = normalizeAiReport(raw, "quick", TYPED_ANSWERS, local);
+    expect(bandOf(result, "fluency")).toBe(7);
+    expect(bandOf(result, "pronunciation")).toBeNull();
   });
 });
