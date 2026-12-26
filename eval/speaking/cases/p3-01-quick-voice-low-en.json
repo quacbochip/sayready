@@ -1,0 +1,35 @@
+{
+  "id": "p3-01",
+  "title": "Quick practice, spoken very short answers with low confidence (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All voice. Very short answers with simple words and low ASR confidence (0.72 to 0.74). Part 2 is 22 s.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I sleep. Maybe I watch TV with my sister.",
+      "durationSec": 8,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.72
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learn to ride a bike. My father teach me. I fall down many time. I cry. But I try again and again. Now I can ride to school. I am happy.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.73
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Internet have many video. I watch and learn. It is good.",
+      "durationSec": 7,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.74
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "p3-04",
+  "title": "Quick practice, typed Part 1 and spoken Parts 2 and 3 (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Mixed input: Part 1 typed, Parts 2 and 3 voice. Simple, clear answers. Part 2 is 48 s.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I usually relax at the weekend by listening to music at home and cooking dinner with my family. Sometimes I go for a walk in the park if the weather is nice.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about learning to drive. I decided to learn because my new job is far from my house and the bus is very slow. My uncle is a driving teacher, so he helped me every Sunday morning in a quiet area near my home. At first I was nervous and I made many small mistakes, for example I forgot to check the mirror. I practised for about three months. When I passed the test, I felt so happy and I called my family immediately.",
+      "durationSec": 48,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.88
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet gives people many ways to learn new skills. For example, my sister learned to make cakes from short videos. In the past, she had to go to a class. Now it is easier and cheaper, but I think people still need to practise the skill by themselves.",
+      "durationSec": 29,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.87
+    }
+  ]
+}

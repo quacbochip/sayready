@@ -1,0 +1,67 @@
+{
+  "id": "p3-10",
+  "title": "Full test, spoken short answers with fillers and a short Part 2 (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All voice. Short answers with many fillers and simple grammar. Part 2 is 30 s. ASR confidence 0.76 to 0.78.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "Um, I live in a small house with my family. It have two bedroom. I like it.",
+      "durationSec": 12,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.78
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "Uh, my neighbour is friendly. There are shop, you know, near my house.",
+      "durationSec": 10,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.77
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "I sleep, um, and watch movie. Sometimes I go, you know, to the market.",
+      "durationSec": 11,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.77
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "Um, I learn to swim. When I am young I am afraid from water. Uh, my friend teach me in the lake. I try many time. You know, I drink water many time. After one month, um, I can swim. I am very happy.",
+      "durationSec": 30,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.76
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "People stop, um, because it is hard. They want fast. For example, you know, I stop learning English before one time.",
+      "durationSec": 14,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.77
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Internet is good. You can see video and learn, um, cooking and makeup. But I think, you know, you need to do it.",
+      "durationSec": 15,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.78
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think school, um, need teach cooking and money. Because we use every day. But maths also important. So, you know, teach both.",
+      "durationSec": 16,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.78
+    }
+  ]
+}

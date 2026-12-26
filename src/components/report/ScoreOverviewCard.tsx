@@ -79,6 +79,9 @@ export function ScoreOverviewCard({
             })}
           </p>
         ) : null}
+        <p className="mt-2 text-xs leading-relaxed text-paper/55">
+          {t("report.cefrRule")}
+        </p>
 
         <div className="mt-auto pt-8">
           <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-paper/45">

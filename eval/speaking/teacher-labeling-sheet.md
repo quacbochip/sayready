@@ -1,6 +1,6 @@
 # Teacher labeling sheet — Speaking golden set
 
-Thank you for helping. You will give a reference band for 20 practice cases.
+Thank you for helping. You will give a reference band for 30 practice cases.
 These bands are the "human answer" for checking how accurate our speaking
 scoring is. No AI score is shown, and there is no right answer to match.
 
@@ -8,7 +8,7 @@ Please work alone and do not look at app scores, target bands, or old reports.
 
 ## What you receive
 
-- 20 case files or a printed copy of the answers for each case.
+- 30 case files or a printed copy of the answers for each case.
 - The CSV file `labeling-template.csv` to fill in, or the same columns on paper.
 - For spoken cases: a private audio recording if one is available.
   See `audio-guide.md` for how the audio is recorded and kept private.
@@ -94,6 +94,16 @@ Columns:
 | p2-18 | full | voice | en | Yes |
 | p2-19 | full | typed | en | No (typed) |
 | p2-20 | full | voice | en | Yes |
+| p3-01 | quick | voice | en | Yes |
+| p3-02 | quick | typed | en | No (typed) |
+| p3-03 | quick | voice | vi | Yes |
+| p3-04 | quick | mixed | en | Yes for the spoken answers |
+| p3-05 | quick | typed | en | No (typed) |
+| p3-06 | quick | voice | en | Yes |
+| p3-07 | full | voice | vi | Yes |
+| p3-08 | full | typed | en | No (typed) |
+| p3-09 | full | mixed | en | Yes for the spoken answers |
+| p3-10 | full | voice | en | Yes |
 
 ## Good to know
 

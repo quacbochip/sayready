@@ -1,0 +1,67 @@
+{
+  "id": "p3-07",
+  "title": "Full test, spoken answers with simple development (Vietnamese feedback)",
+  "mode": "full",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Simple, on-topic answers with clear ideas and basic linking. Part 2 is 72 s. ASR confidence 0.88 to 0.9.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in an apartment in the city centre with my wife and my small daughter. It is on the fifth floor and it has a small balcony. We like it because it is close to my office and there is a market near our building.",
+      "durationSec": 20,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "I like my neighbourhood because people are friendly and there are many small restaurants. The streets are safe in the evening and I can walk to the park with my daughter.",
+      "durationSec": 18,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.88
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually play football with my friends in the morning. In the afternoon I relax at home and watch a film with my family. Sometimes I go to a coffee shop and read a book for an hour.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.88
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I would like to talk about learning to fix my bicycle. I decided to learn it two years ago because my old bike had many problems and the repair shop was expensive. At first I could not understand the gears at all. I watched some videos and my neighbour helped me. I practised on my old bike in front of my building. It took about one month. When I fixed the brakes by myself, I felt very proud and happy. Now I can help my friends too.",
+      "durationSec": 72,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think people give up because they cannot see progress quickly. They practise for one or two weeks, and when nothing changes they lose interest. For example, some people start learning to play a guitar, but they stop after a few weeks because their fingers hurt. I think a friend or a good teacher can help them continue.",
+      "durationSec": 30,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet changed learning skills a lot. In the past, people went to a school or asked a neighbour. Now they can find videos and instructions for anything, like cooking or fixing things. For example, I learned to fix my bike from free videos. It is very useful, but I think people still need to practise with real things.",
+      "durationSec": 32,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.89
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach more practical skills, because students need them in daily life. For example, cooking, managing money and basic first aid are very useful. But academic subjects are important too, because they teach students to think and to read carefully. In my opinion, schools should have a balance of both.",
+      "durationSec": 31,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.88
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "p3-03",
+  "title": "Quick practice, steady spoken answers on a familiar topic (Vietnamese feedback)",
+  "mode": "quick",
+  "lang": "vi",
+  "testId": "default",
+  "notes": "All voice. Natural pace, clear ideas with some examples. Part 2 is 88 s. ASR confidence 0.89 to 0.91.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually spend Saturday morning cooking with my sister. We try a new recipe every week, maybe a simple soup or some pasta. It is relaxing because I do not think about work, and we can talk while we cook. On Sunday I often go for a short bike ride around the lake.",
+      "durationSec": 24,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "The skill I want to talk about is swimming. When I was a child, I was afraid of water, so I decided to learn properly when I was eighteen because my friends planned a trip to the sea. I took lessons at a small pool near my university. The teacher asked me to practise breathing in the water first, and then how to float on my back. The first few weeks were difficult because I could not relax and my legs moved too much. I watched short videos between lessons and practised twice a week. After about three months I could swim one length without stopping. I felt very proud and a bit surprised, because I never believed I could do it. Now I really enjoy swimming and I go every summer.",
+      "durationSec": 88,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.91
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "I think the internet changed learning a lot. Before, people had to find a class or ask someone who knew the skill. Now you can watch tutorials at any time and pause or repeat the difficult parts. For example, my cousin learned to sew from videos during the holidays. But I think you still need a teacher for feedback, because a video cannot tell you what you are doing wrong.",
+      "durationSec": 33,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.9
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "p3-05",
+  "title": "Quick practice, very short typed answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Very short, simple answers with clear grammar slips. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "I sleep and play phone.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "I learn cook rice. My mother show me. It is hot and I make mistake.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "Yes internet. I see video.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

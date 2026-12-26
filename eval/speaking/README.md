@@ -13,6 +13,13 @@ bun run eval:speaking                         # local scores for every case
 bun scripts/speaking-eval.ts --case <id>      # one case
 bun scripts/speaking-eval.ts --verbose        # also print answer notes
 
+# Calibration: apply teacher CSV labels, then check accuracy
+bun run eval:speaking:labels --csv eval/speaking/labeling-template.csv --dry-run
+bun run eval:speaking:labels --csv eval/speaking/labeling-template.csv
+bun run eval:speaking:calibrate
+bun run eval:speaking:calibrate --check
+bun run eval:speaking:calibrate --ai eval/speaking/results/ai-runs.json
+
 # Phase 3 AI mode: 3 runs per case, records provider, model, latency, fallback
 bun scripts/speaking-eval.ts --ai --mock      # fake local provider, no network
 bun scripts/speaking-eval.ts --ai             # real provider (needs API keys)
@@ -85,11 +92,16 @@ Human overall band is computed from the non-null human criteria with the same
 ## Files
 
 - `ai-eval.ts`: Phase 3 run loop, fallback labels and summary metrics.
+- `labels.ts`: teacher CSV parser and label apply rules.
+- `calibration.ts`: MAE, bias, CEFR agreement and target check.
 - `mock-provider.ts`: local fake chat-completions provider for tests and
   `--mock`.
 
-The 20 case files are built in `cases/` (`p2-01-...json` to `p2-20-...json`).
-Human bands stay `null` until a rater fills them.
+The 30 calibration case files are built in `cases/` (`p2-01` to `p2-20`
+and `p3-01` to `p3-10`). Human bands stay `null` until a rater fills them.
+Use `bun run eval:speaking:labels` to copy the CSV bands into the files, and
+`bun run eval:speaking:calibrate` to measure MAE, bias, CEFR agreement and
+the target pass/fail. See `docs/speaking-calibration.md` for the workflow.
 
 ## Rules
 

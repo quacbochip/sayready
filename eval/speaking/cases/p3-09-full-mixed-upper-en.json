@@ -1,0 +1,67 @@
+{
+  "id": "p3-09",
+  "title": "Full test, mixed voice and typed answers with good development (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "Mixed input: Parts 1 and 2 and one Part 3 answer are voice; one Part 1 and two Part 3 answers are typed. Part 2 is 98 s. ASR confidence 0.92 to 0.93.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a house that I share with two close friends. It is in a quiet residential area about twenty minutes from the centre. We have a small backyard and we often eat outside in the summer.",
+      "durationSec": 25,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "What I like most about my neighbourhood is that everything is within walking distance. There is a library, a couple of good cafes and a decent supermarket. It feels quite relaxed, even on busy days.",
+      "durationSec": 22,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.92
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually cycle to a nearby lake and read for an hour or two. It is the only time of the week when I can truly slow down, and I find the fresh air helps me think more clearly.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "The skill I found hardest to learn was playing the piano, and I still think of myself as a beginner. I started about three years ago because I wanted a hobby that did not involve a screen. The first few months were honestly humbling: my left hand and right hand seemed to belong to different people, and even a simple piece sounded uneven. My teacher gave me a very structured routine, just ten minutes on scales and then a short piece, broken into tiny sections. I practised almost every day, which mattered far more than long sessions at the weekend. After roughly a year I could play a short piece from start to finish without stopping, and the feeling of progress was deeply satisfying. It also taught me that slow, patient repetition can achieve more than bursts of enthusiasm.",
+      "durationSec": 98,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.93
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "I think people give up because their expectations are unrealistic at the start. They compare themselves to experts and forget that experts once struggled too. Another factor is the lack of feedback: if you cannot tell whether you are improving, it is very hard to stay motivated. A teacher or a small group can solve that by pointing out progress and suggesting the next small step.",
+      "durationSec": 38,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.92
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has made practical skills far easier to pick up. Detailed tutorials and online communities give learners immediate access to expert guidance, though I would argue that they work best alongside hands-on practice and feedback from a real person.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I think schools should teach more practical skills. Budgeting, cooking and basic first aid are part of adult life, yet students often leave school without them. That said, academic subjects still deserve a solid place, so I would prefer a balanced curriculum rather than a complete replacement.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

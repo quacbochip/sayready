@@ -1,0 +1,35 @@
+{
+  "id": "p3-06",
+  "title": "Quick practice, fluent and precise spoken answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All voice. Fluent, well-developed answers with precise vocabulary. Part 2 is 112 s. ASR confidence 0.97 to 0.98.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "On weekends I tend to spend Saturday mornings at a community pottery studio, which is something I took up about two years ago. Throwing clay demands complete concentration, so it shuts out the noise of the working week. Later, I usually meet friends for a long lunch and we talk about films or books rather than work.",
+      "durationSec": 28,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.98
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "The skill that pushed me hardest was learning to deliver presentations confidently. I signed up for it because my job began to involve presenting project updates to clients, and my voice used to shake even in small meetings. I joined a local public speaking club where each member gives a short talk and receives honest feedback. My first speech was a disaster: I read from my notes, spoke far too quickly and forgot my conclusion halfway through. What turned things around was preparing a simple structure every time, with one clear message and three supporting points. I practised in front of a mirror, recorded myself on my phone and watched the recordings back, which was excruciating at first but incredibly useful. After roughly four months I delivered a fifteen-minute talk to an audience of about sixty people without relying on notes. The sense of achievement was enormous, and more importantly, I discovered that confidence is a skill you can build rather than something you are born with.",
+      "durationSec": 112,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.97
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "I think the internet has transformed practical learning, though not always for the better. What it does brilliantly is remove the barriers to entry: someone in a small town can now learn photography, woodwork or basic coding from genuinely expert teachers. However, there is a real temptation to confuse watching with doing. You can watch twenty tutorials on guitar chords and still be unable to play a song, because the skill only develops through repetition and feedback. So I see the internet as an extraordinary reference library, but the actual learning still happens offline.",
+      "durationSec": 46,
+      "source": "voice",
+      "stt": "deepgram",
+      "confidence": 0.98
+    }
+  ]
+}

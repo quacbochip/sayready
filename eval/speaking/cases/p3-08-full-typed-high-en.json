@@ -1,0 +1,67 @@
+{
+  "id": "p3-08",
+  "title": "Full test, strong typed answers with full development (English feedback)",
+  "mode": "full",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Wide vocabulary, flexible grammar and well-developed ideas. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-home",
+      "transcript": "I live in a modest two-bedroom apartment on the edge of the city centre. What I appreciate most is the natural light in the living room, which makes the whole space feel far more open than its size would suggest.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-neighbourhood",
+      "transcript": "The thing I value most about my neighbourhood is its quiet, tree-lined streets. There is a small family-run bakery a few minutes away, and I often meet neighbours there, so it feels like a real community rather than just a place to sleep.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually try to strike a balance between rest and something active. I often go for a long walk along the canal in the morning, then spend the afternoon reading or cooking something that takes more time than a weekday dinner allows.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "The most demanding skill I have ever learned is chess, or more precisely, playing it with patience rather than impulse. I took it up after a colleague invited me to a club evening and I lost every game within twenty moves. What made it difficult was not the rules but the discipline of considering my opponent's plans before my own. I began with short puzzles every morning, which trained me to spot simple patterns, and I studied a handful of classic games to see how strong players think. For the first few months my rating barely moved, and it was tempting to conclude that I simply lacked talent. The turning point came when I started reviewing my losses honestly, writing down the exact moment the position slipped away. Around the sixth month I won a small local tournament, and I felt genuinely satisfied, because the result reflected months of quiet, uncomfortable practice.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-giveup",
+      "transcript": "People usually give up because they expect progress to be linear, when in reality skill development tends to plateau. Early enthusiasm fades once the easy gains are gone, and without a clear way to measure improvement, frustration takes over. A supportive teacher or a training partner can make an enormous difference, mainly by helping learners notice small signs of progress they would otherwise overlook.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has democratised practical learning to an extraordinary degree. Previously, access to specialist knowledge depended on where you lived and who you knew; now a teenager in a small town can follow professional woodworking tutorials or learn basic coding for free. That said, digital resources work best as a supplement to deliberate practice, because watching an expert is not the same as performing the skill yourself.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-school",
+      "transcript": "I would welcome a stronger practical element in schools, though I would not want it to replace academic subjects. Financial literacy, basic cooking and first aid are essential life skills that many students currently leave school without. At the same time, academic subjects develop analytical thinking and the ability to evaluate evidence, which are equally valuable. A well-designed curriculum should therefore combine both rather than treat them as rivals.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

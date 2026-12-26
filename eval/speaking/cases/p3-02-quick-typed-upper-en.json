@@ -1,0 +1,35 @@
+{
+  "id": "p3-02",
+  "title": "Quick practice, strong typed answers (English feedback)",
+  "mode": "quick",
+  "lang": "en",
+  "testId": "default",
+  "notes": "All typed. Clear development, varied vocabulary and complex sentences. Pronunciation is not assessed.",
+  "human": null,
+  "answers": [
+    {
+      "questionId": "p1-relax",
+      "transcript": "At the weekend I usually unwind by going for a long walk along the river near my flat. It gives me a chance to clear my head, and I often listen to a podcast while I walk.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p2-skill",
+      "transcript": "A skill I found genuinely difficult at first was touch typing. I decided to learn it because I was spending hours each day writing essays, and hunting for keys with two fingers was slowing me down. I started with a free online course that taught one group of keys at a time, and I forced myself to stop looking at the keyboard even when it felt painfully slow. The first week was frustrating because my accuracy dropped and simple sentences took twice as long. I kept a short daily routine of fifteen minutes and tracked my speed in a spreadsheet. After about a month my speed passed my old two-finger method, and by the end of the second month I could type comfortably without thinking about the keys. I felt a quiet sense of satisfaction, because the improvement came from steady practice rather than any special talent.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    },
+    {
+      "questionId": "p3-internet",
+      "transcript": "The internet has made practical skills far more accessible. Twenty years ago, if you wanted to learn guitar repair or basic plumbing, you usually needed a local expert or a costly course. Today, detailed tutorials and active forums let people learn at their own pace and compare several approaches. The downside is that information can be shallow or unreliable, so learners still need to test advice against real practice and seek feedback from people with experience.",
+      "durationSec": 0,
+      "source": "typed",
+      "stt": "typed",
+      "confidence": null
+    }
+  ]
+}

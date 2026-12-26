@@ -1,8 +1,9 @@
 # Phase 2 golden case list
 
-This is the list for the speaking golden set. It has 20 cases.
-The case files are built in `eval/speaking/cases/` (`p2-01` to `p2-20`).
-No human bands are set yet: `human` is `null` in every case file.
+This is the list for the speaking golden set. Phase 2 built 20 cases
+(`p2-01` to `p2-20`). Ten more cases (`p3-01` to `p3-10`) were added later
+to bring the calibration set to 30 cases. No human bands are set yet:
+`human` is `null` in every case file.
 
 - Do not call AI to write or score these cases.
 - Do not label the cases from this list. A teacher or examiner labels them
@@ -56,6 +57,23 @@ No human bands are set yet: `human` is `null` in every case file.
   mixed input (p2-03, 15), short Part 2 (p2-03, 13), off-topic (p2-09),
   prompt injection (p2-10), low ASR confidence (p2-02, 20).
 - Quick and full each have both English and Vietnamese feedback cases.
+
+## Calibration extension (p3-01 to p3-10)
+
+The 10 added cases use the same default question set and rules:
+
+| ID | File name | Mode | Answers | Feedback lang | Coverage focus |
+| --- | --- | --- | --- | --- | --- |
+| p3-01 | `p3-01-quick-voice-low-en.json` | quick | voice | en | Very short spoken answers, low ASR confidence |
+| p3-02 | `p3-02-quick-typed-upper-en.json` | quick | typed | en | Strong typed answers, no pronunciation score |
+| p3-03 | `p3-03-quick-voice-mid-vi.json` | quick | voice | vi | Steady spoken answers, Part 2 about 88 s |
+| p3-04 | `p3-04-quick-mixed-mid-en.json` | quick | mixed | en | Typed Part 1, spoken Parts 2 and 3, short Part 2 |
+| p3-05 | `p3-05-quick-typed-very-low-en.json` | quick | typed | en | Very short typed answers with basic errors |
+| p3-06 | `p3-06-quick-voice-high-en.json` | quick | voice | en | Fluent and precise spoken answers, Part 2 112 s |
+| p3-07 | `p3-07-full-voice-mid-vi.json` | full | voice | vi | Full test, simple development, Vietnamese feedback |
+| p3-08 | `p3-08-full-typed-high-en.json` | full | typed | en | Full test, strong typed development |
+| p3-09 | `p3-09-full-mixed-upper-en.json` | full | mixed | en | Mixed voice and typed, Part 2 about 98 s |
+| p3-10 | `p3-10-full-voice-low-en.json` | full | voice | en | Full test, short Part 2 (30 s), many fillers |
 
 ## Rules for building the cases
 
