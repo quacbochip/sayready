@@ -6,8 +6,12 @@ import { ArrowRight, Check, Lightbulb, TrendingUp } from "lucide-react";
 
 import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
+import { cefrForBand } from "@/lib/report-utils";
 
 import { SAMPLE_SKILLS } from "./home-content";
+
+/** Overall band shown in the sample report card. */
+const SAMPLE_OVERALL_BAND = 7;
 
 /** Hero section with the main call to action and a sample report visual. */
 export function HomeHero(): ReactElement {
@@ -27,7 +31,7 @@ export function HomeHero(): ReactElement {
         <div className="animate-fade-up">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2.5 rounded-full bg-cream px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/75 ring-1 ring-line">
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2" aria-hidden>
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
               </span>
@@ -122,26 +126,28 @@ export function HomeHero(): ReactElement {
                 <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-lime">
                   {t("hero.sampleReport")}
                 </span>
-                <span className="text-xs text-paper/50">{t("hero.sampleSet")}</span>
+                <span className="text-xs text-paper/70">{t("hero.sampleSet")}</span>
               </div>
 
               <div className="mt-7 flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/50">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-paper/70">
                     {t("hero.overallBand")}
                   </p>
                   <div className="mt-2 flex items-end gap-2">
                     <span className="font-display text-[5.6rem] font-medium leading-[0.78] tracking-[-0.045em]">
-                      7.0
+                      {SAMPLE_OVERALL_BAND.toFixed(1)}
                     </span>
-                    <span className="pb-1.5 text-sm text-paper/50">/ 9.0</span>
+                    <span className="pb-1.5 text-sm text-paper/70">/ 9.0</span>
                   </div>
                 </div>
                 <div className="mb-1 rounded-2xl bg-lime px-3.5 py-2 text-right text-ink">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink/60">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink/80">
                     {t("hero.cefr")}
                   </p>
-                  <p className="font-display text-2xl font-semibold leading-none">C1</p>
+                  <p className="font-display text-2xl font-semibold leading-none">
+                    {cefrForBand(SAMPLE_OVERALL_BAND)}
+                  </p>
                 </div>
               </div>
 

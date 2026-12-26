@@ -25,6 +25,22 @@ import { asString, isRecord, limitText } from "./guards";
 /** Exact placeholder values that some AI replies use in place of real text. */
 const PLACEHOLDER_TEXT_PATTERN = /^(?:n\/?a|not applicable|không áp dụng|none|—|-)$/i;
 
+/** Praise words that only fit a band of 8.0 or higher. Matches the prompt rule. */
+const HIGH_BAND_PRAISE_PATTERN =
+  /\b(?:flawless|perfect|outstanding|native[- ]like|rich)\b/i;
+const HIGH_BAND_PRAISE_MIN_BAND = 8;
+
+/** Grammar tense names such as "present perfect" are not praise. */
+const PERFECT_TENSE_PATTERN =
+  /\b(?:(?:present|past|future)\s+perfect(?:\s+continuous)?|perfect\s+(?:tense|continuous|aspect))\b/gi;
+
+/** True when text uses praise that the given band does not support. */
+function hasInflatedPraise(text: string, band: number | null): boolean {
+  if (band === null || band >= HIGH_BAND_PRAISE_MIN_BAND) return false;
+  const plain = text.replace(PERFECT_TENSE_PATTERN, " ");
+  return HIGH_BAND_PRAISE_PATTERN.test(plain);
+}
+
 /** Reads a short AI text field and drops bare placeholder text such as "N/A". */
 function cleanText(value: unknown, max: number): string {
   const text = limitText(asString(value), max);
@@ -77,12 +93,17 @@ function normalizeCriteria(
       // Typed answers show no spoken fluency. Keep the written score honest.
       if (allTyped && criterion.key === "fluency" && band > 7) band = 7;
     }
+    const aiSummary = cleanText(found.summary, 400);
+    const aiTip = cleanText(found.tip, 400);
     return {
       key: criterion.key,
       label: criterion.label,
       band,
-      summary: cleanText(found.summary, 400) || fallback.summary,
-      tip: cleanText(found.tip, 400) || fallback.tip,
+      summary:
+        aiSummary && !hasInflatedPraise(aiSummary, band)
+          ? aiSummary
+          : fallback.summary,
+      tip: aiTip && !hasInflatedPraise(aiTip, band) ? aiTip : fallback.tip,
     };
   });
 }
@@ -90,10 +111,12 @@ function normalizeCriteria(
 function normalizeStrengths(
   rawStrengths: unknown[],
   localStrengths: string[],
+  overall: number,
 ): string[] {
   const strengths: string[] = [];
   for (const item of rawStrengths) {
     const text = cleanText(item, 300);
+    if (hasInflatedPraise(text, overall)) continue;
     if (text && !strengths.includes(text)) strengths.push(text);
     if (strengths.length === 4) break;
   }
@@ -119,6 +142,7 @@ function normalizeTips(
   rawTips: unknown[],
   localTips: Tip[],
   hasPronunciation: boolean,
+  overall: number,
 ): Tip[] {
   const localTipByTitle = new Map(
     localTips.map((tip) => [tip.title.toLowerCase(), tip]),
@@ -134,6 +158,7 @@ function normalizeTips(
     if (!title || !detail || !drill) continue;
     const key = title.toLowerCase();
     if (seenTitles.has(key)) continue;
+    if (hasInflatedPraise(`${title} ${detail} ${drill}`, overall)) continue;
     // Keep the practice frames from the local tip bank when titles match.
     const fallback = localTipByTitle.get(key);
     const tip: Tip = {
@@ -239,7 +264,9 @@ function normalizeAnswerFeedback(
       typeof found.band === "number" && Number.isFinite(found.band)
         ? Math.max(0.5, roundHalf(found.band))
         : fallback.band;
-    const note = cleanText(found.note, 400) || fallback.note;
+    const aiNote = cleanText(found.note, 400);
+    const note =
+      aiNote && !hasInflatedPraise(aiNote, band) ? aiNote : fallback.note;
     const upgrade = cleanText(found.upgrade, 300);
     const highlights = normalizeHighlights(
       found.highlights,
@@ -294,6 +321,7 @@ export function normalizeAiReport(
   const strengths = normalizeStrengths(
     Array.isArray(raw.strengths) ? raw.strengths : [],
     local.strengths,
+    overall,
   );
   const hasPronunciation = criteria.some(
     (criterion) => criterion.key === "pronunciation" && criterion.band !== null,
@@ -302,6 +330,7 @@ export function normalizeAiReport(
     Array.isArray(raw.tips) ? raw.tips : [],
     local.tips,
     hasPronunciation,
+    overall,
   );
   const answerFeedback = normalizeAnswerFeedback(
     Array.isArray(raw.answers) ? raw.answers : [],
@@ -309,6 +338,8 @@ export function normalizeAiReport(
     local,
   );
 
+  const aiHeadline = cleanText(raw.headline, 120);
+  const aiSummary = cleanText(raw.summary, 1200);
   return {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
@@ -317,8 +348,14 @@ export function normalizeAiReport(
     overall,
     cefr: cefrForBand(overall),
     levelLabel: bandDescriptor(overall),
-    headline: cleanText(raw.headline, 120) || local.headline,
-    summary: cleanText(raw.summary, 1200) || local.summary,
+    headline:
+      aiHeadline && !hasInflatedPraise(aiHeadline, overall)
+        ? aiHeadline
+        : local.headline,
+    summary:
+      aiSummary && !hasInflatedPraise(aiSummary, overall)
+        ? aiSummary
+        : local.summary,
     criteria,
     strengths,
     tips,
