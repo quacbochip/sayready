@@ -188,7 +188,12 @@ export function ReportView({
           lowestAssessedKey={lowestAssessedKey}
         />
         <PracticePlanSection tips={report.tips} />
-        <SampleConversationSection overall={report.overall} />
+        <SampleConversationSection
+          overall={report.overall}
+          testId={report.testId}
+          mode={mode}
+          questions={modeQuestions}
+        />
         <AnswersSection
           entries={answerEntries}
           answerByQuestion={answerByQuestion}

@@ -7,6 +7,7 @@ import {
   isAudioKind,
   signAudioUrl,
 } from "@/lib/audio-signing";
+import { s3Enabled } from "@/lib/s3-audio";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -24,7 +25,8 @@ export async function GET(request: Request): Promise<NextResponse> {
       { status: 400, headers: NO_STORE },
     );
   }
-  if (!audioFileExists(kind, key)) {
+  // With remote storage, files live in the bucket, not on local disk.
+  if (!s3Enabled() && !audioFileExists(kind, key)) {
     return NextResponse.json(
       { error: "This audio file does not exist." },
       { status: 404, headers: NO_STORE },

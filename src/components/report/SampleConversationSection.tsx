@@ -10,11 +10,11 @@ import {
 } from "@/lib/audio-client";
 import {
   bandSampleAudioKey,
-  bandSampleConversation,
   bandSampleSpokenText,
-  sampleBandForOverall,
+  reportBandSampleConversation,
 } from "@/lib/band-samples";
 import { useI18n } from "@/lib/i18n/provider";
+import type { Question, TestMode } from "@/lib/questions";
 import { formatBand } from "@/lib/report-utils";
 
 import { ClickableText } from "./ClickableText";
@@ -23,6 +23,12 @@ import { ClickableText } from "./ClickableText";
 export interface SampleConversationSectionProps {
   /** Overall band of the report, used to pick the sample band. */
   overall: number;
+  /** Test id of the report, used to pick the test's own sample. */
+  testId?: string;
+  /** Test mode of the report. */
+  mode: TestMode;
+  /** Questions of the report, used to check the sample matches the test. */
+  questions?: Question[];
 }
 
 /**
@@ -33,11 +39,19 @@ export interface SampleConversationSectionProps {
  */
 export function SampleConversationSection({
   overall,
+  testId,
+  mode,
+  questions,
 }: SampleConversationSectionProps): ReactElement {
   const { t } = useI18n();
   const voice = useSampleVoice();
-  const band = sampleBandForOverall(overall);
-  const sample = bandSampleConversation(band);
+  const sample = reportBandSampleConversation({
+    overall,
+    testId,
+    mode,
+    questions,
+  });
+  const band = sample.band;
   const key = bandSampleAudioKey(sample);
   const spokenText = bandSampleSpokenText(sample);
   const playerId = `sample-conversation-${band}`;

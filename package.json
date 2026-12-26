@@ -12,7 +12,8 @@
     "eval:speaking:audio": "bun scripts/speaking-audio-check.ts",
     "audio:questions": "bun scripts/generate-question-audio.ts",
     "audio:guides": "bun scripts/generate-guide-audio.ts",
-    "audio:samples": "bun scripts/generate-band-samples-audio.ts"
+    "audio:samples": "bun scripts/generate-band-samples-audio.ts",
+    "audio:upload": "bun scripts/upload-audio-to-storage.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

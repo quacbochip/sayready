@@ -5,9 +5,11 @@ import { NextResponse } from "next/server";
 import {
   audioFilePath,
   audioKeyFromFile,
+  audioUrlTtlSeconds,
   isAudioKind,
   verifyAudioToken,
 } from "@/lib/audio-signing";
+import { presignS3Url, s3Config } from "@/lib/s3-audio";
 
 interface RouteParams {
   params: Promise<{ kind: string; file: string }>;
@@ -67,8 +69,10 @@ function parseByteRange(
 
 /**
  * GET /api/audio/[kind]/[file]?exp=...&sig=... serves one MP3 file only when
- * the short-lived token is valid. It supports byte ranges so phone browsers
- * can stream and seek the audio.
+ * the short-lived token is valid. When remote storage is set, it redirects to
+ * a short-lived storage link so the audio does not use the app server's
+ * bandwidth. Without storage, it reads the file from public/audio and supports
+ * byte ranges.
  */
 export async function GET(
   request: Request,
@@ -86,6 +90,24 @@ export async function GET(
     sig: searchParams.get("sig"),
   });
   if (!valid) return errorResponse(403, "This audio link is invalid or expired.");
+
+  const storage = s3Config();
+  if (storage) {
+    const location = presignS3Url({
+      config: storage,
+      kind,
+      file,
+      expiresIn: Math.min(audioUrlTtlSeconds(), 300),
+    });
+    return new Response(null, {
+      status: 307,
+      headers: {
+        Location: location,
+        "Cache-Control": NO_STORE,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
 
   let data: Buffer;
   try {

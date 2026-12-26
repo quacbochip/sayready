@@ -9,9 +9,12 @@ import {
   bandSampleConversation,
   bandSamples,
   bandSampleTurns,
+  reportBandSampleConversation,
   sampleBandForOverall,
+  testBandSamples,
   type BandSampleBand,
 } from "@/lib/band-samples";
+import { createBuiltInTests } from "@/lib/tests/builtinTests";
 
 function audioPath(band: BandSampleBand): string {
   const key = bandSampleAudioKey(bandSampleConversation(band));
@@ -52,6 +55,79 @@ describe("band sample conversations", () => {
       const file = audioPath(band);
       expect(statSync(file).size).toBeGreaterThan(1000);
     }
+  });
+
+  test("every built-in test has band 6, 7 and 8 samples with MP3 files", () => {
+    const samples = testBandSamples();
+    const builtIn = createBuiltInTests();
+    expect(samples.length).toBe(builtIn.length * 3);
+    for (const sample of samples) {
+      const turns = bandSampleTurns(sample);
+      expect(turns.length).toBeGreaterThanOrEqual(8);
+      const key = bandSampleAudioKey(sample);
+      const file = path.join(
+        process.cwd(),
+        "public",
+        "audio",
+        "samples",
+        `${key}.mp3`,
+      );
+      expect(statSync(file).size).toBeGreaterThan(1000);
+    }
+  });
+
+  test("the report picks the sample of its own test in full and quick modes", () => {
+    const test = createBuiltInTests().find(
+      (item) => item.id === "travel-food-celebrations",
+    );
+    expect(test).toBeDefined();
+    const questions = test!.questions;
+    const quickQuestions = [questions[0], questions[3], questions[4]];
+
+    const full = reportBandSampleConversation({
+      overall: 6,
+      testId: test!.id,
+      mode: "full",
+      questions,
+    });
+    expect(full.topic).toBe("Travel, food and celebrations");
+    expect(full.band).toBe(7);
+    expect(bandSampleTurns(full).length).toBe(14);
+
+    const quick = reportBandSampleConversation({
+      overall: 7,
+      testId: test!.id,
+      mode: "quick",
+      questions: quickQuestions,
+    });
+    expect(quick.topic).toBe("Travel, food and celebrations");
+    expect(quick.band).toBe(8);
+    expect(bandSampleTurns(quick).length).toBe(14);
+  });
+
+  test("other tests and changed questions use the default band sample", () => {
+    const test = createBuiltInTests().find(
+      (item) => item.id === "travel-food-celebrations",
+    )!;
+    const unknown = reportBandSampleConversation({
+      overall: 5.5,
+      testId: "admin-made-test",
+      mode: "full",
+      questions: test.questions,
+    });
+    expect(unknown.topic).toBe("Neighbourhood and free time");
+    expect(unknown.band).toBe(6);
+
+    const edited = reportBandSampleConversation({
+      overall: 7.5,
+      testId: test.id,
+      mode: "full",
+      questions: test.questions.map((question, index) =>
+        index === 0 ? { ...question, prompt: "A new admin question?" } : question,
+      ),
+    });
+    expect(edited.topic).toBe("Neighbourhood and free time");
+    expect(edited.band).toBe(8);
   });
 
   test("sample MP3 files are served through signed links only", async () => {

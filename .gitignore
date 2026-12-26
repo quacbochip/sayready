@@ -54,3 +54,6 @@ next-env.d.ts
 # python bytecode (dictionary tools)
 __pycache__/
 *.pyc
+
+# local python tools and Kokoro model files
+/.venv/

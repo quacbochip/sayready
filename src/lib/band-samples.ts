@@ -1,4 +1,7 @@
+import { TEST_SAMPLES } from "@/lib/band-samples-data";
+import { examinerText } from "@/lib/examiner-text";
 import { questionAudioKey } from "@/lib/question-audio";
+import type { Question, TestMode } from "@/lib/questions";
 
 /** Bands that have a full sample conversation. */
 export type BandSampleBand = 6 | 7 | 8;
@@ -134,6 +137,43 @@ export function bandSampleConversation(band: BandSampleBand): BandSampleConversa
   return buildConversation(band);
 }
 
+function conversationFromEntry(
+  title: string,
+  rows: { id: string; part: 1 | 2 | 3; examiner: string; answers: Record<BandSampleBand, string> }[],
+  band: BandSampleBand,
+): BandSampleConversation {
+  const parts: BandSamplePart[] = [1, 2, 3]
+    .map((part) => ({
+      part: part as 1 | 2 | 3,
+      turns: pairTurns(
+        rows
+          .filter((row) => row.part === part)
+          .map((row) => [row.examiner, row.answers[band]]),
+      ),
+    }))
+    .filter((part) => part.turns.length > 0);
+  return { band, topic: title, parts };
+}
+
+/** Sample conversation for one built-in test and band, or null when unknown. */
+export function testBandSampleConversation(
+  testId: string | undefined,
+  band: BandSampleBand,
+): BandSampleConversation | null {
+  if (!testId) return null;
+  const entry = TEST_SAMPLES[testId];
+  if (!entry) return null;
+  return conversationFromEntry(entry.title, entry.questions, band);
+}
+
+/** All sample conversations of all built-in tests, for one band or all bands. */
+export function testBandSamples(band?: BandSampleBand): BandSampleConversation[] {
+  const bands: BandSampleBand[] = band ? [band] : [6, 7, 8];
+  return Object.values(TEST_SAMPLES).flatMap((entry) =>
+    bands.map((item) => conversationFromEntry(entry.title, entry.questions, item)),
+  );
+}
+
 /**
  * Picks the sample band for one overall band:
  * below 6 shows band 6, 6 up to 7 shows band 7, and 7 or more shows band 8.
@@ -142,6 +182,30 @@ export function sampleBandForOverall(overall: number): BandSampleBand {
   if (!Number.isFinite(overall) || overall < 6) return 6;
   if (overall < 7) return 7;
   return 8;
+}
+
+/**
+ * Picks the sample conversation for a report. Uses the test's own sample when
+ * the report belongs to a built-in test and its questions match. Other tests,
+ * such as tests added by an admin, use the default sample for the band.
+ */
+export function reportBandSampleConversation(options: {
+  overall: number;
+  testId?: string;
+  mode: TestMode;
+  questions?: Question[];
+}): BandSampleConversation {
+  const band = sampleBandForOverall(options.overall);
+  const entry = options.testId ? TEST_SAMPLES[options.testId] : undefined;
+  const questions = options.questions ?? [];
+  if (!entry || questions.length === 0) return bandSampleConversation(band);
+  const rowsById = new Map(entry.questions.map((row) => [row.id, row]));
+  const allMatch = questions.every((question) => {
+    const row = rowsById.get(question.id);
+    return row !== undefined && examinerText(question) === row.examiner;
+  });
+  if (!allMatch) return bandSampleConversation(band);
+  return conversationFromEntry(entry.title, entry.questions, band);
 }
 
 /** All turns of one conversation, in speaking order. */
