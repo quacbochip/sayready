@@ -16,6 +16,7 @@ export interface ReadyPanelProps {
   error: string | null;
   onStart: () => void;
   onBeginTyped: () => void;
+  handsFree?: boolean;
 }
 
 /** Idle answer panel that asks the candidate to start recording. */
@@ -25,6 +26,7 @@ export function ReadyPanel({
   error,
   onStart,
   onBeginTyped,
+  handsFree = false,
 }: ReadyPanelProps) {
   const { t } = useI18n();
   return (
@@ -62,7 +64,7 @@ export function ReadyPanel({
           <Mic size={29} strokeWidth={2.1} aria-hidden />
         </button>
         <p className="mt-4 text-sm font-semibold text-ink">
-          {t("ready.tapStart")}
+          {handsFree ? t("ready.handsFreeTap") : t("ready.tapStart")}
         </p>
         <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted">
           <Clock size={13} aria-hidden />

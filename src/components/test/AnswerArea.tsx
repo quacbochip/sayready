@@ -16,6 +16,8 @@ export interface AnswerAreaProps {
   question: Question;
   step: TestStep;
   recorder: AnswerRecorderState;
+  /** True when recording starts and stops by itself. */
+  handsFree: boolean;
   isLastQuestion: boolean;
   notes: string;
   prepRemaining: number;
@@ -39,6 +41,7 @@ export function AnswerArea({
   question,
   step,
   recorder,
+  handsFree,
   isLastQuestion,
   notes,
   prepRemaining,
@@ -64,6 +67,7 @@ export function AnswerArea({
         liveFinal={recorder.liveFinal}
         liveInterim={recorder.liveInterim}
         browserSpeechSupported={recorder.browserSpeechSupported}
+        handsFree={handsFree}
         onStop={recorder.stopRecording}
         onSwitchToTyped={onBeginTyped}
       />
@@ -85,6 +89,7 @@ export function AnswerArea({
         durationSec={recorder.meta?.durationSec ?? recorder.elapsed}
         note={recorder.note}
         answerError={answerError}
+        handsFree={handsFree}
         isLastQuestion={isLastQuestion}
         onSave={onSaveReview}
         onRerecord={onRerecord}
@@ -114,6 +119,7 @@ export function AnswerArea({
         onStartPrep={onStartPrep}
         onSkipPrep={onBackToSpeaking}
         onBeginTyped={onBeginTyped}
+        handsFree={handsFree}
       />
     );
   }
@@ -127,6 +133,7 @@ export function AnswerArea({
         prepSeconds={question.prepSeconds}
         onReady={onBackToSpeaking}
         onBeginTyped={onBeginTyped}
+        handsFree={handsFree}
       />
     );
   }
@@ -138,6 +145,7 @@ export function AnswerArea({
       error={recorder.error}
       onStart={onStartRecording}
       onBeginTyped={onBeginTyped}
+      handsFree={handsFree}
     />
   );
 }

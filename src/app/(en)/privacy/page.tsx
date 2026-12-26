@@ -42,7 +42,19 @@ export default function PrivacyPage() {
             the report in our Supabase Postgres database. This helps us check
             scoring quality. Your browser also sends a random ID so the
             history page can show your own scores from this browser. We do not
-            save your voice recording or audio.
+            save your voice recording or audio, except when you choose the
+            optional real teacher review below.
+          </li>
+          <li>
+            <strong>Real teacher review (optional).</strong> If you tick the
+            teacher option before a test, we upload each saved spoken answer to
+            private storage (Backblaze B2) for up to 30 days. If you request a
+            teacher score on your report page, we also save your email address,
+            the recordings, transcripts, your test report and the teacher&apos;s
+            band scores and feedback in our Supabase Postgres database. We
+            email the result to that address. Recordings are deleted 30 days
+            after the request. The request record (email, text, scores) stays
+            until we delete it, and you can email us to ask for deletion.
           </li>
           <li>
             <strong>Your report in your browser.</strong> Scores, feedback,
@@ -68,7 +80,8 @@ export default function PrivacyPage() {
             PostHog to count page views and test events (mock started, quick
             practice started, question answered, test quit, mock completed,
             report viewed, report shared, report printed, retake clicked,
-            report emailed, sign-in clicked, guide opened, guide test-link
+            report emailed, teacher review requested, sign-in clicked, guide opened,
+            guide test-link
             clicked). We do not send your transcripts, question text or answers
             to PostHog. When enabled, Sentry receives
             error reports and technical details such as browser type and the
@@ -98,6 +111,14 @@ export default function PrivacyPage() {
             question, quit the test or leave the page.
           </li>
           <li>
+            <strong>Teacher review recordings (optional only).</strong> When you
+            tick the real teacher option, each saved spoken answer is sent to
+            our server and stored in a private Backblaze B2 bucket. The bucket
+            is not public; only our admin area can make short-lived playback
+            links. We delete each recording automatically after 30 days. If you
+            do not tick the option, recordings are never stored.
+          </li>
+          <li>
             <strong>Browser speech recognition.</strong> While you speak, live
             captions use your browser&apos;s speech service. In Chrome, Edge
             and Safari that service can send audio to the browser maker&apos;s
@@ -114,10 +135,13 @@ export default function PrivacyPage() {
             not use your audio to train its models. Our server handles the
             recording in memory only. It does not write the recording to disk,
             does not save it in our database and does not keep it after the
-            transcription request finishes. If
+            transcription request finishes. The only exception is the optional
+            teacher review copy you choose before the test. If
             server transcription fails or is not configured, we use the
             browser speech result. We do not send your recording to the
-            scoring provider.
+            scoring provider. When the real teacher option is on, we also send
+            your recordings and transcripts to the teacher who scores your
+            test.
           </li>
         </ul>
       </section>
@@ -149,9 +173,16 @@ export default function PrivacyPage() {
         <ul>
           <li>
             Recordings: our server does not write them to disk and does not
-            keep them after the transcription request finishes. Your browser
-            copy for playback is deleted when you save the answer, re-record,
-            go to the next question, quit the test or leave the page.
+            keep them after the transcription request finishes, unless you
+            tick the real teacher option. Your browser copy for playback is
+            deleted when you save the answer, re-record, go to the next
+            question, quit the test or leave the page.
+          </li>
+          <li>
+            Teacher review recordings: kept in private storage for up to 30
+            days after the request, then deleted automatically. The teacher
+            request record (email, transcripts, report, teacher score) stays in
+            our database until we delete it. Email us to ask for deletion.
           </li>
           <li>
             Reports and transcripts in your browser: kept until you clear site
@@ -177,9 +208,10 @@ export default function PrivacyPage() {
           service providers named above (hosting on Render, database on
           Supabase, speech recognition on Deepgram, AI scoring on Groq, Google
           Gemini and Baseten, sign-in on Clerk, analytics on PostHog, error monitoring on
-          Sentry, email delivery on Resend and bot protection on Cloudflare
-          Turnstile, when each is enabled) to run the app, or when the law
-          requires it.
+          Sentry, email delivery on Resend, private storage on Backblaze B2 and
+          bot protection on Cloudflare Turnstile, when each is enabled) to run
+          the app, and to the teacher who scores a test you send for review, or
+          when the law requires it.
         </p>
       </section>
 
@@ -201,6 +233,11 @@ export default function PrivacyPage() {
           <li>
             Use typing mode on any question if you do not want to record your
             voice.
+          </li>
+          <li>
+            Do not tick the real teacher option if you do not want your voice
+            stored. If you already sent a teacher request, email us to ask for
+            deletion of the recordings and request record.
           </li>
           <li>
             For other requests, email{" "}

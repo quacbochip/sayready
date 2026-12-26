@@ -15,6 +15,7 @@ export interface PrepPanelProps {
   prepSeconds: number;
   onReady: () => void;
   onBeginTyped: () => void;
+  handsFree?: boolean;
 }
 
 /** Part 2 preparation countdown with notes and a ready action. */
@@ -25,6 +26,7 @@ export function PrepPanel({
   prepSeconds,
   onReady,
   onBeginTyped,
+  handsFree = false,
 }: PrepPanelProps) {
   const { t } = useI18n();
   return (
@@ -64,6 +66,12 @@ export function PrepPanel({
           </div>
         </div>
       </div>
+
+      {handsFree ? (
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          {t("prep.handsFreeHint")}
+        </p>
+      ) : null}
 
       <label
         htmlFor="part2-notes-prep"

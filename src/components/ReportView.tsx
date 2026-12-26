@@ -39,6 +39,7 @@ import { SampleConversationSection } from "./report/SampleConversationSection";
 import { SaveReportPrompt } from "./report/SaveReportPrompt";
 import { ScoreOverviewCard } from "./report/ScoreOverviewCard";
 import { StrengthsSection } from "./report/StrengthsSection";
+import { TeacherReviewCard } from "./report/TeacherReviewCard";
 import { methodNote, noticeForReport } from "./report/report-helpers";
 import type { ReportAnswerEntry } from "./report/report-types";
 
@@ -201,6 +202,7 @@ export function ReportView({
         <SavedWordsSection />
         <ReportFooterNote message={methodNote(report, t)} />
         <SaveReportPrompt />
+        <TeacherReviewCard report={report} answers={answers} />
         <EmailReportCard report={report} />
         <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
           <p>{t("footer.trademark")}</p>

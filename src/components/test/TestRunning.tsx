@@ -6,12 +6,22 @@ import { Clock, X } from "lucide-react";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { useExaminerVoice } from "@/hooks/useExaminerVoice";
+import {
+  ANSWER_START_DELAY_MS,
+  PART2_PREP_LINE,
+  PART2_QUESTION_PAUSE_MS,
+  PART2_SPEAK_LINE,
+  RERECORD_START_DELAY_MS,
+  turnStateFor,
+} from "@/lib/hands-free";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
 
 import { AnswerArea, type AnswerAreaProps } from "./AnswerArea";
 import { QuestionCard } from "./QuestionCard";
 import { TestProgress } from "./TestProgress";
+import { TurnBanner } from "./TurnBanner";
+import type { TestStep } from "./types";
 
 export interface TestRunningProps extends AnswerAreaProps {
   mode: TestMode;
@@ -28,7 +38,7 @@ interface WakeLockLike {
   release: () => Promise<void>;
 }
 
-/** Active test screen with progress, question card, and answer area. */
+/** Active test screen with progress, turn banner, question card, and answer area. */
 export function TestRunning({
   mode,
   untimed = false,
@@ -41,14 +51,39 @@ export function TestRunning({
   step,
   recorder,
   notes,
+  handsFree,
+  onStartPrep,
+  onStartRecording,
   ...answerAreaProps
 }: TestRunningProps) {
   const { t } = useI18n();
-  const { supported, speaking, speak, stop, prefetch } = useExaminerVoice();
+  const { supported, speaking, speak, say, stop, prefetch, prefetchText } =
+    useExaminerVoice();
   const [questionVisible, setQuestionVisible] = useState(false);
   const answerRef = useRef<HTMLDivElement>(null);
   const prevIndexRef = useRef(currentIndex);
   const prevPanelRef = useRef(`${step}:${recorder.phase}`);
+
+  // Live values for the async hands-free flow.
+  const stepRef = useRef(step);
+  const phaseRef = useRef(recorder.phase);
+  const speakingRef = useRef(speaking);
+  const flowDoneRef = useRef(false);
+  const onStartPrepRef = useRef(onStartPrep);
+  const onStartRecordingRef = useRef(onStartRecording);
+  const speakRef = useRef(speak);
+  const sayRef = useRef(say);
+
+  // Keep the live values in step with each render for the async flow below.
+  useEffect(() => {
+    stepRef.current = step;
+    phaseRef.current = recorder.phase;
+    speakingRef.current = speaking;
+    onStartPrepRef.current = onStartPrep;
+    onStartRecordingRef.current = onStartRecording;
+    speakRef.current = speak;
+    sayRef.current = say;
+  });
 
   // On phones, scroll the answer panel into view when its state changes, so
   // the stop button or the transcript is not left below the screen.
@@ -63,21 +98,100 @@ export function TestRunning({
     answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [currentIndex, step, recorder.phase]);
 
-  // The examiner reads each new question aloud. Questions stay hidden unless opened.
-  // The next question gets its signed audio link early, so its MP3 can start at once.
+  // The examiner reads each new question aloud in tap mode. In hands-free
+  // mode, the turn flow below reads it and starts the recording at the right
+  // moment. The next question gets its signed audio link early either way.
   useEffect(() => {
     if (!supported) return;
     const next = questions[currentIndex + 1];
     if (next) prefetch(next);
-    speak(question);
-  }, [question, questions, currentIndex, supported, prefetch, speak]);
+    if (handsFree) return;
+    void speakRef.current(question);
+  }, [question, questions, currentIndex, supported, prefetch, handsFree]);
 
-  // Stop the examiner voice before the microphone records.
+  // Warm the signed links for the fixed Part 2 examiner lines.
   useEffect(() => {
-    if (recorder.phase === "recording" || recorder.phase === "transcribing") {
+    if (!handsFree) return;
+    prefetchText(PART2_PREP_LINE);
+    prefetchText(PART2_SPEAK_LINE);
+  }, [handsFree, prefetchText]);
+
+  // Hands-free flow: listen to the question, run the Part 2 cue minute with
+  // the examiner's lines, then start recording without a tap.
+  useEffect(() => {
+    if (!handsFree) return;
+    let cancelled = false;
+    flowDoneRef.current = false;
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+    // Read the step again after each wait: TypeScript keeps old narrowing on
+    // the ref itself, but the step can change while this flow is waiting.
+    const currentStep = (): TestStep => stepRef.current;
+    const run = async () => {
+      try {
+        await speakRef.current(question);
+        if (cancelled || currentStep() === "typed") return;
+        if (question.part === 2 && currentStep() === "cue") {
+          await sleep(PART2_QUESTION_PAUSE_MS);
+          if (cancelled || currentStep() !== "cue") return;
+          await sayRef.current(PART2_PREP_LINE);
+          if (cancelled || currentStep() !== "cue") return;
+          onStartPrepRef.current();
+          while (!cancelled && currentStep() === "prep") {
+            await sleep(150);
+          }
+          if (cancelled || currentStep() !== "ready") return;
+          await sayRef.current(PART2_SPEAK_LINE);
+          if (cancelled) return;
+        } else {
+          await sleep(ANSWER_START_DELAY_MS);
+          if (cancelled) return;
+        }
+        if (
+          currentStep() === "ready" &&
+          phaseRef.current === "idle" &&
+          !speakingRef.current
+        ) {
+          onStartRecordingRef.current();
+        }
+      } finally {
+        if (!cancelled) flowDoneRef.current = true;
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [handsFree, question, currentIndex]);
+
+  // Hands-free: after a re-record, or after switching back from typing, start
+  // the microphone again without a tap.
+  useEffect(() => {
+    if (!handsFree || untimed) return;
+    if (step !== "ready" || recorder.phase !== "idle" || speaking) return;
+    if (!flowDoneRef.current) return;
+    const timer = window.setTimeout(() => {
+      if (
+        stepRef.current === "ready" &&
+        phaseRef.current === "idle" &&
+        !speakingRef.current
+      ) {
+        onStartRecordingRef.current();
+      }
+    }, RERECORD_START_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [handsFree, untimed, step, recorder.phase, speaking, currentIndex, question.id]);
+
+  // Stop the examiner voice before the microphone records or typing starts.
+  useEffect(() => {
+    if (
+      recorder.phase === "recording" ||
+      recorder.phase === "transcribing" ||
+      untimed
+    ) {
       stop();
     }
-  }, [recorder.phase, stop]);
+  }, [recorder.phase, untimed, stop]);
 
   // Keep the screen awake while the test is running.
   useEffect(() => {
@@ -115,6 +229,7 @@ export function TestRunning({
 
   // Part 2 notes stay faintly visible as a reference after the cue panel.
   const showNotes = question.part === 2 && notes.trim() !== "" && step !== "cue";
+  const turn = turnStateFor({ step, phase: recorder.phase, speaking });
 
   return (
     <div className="min-h-screen bg-paper">
@@ -152,6 +267,8 @@ export function TestRunning({
           answeredCount={answeredCount}
         />
 
+        <TurnBanner turn={turn} handsFree={handsFree} />
+
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
           <div>
             <QuestionCard
@@ -163,7 +280,13 @@ export function TestRunning({
               speechSupported={supported}
               examinerSpeaking={speaking}
               onToggleQuestion={() => setQuestionVisible((current) => !current)}
-              onSpeak={() => (speaking ? stop() : speak(question))}
+              onSpeak={() => {
+                if (speaking) {
+                  stop();
+                } else {
+                  void speak(question);
+                }
+              }}
             />
           </div>
 
@@ -172,7 +295,10 @@ export function TestRunning({
               question={question}
               step={step}
               recorder={recorder}
+              handsFree={handsFree}
               notes={notes}
+              onStartPrep={onStartPrep}
+              onStartRecording={onStartRecording}
               {...answerAreaProps}
             />
           </div>

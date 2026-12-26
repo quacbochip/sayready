@@ -13,6 +13,7 @@ export interface RecordingPanelProps {
   liveFinal: string;
   liveInterim: string;
   browserSpeechSupported: boolean;
+  handsFree?: boolean;
   onStop: () => void;
   onSwitchToTyped: () => void;
 }
@@ -27,6 +28,7 @@ export function RecordingPanel({
   liveFinal,
   liveInterim,
   browserSpeechSupported,
+  handsFree = false,
   onStop,
   onSwitchToTyped,
 }: RecordingPanelProps) {
@@ -141,7 +143,9 @@ export function RecordingPanel({
             {t("rec.stop")}
           </button>
           <p className="text-center text-xs text-paper/45">
-            {t("rec.autoStop", { time: formatTime(answerSeconds) })}
+            {handsFree
+              ? t("rec.autoStopHandsFree", { time: formatTime(answerSeconds) })
+              : t("rec.autoStop", { time: formatTime(answerSeconds) })}
           </p>
           <button
             type="button"

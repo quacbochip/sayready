@@ -9,7 +9,18 @@ import {
 } from "react";
 
 import { notifyTimerEnd } from "@/lib/audio";
+import {
+  NO_SPEECH_STOP_MS,
+  SILENCE_POLL_MS,
+  SILENCE_STOP_MS,
+  SILENCE_THRESHOLD_RMS,
+  SPEECH_START_MS,
+} from "@/lib/hands-free";
 import { micErrorMessage, translate, type Lang } from "@/lib/i18n";
+import {
+  createSilenceDetector,
+  rmsFromSamples,
+} from "@/lib/silence-detector";
 import {
   getSpeechRecognitionCtor,
   isBrowserSpeechSupported,
@@ -43,8 +54,16 @@ function getServerSpeechSnapshot(): boolean {
   return false;
 }
 
-/** Records a spoken answer and exposes live captions, transcript, and review state. */
-export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
+/**
+ * Records a spoken answer and exposes live captions, transcript, and review
+ * state. With handsFree on, recording also stops by itself after a pause.
+ */
+export function useAnswerRecorder(
+  maxSeconds: number,
+  lang: Lang = "en",
+  options: { handsFree?: boolean } = {},
+) {
+  const handsFree = options.handsFree === true;
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscriptState] = useState("");
@@ -53,6 +72,7 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [meta, setMeta] = useState<RecorderMeta | null>(null);
   const browserSpeechSupported = useSyncExternalStore(
     subscribeToNothing,
@@ -153,6 +173,7 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
     setError(null);
     setNote(null);
     setAudioUrl(null);
+    setAudioBlob(null);
     setMeta(null);
   }, [cleanupResources]);
 
@@ -185,6 +206,9 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
       if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = url;
       setAudioUrl(url);
+      setAudioBlob(blob);
+    } else {
+      setAudioBlob(null);
     }
 
     const duration = durationRef.current;
@@ -404,6 +428,7 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
       audioUrlRef.current = null;
       setAudioUrl(null);
     }
+    setAudioBlob(null);
 
     if (
       typeof navigator === "undefined" ||
@@ -514,6 +539,61 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
     }
   }, [lang]);
 
+  // Hands-free mode: watch the microphone level and stop after a pause once
+  // the candidate has spoken. The normal timer still stops long answers.
+  useEffect(() => {
+    if (!handsFree || phase !== "recording") return;
+    const stream = streamRef.current;
+    if (!stream || typeof window === "undefined") return;
+    const AudioCtor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtor) return;
+    let context: AudioContext;
+    let source: MediaStreamAudioSourceNode;
+    let analyser: AnalyserNode;
+    try {
+      context = new AudioCtor();
+      source = context.createMediaStreamSource(stream);
+      analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+    } catch {
+      return;
+    }
+    void context.resume?.().catch(() => {});
+    const samples = new Float32Array(analyser.fftSize);
+    const detector = createSilenceDetector({
+      speechThreshold: SILENCE_THRESHOLD_RMS,
+      speechStartMs: SPEECH_START_MS,
+      silenceStopMs: SILENCE_STOP_MS,
+      noSpeechMs: NO_SPEECH_STOP_MS,
+    });
+    let running = false;
+    const interval = window.setInterval(() => {
+      if (!running) {
+        // If the audio graph cannot start, keep the fixed timer as the only stop.
+        if (context.state !== "running") return;
+        running = true;
+      }
+      analyser.getFloatTimeDomainData(samples);
+      const elapsedMs = Date.now() - startedAtRef.current;
+      if (detector.push(rmsFromSamples(samples), elapsedMs) === "stop") {
+        finishRecording(false);
+      }
+    }, SILENCE_POLL_MS);
+    return () => {
+      window.clearInterval(interval);
+      try {
+        source.disconnect();
+      } catch {
+        // The source may already be disconnected.
+      }
+      void context.close().catch(() => {});
+    };
+  }, [handsFree, phase, finishRecording]);
+
   useEffect(() => {
     if (phase !== "recording") return;
     const interval = window.setInterval(() => {
@@ -526,6 +606,25 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
     return () => window.clearInterval(interval);
   }, [phase, finishRecording]);
 
+  /** Asks for microphone permission early, so hands-free starts without a prompt. */
+  const warmUpMicrophone = useCallback(async () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      stream.getTracks().forEach((track) => track.stop());
+    } catch {
+      // startRecording shows the real microphone error when it runs.
+    }
+  }, []);
+
   const abortRecording = useCallback(() => {
     cleanupResources(false);
     setPhase("idle");
@@ -534,6 +633,7 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
     setLiveInterim("");
     setError(null);
     setNote(null);
+    setAudioBlob(null);
   }, [cleanupResources]);
 
   return {
@@ -546,9 +646,11 @@ export function useAnswerRecorder(maxSeconds: number, lang: Lang = "en") {
     error,
     note,
     audioUrl,
+    audioBlob,
     meta,
     browserSpeechSupported,
     startRecording,
+    warmUpMicrophone,
     stopRecording: () => finishRecording(false),
     abortRecording,
     reset,

@@ -12,6 +12,10 @@ import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
 import { captureEvent } from "@/lib/analytics";
 import { saveStoredReport } from "@/lib/report-store";
+import {
+  clearTeacherAudio,
+  uploadTeacherAudio,
+} from "@/lib/teacher-audio-client";
 import { turnstileHeaders } from "@/lib/turnstile/client";
 import type { AnswerRecord, Report } from "@/lib/types";
 
@@ -25,6 +29,28 @@ import type { TestStage, TestStep } from "./test/types";
 type InputMode = "voice" | "typed";
 
 const INPUT_MODE_KEY = "saythi:v1:answer-mode";
+const ANSWER_FLOW_KEY = "saythi:v1:answer-flow";
+
+function readHandsFree(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.sessionStorage.getItem(ANSWER_FLOW_KEY) !== "tap";
+  } catch {
+    return true;
+  }
+}
+
+function storeHandsFree(handsFree: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      ANSWER_FLOW_KEY,
+      handsFree ? "hands-free" : "tap",
+    );
+  } catch {
+    // Storage can be blocked; the in-memory choice still works.
+  }
+}
 
 function readInputMode(): InputMode {
   if (typeof window === "undefined") return "voice";
@@ -77,9 +103,12 @@ export function TestExperience() {
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [step, setStep] = useState<TestStep>("ready");
   const [inputMode, setInputMode] = useState<InputMode>(() => readInputMode());
+  const [handsFree, setHandsFree] = useState<boolean>(() => readHandsFree());
+  const [teacherReview, setTeacherReview] = useState(false);
   const [notes, setNotes] = useState("");
   const [prepRemaining, setPrepRemaining] = useState(0);
   const prepEndsAtRef = useRef(0);
+  const teacherUploadsRef = useRef<Promise<unknown>[]>([]);
   const [typedText, setTypedText] = useState("");
   const [typedError, setTypedError] = useState<string | null>(null);
   const [answerError, setAnswerError] = useState<string | null>(null);
@@ -146,7 +175,9 @@ export function TestExperience() {
   }, []);
 
   const question = activeQuestions[currentIndex] ?? activeQuestions[0];
-  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30, lang);
+  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30, lang, {
+    handsFree,
+  });
   const isLastQuestion = currentIndex >= activeQuestions.length - 1;
   const answeredCount = answers.length;
 
@@ -197,6 +228,11 @@ export function TestExperience() {
     storeInputMode(next);
   };
 
+  const chooseHandsFree = (next: boolean) => {
+    setHandsFree(next);
+    storeHandsFree(next);
+  };
+
   const resetQuestionState = (next: Question, mode: InputMode = inputMode) => {
     setStep(mode === "typed" ? "typed" : next.part === 2 ? "cue" : "ready");
     setNotes("");
@@ -224,8 +260,16 @@ export function TestExperience() {
     setGradingError(null);
     setGradingStep(0);
     setGradingQueuePosition(null);
+    clearTeacherAudio();
+    teacherUploadsRef.current = [];
     const startMode = readInputMode();
+    const startHandsFree = readHandsFree();
     setInputMode(startMode);
+    setHandsFree(startHandsFree);
+    if (startMode === "voice" && startHandsFree) {
+      // Ask for microphone access on this tap, before the first question ends.
+      void recorder.warmUpMicrophone();
+    }
     resetQuestionState(questions[0], startMode);
     setStage("running");
     captureEvent(
@@ -243,6 +287,7 @@ export function TestExperience() {
         total: activeQuestions.length,
       });
       recorder.reset();
+      clearTeacherAudio();
       router.push("/");
     }
   };
@@ -368,6 +413,8 @@ export function TestExperience() {
       if (!saved) {
         throw new Error(t("error.saveReport"));
       }
+      // Make sure every saved teacher recording has a link before the report.
+      await Promise.allSettled(teacherUploadsRef.current);
       captureEvent("mock_completed", { mode });
       router.push("/report");
     } catch (error) {
@@ -414,6 +461,16 @@ export function TestExperience() {
       return;
     }
     const meta = recorder.meta;
+    if (teacherReview && recorder.audioBlob) {
+      // Saved in the background; awaited before the report page opens.
+      teacherUploadsRef.current.push(
+        uploadTeacherAudio(
+          recorder.audioBlob,
+          question.id,
+          meta?.durationSec ?? recorder.elapsed,
+        ),
+      );
+    }
     completeAnswer({
       questionId: question.id,
       transcript: clean,
@@ -496,8 +553,12 @@ export function TestExperience() {
         selectedTestId={selectedTestId}
         loading={testsLoading}
         error={testsError}
+        handsFree={handsFree}
+        teacherReview={teacherReview}
         onSelectMode={setMode}
         onSelectTest={setSelectedTestId}
+        onSelectHandsFree={chooseHandsFree}
+        onSelectTeacherReview={setTeacherReview}
         onRetry={retryLoadTests}
         onStart={startTest}
       />
@@ -527,6 +588,7 @@ export function TestExperience() {
       answeredCount={answeredCount}
       step={step}
       recorder={recorder}
+      handsFree={handsFree}
       notes={notes}
       prepRemaining={prepRemaining}
       typedText={typedText}

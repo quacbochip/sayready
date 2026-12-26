@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Info, Mic, RotateCcw, Type } from "lucide-react";
 
+import { REVIEW_AUTO_SAVE_SECONDS } from "@/lib/hands-free";
 import { useI18n } from "@/lib/i18n/provider";
 import { formatTime } from "@/lib/report-utils";
 
@@ -18,6 +20,8 @@ export interface ReviewPanelProps {
   durationSec: number;
   note: string | null;
   answerError: string | null;
+  /** True when answers save by themselves after a short countdown. */
+  handsFree?: boolean;
   isLastQuestion: boolean;
   onSave: () => void;
   onRerecord: () => void;
@@ -34,12 +38,37 @@ export function ReviewPanel({
   durationSec,
   note,
   answerError,
+  handsFree = false,
   isLastQuestion,
   onSave,
   onRerecord,
   onSwitchToTyped,
 }: ReviewPanelProps) {
   const { t } = useI18n();
+  // Hands-free: count down, then save the answer. Editing the text or pressing
+  // Cancel stops the timer so the answer is not saved by surprise.
+  const [autoSaveOff, setAutoSaveOff] = useState(!handsFree);
+  const [secondsLeft, setSecondsLeft] = useState(REVIEW_AUTO_SAVE_SECONDS);
+  const onSaveRef = useRef(onSave);
+
+  useEffect(() => {
+    onSaveRef.current = onSave;
+  });
+
+  useEffect(() => {
+    if (autoSaveOff) return;
+    const timer = window.setTimeout(() => {
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        setAutoSaveOff(true);
+        onSaveRef.current();
+        return;
+      }
+      setSecondsLeft(secondsLeft - 1);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [autoSaveOff, secondsLeft]);
+
   return (
     <AnswerCard
       eyebrow={isLastQuestion ? t("review.eyebrowLast") : t("review.eyebrow")}
@@ -72,7 +101,10 @@ export function ReviewPanel({
       <textarea
         id="review-transcript"
         value={transcript}
-        onChange={(event) => onTranscriptChange(event.target.value)}
+        onChange={(event) => {
+          onTranscriptChange(event.target.value);
+          setAutoSaveOff(true);
+        }}
         rows={7}
         placeholder={t("review.placeholder")}
         className="w-full resize-y rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
@@ -103,6 +135,26 @@ export function ReviewPanel({
         >
           {answerError}
         </p>
+      ) : null}
+
+      {!autoSaveOff ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft/70 px-4 py-3 ring-1 ring-accent/15">
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              {t("review.autoSaveIn", { seconds: secondsLeft })}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
+              {t("review.autoSaveHint")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAutoSaveOff(true)}
+            className="rounded-full bg-white/80 px-3.5 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-white"
+          >
+            {t("review.autoSaveCancel")}
+          </button>
+        </div>
       ) : null}
 
       <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center">

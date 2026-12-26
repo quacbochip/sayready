@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import {
   type PracticeTest,
 } from "@/lib/tests/schema";
 
+import { TeacherRequestsPanel } from "./TeacherRequestsPanel";
 import { TestEditor } from "./TestEditor";
 
 const PRIMARY =
@@ -96,6 +97,8 @@ export function AdminConsole() {
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importResult, setImportResult] = useState<string | null>(null);
+  const [tab, setTab] = useState<"tests" | "requests">("tests");
+  const handleUnauthorized = useCallback(() => setView("login"), []);
 
   const loadTests = async () => {
     const result = await fetchAdminTests();
@@ -168,6 +171,7 @@ export function AdminConsole() {
       setTests([]);
       setEditing(null);
       setShowImport(false);
+      setTab("tests");
       setNotice(null);
       setError(null);
       setView("login");
@@ -435,6 +439,30 @@ export function AdminConsole() {
               />
             ) : (
               <>
+                <div className="mb-6 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTab("tests")}
+                    aria-pressed={tab === "tests"}
+                    className={`${tab === "tests" ? PRIMARY : SECONDARY} px-4 py-2 text-xs`}
+                  >
+                    Tests
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab("requests")}
+                    aria-pressed={tab === "requests"}
+                    className={`${tab === "requests" ? PRIMARY : SECONDARY} px-4 py-2 text-xs`}
+                  >
+                    Teacher requests
+                  </button>
+                </div>
+                {tab === "requests" ? (
+                  <TeacherRequestsPanel
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <>
                 <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
@@ -664,6 +692,8 @@ export function AdminConsole() {
                       );
                     })}
                   </div>
+                )}
+                  </>
                 )}
               </>
             )}

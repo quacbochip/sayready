@@ -179,6 +179,117 @@ export async function sendReportEmail({
 /** Inbox that receives messages from the contact form. */
 export const CONTACT_INBOX = "saythi@vizy-ai.com";
 
+const TEACHER_CRITERIA_LABELS: [string, string][] = [
+  ["fluency", "Fluency & coherence"],
+  ["vocabulary", "Lexical resource"],
+  ["grammar", "Grammatical range & accuracy"],
+  ["pronunciation", "Pronunciation"],
+];
+
+/** Sends the teacher's band scores and feedback to the student. */
+export async function sendTeacherResultEmail({
+  to,
+  lang,
+  testTitle,
+  score,
+}: {
+  to: string;
+  lang: "vi" | "en";
+  testTitle: string | null;
+  score: {
+    overall: number;
+    criteria: Record<string, number>;
+    feedback: string;
+    teacherName?: string;
+  };
+}): Promise<
+  { ok: true; id: string | null } | { ok: false; code: EmailFailureCode }
+> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return { ok: false, code: "email_key_invalid" };
+
+  const vi = lang === "vi";
+  const band = formatBand(score.overall);
+  const subject = vi
+    ? `Điểm giáo viên SayThi của bạn — Band ${band}`
+    : `Your SayThi teacher score — Band ${band}`;
+  const lines: string[] = [];
+  lines.push(vi ? "Chào bạn," : "Hi,");
+  lines.push("");
+  lines.push(
+    vi
+      ? "Một giáo viên tiếng Anh thật đã chấm bài thi nói SayThi của bạn."
+      : "A real English teacher has scored your SayThi speaking test.",
+  );
+  if (testTitle) {
+    lines.push(vi ? `Bài thi: ${testTitle}` : `Test: ${testTitle}`);
+  }
+  lines.push("", vi ? `Điểm tổng: Band ${band}` : `Overall band: ${band}`);
+  lines.push(vi ? "Điểm từng tiêu chí:" : "Criterion scores:");
+  for (const [key, label] of TEACHER_CRITERIA_LABELS) {
+    const value = score.criteria[key];
+    lines.push(`- ${label}: ${typeof value === "number" ? formatBand(value) : "—"}`);
+  }
+  lines.push("", vi ? "Nhận xét của giáo viên:" : "Teacher's feedback:");
+  lines.push(score.feedback);
+  if (score.teacherName) {
+    lines.push("", vi ? `Giáo viên chấm: ${score.teacherName}` : `Scored by: ${score.teacherName}`);
+  }
+  lines.push(
+    "",
+    vi
+      ? "Đây là điểm luyện tập, không phải kết quả IELTS chính thức."
+      : "This is a practice score, not an official IELTS result.",
+  );
+  lines.push(
+    vi
+      ? "Bản ghi giọng nói của bạn được giữ tối đa 30 ngày rồi xóa."
+      : "Your voice recordings are kept for up to 30 days and then deleted.",
+  );
+  const text = lines.join("\n");
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2933;max-width:640px">${lines
+    .map((line) => {
+      const safe = escapeHtml(line);
+      if (!line) return "<br>";
+      if (line.startsWith("- ")) return `<div>• ${safe.slice(2)}</div>`;
+      return `<div>${safe}</div>`;
+    })
+    .join("")}</div>`;
+
+  const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CONTACT_EMAIL)
+    ? CONTACT_EMAIL
+    : undefined;
+  const sender =
+    process.env.RESEND_FROM?.trim() || "SayThi <onboarding@resend.dev>";
+  const senderDomain = sender.match(/@([^>\s]+)/)?.[1] ?? "unknown";
+  const resend = new Resend(apiKey);
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: sender,
+      to: [to],
+      subject,
+      text,
+      html,
+      ...(replyTo ? { replyTo } : {}),
+    });
+    if (error) {
+      console.error(
+        `Resend teacher email failed: ${error.message} (name=${error.name}, status=${error.statusCode ?? "none"}, from=${sender}, toDomain=${to.split("@")[1] ?? "unknown"})`,
+      );
+      await logResendDomains(resend, senderDomain);
+      return { ok: false, code: failureCodeFor(error.message) };
+    }
+    return { ok: true, id: data?.id ?? null };
+  } catch (error) {
+    console.error(
+      "Resend teacher email threw:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+    return { ok: false, code: "email_send_failed" };
+  }
+}
+
 /** Sends one contact form message to the SayThi inbox through Resend. */
 export async function sendContactEmail({
   name,

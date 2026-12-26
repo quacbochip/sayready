@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  AudioLines,
   Check,
   Clock,
   Lightbulb,
@@ -32,8 +33,12 @@ export interface TestSetupProps {
   selectedTestId: string;
   loading: boolean;
   error: string | null;
+  handsFree: boolean;
+  teacherReview: boolean;
   onSelectMode: (mode: TestMode) => void;
   onSelectTest: (id: string) => void;
+  onSelectHandsFree: (value: boolean) => void;
+  onSelectTeacherReview: (value: boolean) => void;
   onRetry: () => void;
   onStart: (mode: TestMode) => void;
 }
@@ -61,8 +66,12 @@ export function TestSetup({
   selectedTestId,
   loading,
   error,
+  handsFree,
+  teacherReview,
   onSelectMode,
   onSelectTest,
+  onSelectHandsFree,
+  onSelectTeacherReview,
   onRetry,
   onStart,
 }: TestSetupProps) {
@@ -276,6 +285,64 @@ export function TestSetup({
               </div>
 
               <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
+                <p
+                  id="answer-flow-label"
+                  className="flex items-center gap-2 text-sm font-semibold text-ink"
+                >
+                  <AudioLines size={16} className="text-accent" aria-hidden />
+                  {t("setup.flowLabel")}
+                </p>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="answer-flow-label"
+                  className="mt-3 grid gap-3 sm:grid-cols-2"
+                >
+                  {([true, false] as const).map((value) => {
+                    const selected = handsFree === value;
+                    return (
+                      <button
+                        key={value ? "hands-free" : "tap"}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => onSelectHandsFree(value)}
+                        className={`flex flex-col rounded-2xl p-4 text-left transition-all ${
+                          selected
+                            ? "bg-paper ring-2 ring-ink shadow-[0_12px_30px_-24px_rgba(20,38,31,0.55)]"
+                            : "bg-white/50 ring-1 ring-line hover:bg-paper/80"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-ink">
+                            {value
+                              ? t("setup.flowHandsFreeName")
+                              : t("setup.flowTapName")}
+                          </span>
+                          <span
+                            className={`grid h-5 w-5 place-items-center rounded-full ring-1 ${
+                              selected
+                                ? "bg-ink text-paper ring-ink"
+                                : "text-transparent ring-line"
+                            }`}
+                          >
+                            <Check size={12} strokeWidth={3} aria-hidden />
+                          </span>
+                        </span>
+                        <span className="mt-1.5 text-xs leading-relaxed text-muted">
+                          {value
+                            ? t("setup.flowHandsFreeSummary")
+                            : t("setup.flowTapSummary")}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  {t("setup.flowHint")}
+                </p>
+              </div>
+
+              <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Lightbulb size={16} className="text-accent" aria-hidden />
                   {t("setup.beforeTitle")}
@@ -308,6 +375,22 @@ export function TestSetup({
                       {t("footer.privacy")}
                     </Link>
                     {t("setup.consentAfter")}
+                  </span>
+                </label>
+                <label className="mt-4 flex items-start gap-3 border-t border-line/70 pt-4 text-sm leading-relaxed text-ink/80">
+                  <input
+                    type="checkbox"
+                    checked={teacherReview}
+                    onChange={(event) =>
+                      onSelectTeacherReview(event.target.checked)
+                    }
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-ink"
+                  />
+                  <span>
+                    <span className="font-semibold text-ink">
+                      {t("setup.teacherLabel")}
+                    </span>{" "}
+                    {t("setup.teacherText")}
                   </span>
                 </label>
               </div>

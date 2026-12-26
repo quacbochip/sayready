@@ -43,9 +43,10 @@ function getServerSpeechSupported(): boolean {
 }
 
 /**
- * Reads a question aloud. It plays the pre-made MP3 file through a short-lived
- * signed link when it can, and falls back to the browser speech synthesizer
- * on any failure.
+ * Reads examiner text aloud. It plays the pre-made MP3 file through a
+ * short-lived signed link when it can, and falls back to the browser speech
+ * synthesizer on any failure. Each read resolves when the sound ends or is
+ * stopped, so the hands-free flow can wait for it.
  */
 export function useExaminerVoice() {
   const supported = useSyncExternalStore(
@@ -59,6 +60,13 @@ export function useExaminerVoice() {
   const timerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef(0);
+  const finishRef = useRef<(() => void) | null>(null);
+
+  const finish = useCallback(() => {
+    const resolve = finishRef.current;
+    finishRef.current = null;
+    resolve?.();
+  }, []);
 
   const pickVoice = useCallback((): SpeechSynthesisVoice | null => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -109,12 +117,14 @@ export function useExaminerVoice() {
     }
     utteranceRef.current = null;
     setSpeaking(false);
-  }, []);
+    finish();
+  }, [finish]);
 
   const speakWithBrowser = useCallback(
-    (question: Question) => {
+    (text: string) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
         setSpeaking(false);
+        finish();
         return;
       }
       const synth = window.speechSynthesis;
@@ -124,7 +134,7 @@ export function useExaminerVoice() {
       }
       synth.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(examinerText(question));
+      const utterance = new SpeechSynthesisUtterance(text);
       const voice = voiceRef.current ?? pickVoice();
       voiceRef.current = voice;
       if (voice) {
@@ -139,12 +149,14 @@ export function useExaminerVoice() {
         if (utteranceRef.current === utterance) {
           utteranceRef.current = null;
           setSpeaking(false);
+          finish();
         }
       };
       utterance.onerror = () => {
         if (utteranceRef.current === utterance) {
           utteranceRef.current = null;
           setSpeaking(false);
+          finish();
         }
       };
 
@@ -156,11 +168,11 @@ export function useExaminerVoice() {
         synth.speak(utterance);
       }, 60);
     },
-    [pickVoice],
+    [pickVoice, finish],
   );
 
   const playMp3 = useCallback(
-    (question: Question, url: string) => {
+    (text: string, url: string) => {
       const audio = new Audio(url);
       audio.preload = "auto";
       let fellBack = false;
@@ -168,33 +180,42 @@ export function useExaminerVoice() {
         if (fellBack || audioRef.current !== audio) return;
         fellBack = true;
         audioRef.current = null;
-        speakWithBrowser(question);
+        speakWithBrowser(text);
       };
       audio.onended = () => {
         if (audioRef.current !== audio) return;
         audioRef.current = null;
         setSpeaking(false);
+        finish();
       };
       audio.onerror = fallback;
       audioRef.current = audio;
       setSpeaking(true);
       void audio.play().catch(fallback);
     },
-    [speakWithBrowser],
+    [speakWithBrowser, finish],
   );
 
   // Fetches a signed audio link ahead of time, so a later tap can start the
   // MP3 at once (phone browsers only allow sound inside a tap).
-  const prefetch = useCallback((question: Question) => {
+  const prefetchText = useCallback((rawText: string) => {
     if (typeof window === "undefined") return;
-    const text = examinerText(question);
-    if (!text.trim()) return;
+    const text = rawText.trim();
+    if (!text) return;
     void fetchSignedAudioUrl("questions", questionAudioKey(text));
   }, []);
 
-  const speak = useCallback(
+  const prefetch = useCallback(
     (question: Question) => {
-      if (typeof window === "undefined") return;
+      prefetchText(examinerText(question));
+    },
+    [prefetchText],
+  );
+
+  const say = useCallback(
+    (rawText: string): Promise<void> => {
+      if (typeof window === "undefined") return Promise.resolve();
+      const text = rawText.trim();
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -209,32 +230,42 @@ export function useExaminerVoice() {
       }
       playTokenRef.current += 1;
       const token = playTokenRef.current;
+      finish();
+      if (!text) return Promise.resolve();
 
-      const text = examinerText(question);
-      if (!text.trim() || typeof Audio === "undefined") {
-        speakWithBrowser(question);
-        return;
+      const done = new Promise<void>((resolve) => {
+        finishRef.current = resolve;
+      });
+
+      if (typeof Audio === "undefined") {
+        speakWithBrowser(text);
+        return done;
       }
 
       const key = questionAudioKey(text);
       const ready = cachedSignedAudioUrl("questions", key);
+      setSpeaking(true);
       if (ready) {
-        playMp3(question, ready);
-        return;
+        playMp3(text, ready);
+        return done;
       }
 
-      setSpeaking(true);
       void fetchSignedAudioUrl("questions", key).then((url) => {
         if (token !== playTokenRef.current) return;
         if (url) {
-          playMp3(question, url);
+          playMp3(text, url);
           return;
         }
-        setSpeaking(false);
-        speakWithBrowser(question);
+        speakWithBrowser(text);
       });
+      return done;
     },
-    [playMp3, speakWithBrowser],
+    [finish, playMp3, speakWithBrowser],
+  );
+
+  const speak = useCallback(
+    (question: Question) => say(examinerText(question)),
+    [say],
   );
 
   useEffect(() => {
@@ -254,8 +285,9 @@ export function useExaminerVoice() {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
+      finishRef.current = null;
     };
   }, []);
 
-  return { supported, speaking, speak, stop, prefetch };
+  return { supported, speaking, speak, say, stop, prefetch, prefetchText };
 }

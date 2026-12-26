@@ -78,19 +78,21 @@ function amzDate(now: Date): { date: string; timestamp: string } {
   return { date: timestamp.slice(0, 8), timestamp };
 }
 
+/** HTTP methods that can be signed for one private object. */
+export type S3Method = "GET" | "HEAD" | "PUT" | "DELETE";
+
 /**
- * Builds a short-lived link for one object (AWS SigV4 query signing).
+ * Builds a short-lived link for one object key (AWS SigV4 query signing).
  * The bucket stays private. The link works only for the method and time given.
  */
-export function presignS3Url(input: {
+export function presignS3ObjectUrl(input: {
   config: S3Config;
-  kind: AudioKind;
-  file: string;
-  method?: "GET" | "HEAD" | "PUT";
+  objectKey: string;
+  method?: S3Method;
   expiresIn: number;
   now?: Date;
 }): string {
-  const { config, kind, file } = input;
+  const { config, objectKey } = input;
   const method = input.method ?? "GET";
   const expiresIn = Math.max(
     1,
@@ -99,7 +101,6 @@ export function presignS3Url(input: {
   const now = input.now ?? new Date();
   const { date, timestamp } = amzDate(now);
   const host = s3EndpointHost(config.endpoint);
-  const objectKey = s3ObjectKey(kind, file);
   const canonicalUri = `/${encodeRfc3986(config.bucket)}/${objectKey
     .split("/")
     .map(encodeRfc3986)
@@ -139,4 +140,26 @@ export function presignS3Url(input: {
     .update(stringToSign, "utf8")
     .digest("hex");
   return `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+}
+
+/**
+ * Builds a short-lived link for one examiner MP3 object under questions,
+ * guides or samples.
+ */
+export function presignS3Url(input: {
+  config: S3Config;
+  kind: AudioKind;
+  file: string;
+  method?: S3Method;
+  expiresIn: number;
+  now?: Date;
+}): string {
+  const { config, kind, file, method, expiresIn, now } = input;
+  return presignS3ObjectUrl({
+    config,
+    objectKey: s3ObjectKey(kind, file),
+    method,
+    expiresIn,
+    now,
+  });
 }
