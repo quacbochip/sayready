@@ -161,7 +161,7 @@ export function ReportView({
   return (
     <DictionaryProvider>
     <div className="min-h-screen bg-paper">
-      <main className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <main id="main-content" className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <ReportTopActions
           mode={mode}
           testId={report.testId}
@@ -205,7 +205,7 @@ export function ReportView({
         <SaveReportPrompt />
         <TeacherReviewCard report={report} answers={answers} />
         <EmailReportCard report={report} />
-        <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted/80">
+        <div className="mt-4 space-y-2 text-xs leading-relaxed text-muted">
           <p>{t("footer.trademark")}</p>
           <p className="no-print">{t("dictionary.credit")}</p>
           <p className="no-print">

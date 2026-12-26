@@ -9,6 +9,7 @@ import type { AnswerFeedback, InlineHighlight } from "@/lib/types";
 
 import { ClickableText } from "./ClickableText";
 import { SampleAnswers } from "./SampleAnswers";
+import { WordLookup } from "./WordLookup";
 import type { ReportAnswerEntry } from "./report-types";
 
 interface TranscriptSegment {
@@ -96,6 +97,7 @@ export function AnswersSection({
           {t("report.answersSubtitle")}
         </p>
       </div>
+      <WordLookup />
 
       <div className="mt-7 space-y-3">
         {entries.map((entry, index) => {
@@ -199,7 +201,7 @@ export function AnswersSection({
                 <div className="mt-4">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
                     <span>{t("report.whatWeScored")}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-semibold normal-case tracking-normal text-ink/60 ring-1 ring-line">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-semibold normal-case tracking-normal text-ink/70 ring-1 ring-line">
                       {answer.source === "voice" ? (
                         <>
                           <Mic size={11} aria-hidden />

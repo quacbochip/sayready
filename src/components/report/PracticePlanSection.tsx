@@ -48,7 +48,7 @@ export function PracticePlanSection({
                 <span className="font-display text-3xl font-medium leading-none text-lime">
                   0{index + 1}
                 </span>
-                <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/55">
+                <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/75">
                   {t("report.nextMove")}
                 </span>
               </div>

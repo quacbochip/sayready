@@ -45,6 +45,7 @@ export function TestProgress({
       </div>
 
       <div
+        role="group"
         className="grid grid-cols-3 gap-2 sm:gap-4"
         aria-label={t("run.progressLabel")}
       >
@@ -75,8 +76,8 @@ export function TestProgress({
                     isActive
                       ? "text-accent"
                       : isDone
-                        ? "text-ink/55"
-                        : "text-muted/65"
+                        ? "text-ink/70"
+                        : "text-muted"
                   }`}
                 >
                   {t(`run.part${partNumber}`)}
@@ -84,7 +85,7 @@ export function TestProgress({
                 {isDone ? (
                   <Check size={13} className="text-ink/45" aria-hidden />
                 ) : isActive ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                 ) : null}
               </div>
               <p

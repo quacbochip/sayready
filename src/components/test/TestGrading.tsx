@@ -56,7 +56,11 @@ export function TestGrading({
           <Logo compact />
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-5 py-16 sm:px-8">
+      <main
+        id="main-content"
+        aria-busy={gradingError ? undefined : true}
+        className="flex flex-1 items-center justify-center px-5 py-16 sm:px-8"
+      >
         <div className="w-full max-w-xl text-center">
           {gradingError ? (
             <div className="animate-fade-up">
@@ -87,6 +91,7 @@ export function TestGrading({
               <div className="relative mx-auto h-24 w-24">
                 <div className="absolute inset-0 rounded-full border border-line" />
                 <div
+                  aria-hidden
                   className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-accent"
                   style={{ animationDuration: "1.8s" }}
                 />
@@ -115,8 +120,8 @@ export function TestGrading({
                           current
                             ? "font-semibold text-ink"
                             : done
-                              ? "font-medium text-ink/60"
-                              : "text-muted/70"
+                              ? "font-medium text-ink/70"
+                              : "text-muted"
                         }`}
                       >
                         {done ? (

@@ -52,7 +52,7 @@ export function ScoreOverviewCard({
           <span className="font-display text-[6.7rem] font-medium leading-[0.78] tracking-[-0.05em] sm:text-[7.4rem]">
             {formatBand(report.overall)}
           </span>
-          <span className="pb-2 text-sm text-paper/50">/ 9.0</span>
+          <span className="pb-2 text-sm text-paper/70">/ 9.0</span>
         </div>
         <p className="mt-4 text-lg font-semibold text-lime">
           {levelLabelForBand(report.overall, lang)}
@@ -84,7 +84,7 @@ export function ScoreOverviewCard({
         </p>
 
         <div className="mt-auto pt-8">
-          <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-paper/45">
+          <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-paper/70">
             <span>Band 0</span>
             <span>Band 9</span>
           </div>
@@ -105,7 +105,7 @@ export function ScoreOverviewCard({
 
           <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/70">
                 {t("report.words")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">
@@ -113,7 +113,7 @@ export function ScoreOverviewCard({
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/70">
                 {t("report.speakingTime")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">
@@ -123,7 +123,7 @@ export function ScoreOverviewCard({
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/70">
                 {t("report.pace")}
               </p>
               <p className="mt-1 text-lg font-semibold tabular-nums">

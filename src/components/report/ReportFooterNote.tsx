@@ -13,7 +13,7 @@ export function ReportFooterNote({
   message,
 }: ReportFooterNoteProps): ReactElement {
   return (
-    <p className="mt-10 flex items-start gap-2 text-xs leading-relaxed text-muted/80">
+    <p className="mt-10 flex items-start gap-2 text-xs leading-relaxed text-muted">
       <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
       <span>{message}</span>
     </p>

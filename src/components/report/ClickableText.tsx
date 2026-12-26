@@ -1,23 +1,10 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { MouseEvent, ReactElement } from "react";
+
+import { isEnglishWord, wordAtOffset } from "@/lib/dictionary/word-at";
 
 import { useDictionary } from "./DictionaryProvider";
-
-/** Common Vietnamese words that have no diacritics, so they are not tapped. */
-const NON_ENGLISH = new Set(
-  "ban la co the cho va mot nhung cua trong voi hay khong duoc nay khi thi ma da se dang rat hon nhu de tu den ra vao len xuong cung chi con anh em toi minh ho do o a".split(
-    " ",
-  ),
-);
-
-function isEnglishWord(token: string): boolean {
-  if (token.length < 2 || token.length > 24) return false;
-  if (!/^[A-Za-z][A-Za-z'-]*$/.test(token)) return false;
-  if (!/[aeiouyAEIOUY]/.test(token)) return false;
-  if (NON_ENGLISH.has(token.toLowerCase())) return false;
-  return true;
-}
 
 function sentenceAt(text: string, index: number): string {
   let start = 0;
@@ -37,51 +24,78 @@ function sentenceAt(text: string, index: number): string {
   return text.slice(start, end).trim();
 }
 
-const PART_PATTERN = /([A-Za-z][A-Za-z'-]*)/g;
-
-function splitPieces(text: string): { part: string; start: number }[] {
-  let offset = 0;
-  return text.split(PART_PATTERN).map((part) => {
-    const start = offset;
-    offset += part.length;
-    return { part, start };
-  });
+interface CaretDocument {
+  caretPositionFromPoint?: (
+    x: number,
+    y: number,
+  ) => { offsetNode: Node; offset: number } | null;
+  caretRangeFromPoint?: (x: number, y: number) => Range | null;
 }
 
-/** Props for report text where each English word opens the word popup. */
+/** Returns the text offset under a screen point, or null when outside root. */
+function offsetAtPoint(
+  root: HTMLElement,
+  x: number,
+  y: number,
+): number | null {
+  if (typeof document === "undefined") return null;
+  const doc = document as unknown as CaretDocument;
+  let node: Node | null = null;
+  let offset = 0;
+  if (typeof doc.caretPositionFromPoint === "function") {
+    const position = doc.caretPositionFromPoint(x, y);
+    if (position) {
+      node = position.offsetNode;
+      offset = position.offset;
+    }
+  } else if (typeof doc.caretRangeFromPoint === "function") {
+    const range = doc.caretRangeFromPoint(x, y);
+    if (range) {
+      node = range.startContainer;
+      offset = range.startOffset;
+    }
+  }
+  if (!node || !root.contains(node)) return null;
+  const before = document.createRange();
+  before.selectNodeContents(root);
+  before.setEnd(node, offset);
+  return before.toString().length;
+}
+
+/** Props for report text where a tap on one word opens the word popup. */
 export interface ClickableTextProps {
   text: string;
-  tone?: "light" | "dark";
 }
 
-/** Renders report text with tappable English words. */
-export function ClickableText({
-  text,
-  tone = "light",
-}: ClickableTextProps): ReactElement {
+/**
+ * Renders report text as plain text. Only the word a reader taps is looked
+ * up, so the page does not create a button for every word.
+ */
+export function ClickableText({ text }: ClickableTextProps): ReactElement {
   const dictionary = useDictionary();
   if (!dictionary) return <>{text}</>;
-  const pieces = splitPieces(text);
-  const wordClass =
-    tone === "dark"
-      ? "rounded-sm underline decoration-dotted decoration-white/35 underline-offset-[3px] transition-colors hover:bg-white/10 hover:decoration-lime"
-      : "rounded-sm underline decoration-dotted decoration-ink/25 underline-offset-[3px] transition-colors hover:bg-accent-soft/70 hover:decoration-accent";
+
+  const handleClick = (event: MouseEvent<HTMLSpanElement>) => {
+    // A drag that selects text should not open the word popup.
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return;
+    const offset = offsetAtPoint(
+      event.currentTarget,
+      event.clientX,
+      event.clientY,
+    );
+    if (offset === null) return;
+    const hit = wordAtOffset(text, offset);
+    if (!hit || !isEnglishWord(hit.word)) return;
+    dictionary.openWord(hit.word, sentenceAt(text, hit.start));
+  };
+
   return (
-    <>
-      {pieces.map(({ part, start }) => {
-        if (!part || !isEnglishWord(part)) return part;
-        return (
-          <button
-            key={`${start}-${part}`}
-            type="button"
-            data-word={part.toLowerCase()}
-            onClick={() => dictionary.openWord(part, sentenceAt(text, start))}
-            className={`inline cursor-pointer font-[inherit] ${wordClass}`}
-          >
-            {part}
-          </button>
-        );
-      })}
-    </>
+    <span
+      onClick={handleClick}
+      className="cursor-pointer underline decoration-dotted decoration-ink/20 underline-offset-[3px]"
+    >
+      {text}
+    </span>
   );
 }

@@ -19,7 +19,7 @@ const CRITERION_KEYS: CriterionKey[] = [
 ];
 
 const CRITERION_COLORS: Record<CriterionKey, string> = {
-  fluency: "#e2633a",
+  fluency: "#a8401c",
   vocabulary: "#14261f",
   grammar: "#5c8f6b",
   pronunciation: "#b98a2e",
@@ -176,7 +176,7 @@ export function ProgressHistory() {
     mode === "quick" ? t("progress.mode.quick") : t("progress.mode.full");
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="max-w-2xl">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
           {t("progress.eyebrow")}
@@ -406,7 +406,7 @@ export function ProgressHistory() {
         </>
       ) : null}
 
-      <p className="mt-10 flex items-start gap-2 text-xs leading-relaxed text-muted/80">
+      <p className="mt-10 flex items-start gap-2 text-xs leading-relaxed text-muted">
         <Minus size={14} aria-hidden className="mt-0.5 shrink-0 opacity-60" />
         {t("progress.privacyNote")}
       </p>
@@ -468,7 +468,7 @@ function ProgressChart({
             y={yFor(band) + 4}
             textAnchor="end"
             fontSize={fontSize}
-            fill="#627168"
+            fill="#57665d"
           >
             {band}
           </text>
@@ -519,7 +519,7 @@ function ProgressChart({
             y={height - 8}
             textAnchor="middle"
             fontSize={fontSize}
-            fill="#627168"
+            fill="#57665d"
           >
             {dateLabel(row.createdAt)}
           </text>

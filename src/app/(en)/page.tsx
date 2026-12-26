@@ -15,7 +15,7 @@ export default function Home(): ReactElement {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 overflow-hidden">
+      <main id="main-content" className="flex-1 overflow-hidden">
         <HomeHero />
         <StatsStrip />
         <LatestReport />

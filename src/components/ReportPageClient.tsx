@@ -19,7 +19,7 @@ function getLoadingSnapshot(): undefined {
 function ReportLoading() {
   const { t } = useI18n();
   return (
-    <main className="mx-auto flex max-w-2xl flex-col items-center px-5 py-24 text-center sm:px-8">
+    <main id="main-content" className="mx-auto flex max-w-2xl flex-col items-center px-5 py-24 text-center sm:px-8">
       <p role="status" className="text-sm font-medium text-muted">
         {t("report.loading")}
       </p>
@@ -39,7 +39,7 @@ export function ReportPageClient() {
 
   if (stored === null) {
     return (
-      <main className="mx-auto flex max-w-2xl flex-col items-center px-5 py-20 text-center sm:px-8 sm:py-28">
+      <main id="main-content" className="mx-auto flex max-w-2xl flex-col items-center px-5 py-20 text-center sm:px-8 sm:py-28">
         <span className="grid h-16 w-16 place-items-center rounded-2xl bg-cream text-accent ring-1 ring-line">
           <FileText size={26} aria-hidden />
         </span>

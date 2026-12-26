@@ -54,11 +54,24 @@ export function DictionaryProvider({
   const { lang, t } = useI18n();
   const [popup, setPopup] = useState<PopupState | null>(null);
   const requestRef = useRef(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const savedWords = useSavedWords();
+  const isOpen = popup !== null;
+
+  // Move keyboard focus into the popup, and back to the opener on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    dialogRef.current?.focus();
+  }, [isOpen]);
 
   const close = useCallback(() => {
     requestRef.current += 1;
     setPopup(null);
+    window.requestAnimationFrame(() => {
+      returnFocusRef.current?.focus();
+      returnFocusRef.current = null;
+    });
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -77,6 +90,8 @@ export function DictionaryProvider({
       word: query.toLowerCase(),
       source: "report",
     });
+    const active = document.activeElement;
+    returnFocusRef.current = active instanceof HTMLElement ? active : null;
     setPopup({ query, sentence, entry: null, loading: true });
 
     void lookupWord(query)
@@ -118,7 +133,32 @@ export function DictionaryProvider({
   useEffect(() => {
     if (!popup) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const items = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input, textarea, select, [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === root)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -172,19 +212,25 @@ export function DictionaryProvider({
         <div className="no-print fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
           <button
             type="button"
+            tabIndex={-1}
             aria-label={t("dictionary.close")}
             onClick={close}
             className="absolute inset-0 cursor-default bg-ink/35 backdrop-blur-[2px]"
           />
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={popup.query}
-            className="relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-[1.75rem] bg-paper p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl ring-1 ring-line sm:rounded-[1.75rem] sm:p-6"
+            aria-labelledby="dictionary-word-title"
+            tabIndex={-1}
+            className="relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-[1.75rem] bg-paper p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl ring-1 ring-line focus:outline-none sm:rounded-[1.75rem] sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.02em] text-ink">
+                <h3
+                  id="dictionary-word-title"
+                  className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.02em] text-ink"
+                >
                   {entry?.word || popup.query.toLowerCase()}
                 </h3>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -246,7 +292,7 @@ export function DictionaryProvider({
               ) : null}
             </div>
 
-            <div className="mt-4 border-t border-line pt-4">
+            <div className="mt-4 border-t border-line pt-4" aria-live="polite">
               {popup.loading ? (
                 <p className="text-sm text-muted">
                   {t("dictionary.loading")}

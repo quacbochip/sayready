@@ -80,7 +80,7 @@ export function ContactForm() {
   };
 
   const inputClass =
-    "w-full rounded-2xl border-0 bg-paper px-4 py-3 text-base text-ink ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent";
+    "w-full rounded-2xl border-0 bg-paper px-4 py-3 text-base text-ink ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-accent";
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="not-prose mt-6 space-y-4" noValidate>

@@ -32,7 +32,7 @@ const PRIMARY =
 const SECONDARY =
   "inline-flex items-center justify-center gap-2 rounded-full bg-transparent px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50";
 const FIELD =
-  "w-full rounded-xl border-0 bg-white/80 px-3.5 py-2.5 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none";
+  "w-full rounded-xl border-0 bg-white/80 px-3.5 py-2.5 text-sm leading-relaxed text-ink ring-1 ring-line placeholder:text-muted focus:ring-2 focus:ring-ink focus:outline-none";
 const LABEL = "block text-xs font-semibold text-ink/70";
 
 interface DraftQuestion {

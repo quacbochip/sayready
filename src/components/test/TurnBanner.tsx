@@ -68,13 +68,13 @@ export function TurnBanner({ turn, handsFree }: TurnBannerProps) {
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-70">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-90">
           {label}
         </p>
         <p className="font-display text-lg font-semibold leading-tight sm:text-xl">
           {title}
         </p>
-        <p className="mt-0.5 text-xs leading-snug opacity-80">{hint}</p>
+        <p className="mt-0.5 text-xs leading-snug opacity-90">{hint}</p>
       </div>
     </div>
   );

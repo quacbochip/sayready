@@ -75,7 +75,7 @@ export function HomeFooter(): ReactElement {
             </Link>
           </nav>
         </div>
-        <p className="mt-8 max-w-4xl border-t border-line pt-6 text-xs leading-relaxed text-muted/80">
+        <p className="mt-8 max-w-4xl border-t border-line pt-6 text-xs leading-relaxed text-muted">
           <span className="font-semibold text-ink/70">
             {t("footer.privacyLabel")}
           </span>{" "}
@@ -88,10 +88,10 @@ export function HomeFooter(): ReactElement {
           </Link>
           .
         </p>
-        <p className="mt-3 max-w-4xl text-xs leading-relaxed text-muted/80">
+        <p className="mt-3 max-w-4xl text-xs leading-relaxed text-muted">
           {t("footer.trademark")}
         </p>
-        <p className="mt-3 text-xs text-muted/70">
+        <p className="mt-3 text-xs text-muted">
           {t("footer.contact")}:{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="underline-offset-2 hover:underline">
             {CONTACT_EMAIL}

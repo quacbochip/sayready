@@ -30,7 +30,7 @@ export function GuidePage({
   return (
     <>
       <SiteHeader />
-      <main lang="vi" className="flex-1">
+      <main id="main-content" lang="vi" className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="animate-fade-up">
             <nav
@@ -56,7 +56,7 @@ export function GuidePage({
             <p className="mt-4 text-base leading-relaxed text-muted">
               {guide.description}
             </p>
-            <p className="mt-2 text-xs text-muted/80">
+            <p className="mt-2 text-xs text-muted">
               Cập nhật {formatGuideDate(guide.updated)} · {guide.readMinutes} phút
               đọc
             </p>

@@ -48,7 +48,7 @@ export function FinalCtaSection(): ReactElement {
                     aria-hidden
                   />
                 </Link>
-                <span className="text-sm text-paper/55">
+                <span className="text-sm text-paper/70">
                   {t("setup.modeFullShort")}: {t("setup.modeFullMinutes").toLowerCase()} ·{" "}
                   {t("setup.modeQuickShort")}: {t("setup.modeQuickMinutes").toLowerCase()}
                 </span>

@@ -119,7 +119,7 @@ export function TestFormatSection(): ReactElement {
               </article>
             );
           })}
-          <p className="pl-1 text-xs leading-relaxed text-muted/85">
+          <p className="pl-1 text-xs leading-relaxed text-muted">
             {t("format.footnote")}
           </p>
         </div>

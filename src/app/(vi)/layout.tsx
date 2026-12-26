@@ -5,6 +5,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "../globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { SkipLink } from "@/components/SkipLink";
 import { VisitTracker } from "@/components/VisitTracker";
 import { LanguageProvider } from "@/lib/i18n/provider";
 import { SITE_URL } from "@/lib/site";
@@ -39,6 +40,7 @@ export default function VietnameseRootLayout({
         <VisitTracker />
         <AuthProvider>
           <LanguageProvider initialLang={INITIAL_LANG}>
+            <SkipLink />
             {children}
           </LanguageProvider>
         </AuthProvider>

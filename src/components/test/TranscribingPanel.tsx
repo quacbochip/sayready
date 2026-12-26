@@ -10,7 +10,11 @@ import { RECORDING_BARS } from "./constants";
 export function TranscribingPanel() {
   const { t } = useI18n();
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-ink p-8 text-center text-paper ring-1 ring-ink sm:p-10">
+    <section
+      role="status"
+      aria-live="polite"
+      className="relative overflow-hidden rounded-[2rem] bg-ink p-8 text-center text-paper ring-1 ring-ink sm:p-10"
+    >
       <div aria-hidden className="bg-grain pointer-events-none absolute inset-0 opacity-20" />
       <div className="relative">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/10 text-lime">

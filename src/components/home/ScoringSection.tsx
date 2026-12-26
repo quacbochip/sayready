@@ -44,7 +44,7 @@ export function ScoringSection(): ReactElement {
                   <span className={`grid h-10 w-10 place-items-center rounded-xl ${card.tile}`}>
                     <Icon size={18} strokeWidth={2.1} aria-hidden />
                   </span>
-                  <span className="text-[11px] font-bold tracking-[0.14em] text-muted/60">
+                  <span className="text-[11px] font-bold tracking-[0.14em] text-muted">
                     0{index + 1}
                   </span>
                 </div>

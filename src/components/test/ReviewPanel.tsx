@@ -107,7 +107,7 @@ export function ReviewPanel({
         }}
         rows={7}
         placeholder={t("review.placeholder")}
-        className="w-full resize-y rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted/50 focus:ring-2 focus:ring-ink focus:outline-none"
+        className="w-full resize-y rounded-2xl border-0 bg-cream p-4 text-base leading-relaxed text-ink ring-1 ring-line placeholder:text-muted focus:ring-2 focus:ring-ink focus:outline-none"
       />
       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
         <span>
@@ -140,7 +140,14 @@ export function ReviewPanel({
       {!autoSaveOff ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft/70 px-4 py-3 ring-1 ring-accent/15">
           <div>
-            <p className="text-sm font-semibold text-ink">
+            <span role="status" className="sr-only">
+              {t("review.autoSaveIn", { seconds: REVIEW_AUTO_SAVE_SECONDS })}
+            </span>
+            <p
+              role="timer"
+              aria-live="off"
+              className="text-sm font-semibold text-ink"
+            >
               {t("review.autoSaveIn", { seconds: secondsLeft })}
             </p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
@@ -175,7 +182,7 @@ export function ReviewPanel({
         <button
           type="button"
           onClick={onSwitchToTyped}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink/75 underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           <Type size={14} aria-hidden />
           {t("review.typeInstead")}

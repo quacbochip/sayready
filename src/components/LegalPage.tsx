@@ -36,7 +36,7 @@ export function LegalPage({
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="animate-fade-up">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
@@ -49,7 +49,7 @@ export function LegalPage({
               {t(introKey)}
             </p>
             {updatedLabel ? (
-              <p className="mt-2 text-xs text-muted/80">
+              <p className="mt-2 text-xs text-muted">
                 {t("legal.updated", { date: updatedLabel })}
               </p>
             ) : null}
