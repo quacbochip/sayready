@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Use",
   description: "The rules for using SayThi speaking practice tests.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

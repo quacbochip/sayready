@@ -1,3 +1,4 @@
+import { faqRows } from "@/lib/faq";
 import { GUIDES_LIST, type Guide } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 
@@ -89,6 +90,38 @@ export function buildGuidesIndexJsonLd(): JsonLdObject {
         { name: "Trang chủ", path: "/" },
         { name: "Hướng dẫn", path: "/guides" },
       ]),
+    ],
+  };
+}
+
+/** Website and FAQPage data for the home page. The answers match the visible FAQ. */
+export function buildHomeJsonLd(): JsonLdObject {
+  const url = `${SITE_URL}/`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "SayThi",
+        url,
+        inLanguage: "vi",
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        url,
+        inLanguage: "vi",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: faqRows("vi").map((row) => ({
+          "@type": "Question",
+          name: row.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: row.answer,
+          },
+        })),
+      },
     ],
   };
 }

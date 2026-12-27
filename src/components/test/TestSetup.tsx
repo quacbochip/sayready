@@ -144,6 +144,7 @@ export function TestSetup({
             <LanguageToggle />
             <Link
               href="/"
+              aria-label={t("setup.backHome")}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-ink sm:px-4"
             >
               <ArrowLeft size={15} aria-hidden />
@@ -223,10 +224,11 @@ export function TestSetup({
                   <Lightbulb size={16} className="text-accent" aria-hidden />
                   {t("setup.chooseTest")}
                 </label>
+                <div className="mt-3 min-h-[186px] sm:min-h-[155px] xl:min-h-[131px]">
                 {loading ? (
-                  <p className="mt-3 text-sm text-muted">{t("setup.loading")}</p>
+                  <p className="text-sm text-muted">{t("setup.loading")}</p>
                 ) : error ? (
-                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <p className="text-sm leading-relaxed text-accent">
                       {error}
                     </p>
@@ -239,7 +241,7 @@ export function TestSetup({
                     </button>
                   </div>
                 ) : tests.length === 0 ? (
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                  <p className="text-sm leading-relaxed text-muted">
                     {t("setup.noTests")}
                   </p>
                 ) : (
@@ -248,7 +250,7 @@ export function TestSetup({
                       id="test-select"
                       value={selectedTest?.id ?? ""}
                       onChange={(event) => onSelectTest(event.target.value)}
-                      className="mt-3 w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-base font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
+                      className="w-full rounded-2xl border-0 bg-white/80 px-4 py-3 text-base font-medium text-ink ring-1 ring-line focus:ring-2 focus:ring-ink focus:outline-none"
                     >
                       {groupedTests.map((group) => (
                         <optgroup
@@ -292,6 +294,7 @@ export function TestSetup({
                     ) : null}
                   </>
                 )}
+                </div>
               </div>
 
               <div

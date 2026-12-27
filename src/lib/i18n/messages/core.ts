@@ -90,6 +90,23 @@ export const CORE_MESSAGES: [string, string, string][] = [
   ["how.step3.title", "Leave with a plan", "Ra về với kế hoạch sửa lỗi"],
   ["how.step3.body", "See what worked, what held you back and three concrete drills. Every answer gets its own note, so you know exactly what to practise next.", "Xem điều bạn làm tốt, điều còn vướng và 3 bài tập cụ thể. Mỗi câu trả lời có nhận xét riêng, để bạn biết cần luyện gì tiếp."],
 
+  // FAQ
+  ["faq.eyebrow", "FAQ", "Câu hỏi thường gặp"],
+  ["faq.title", "Questions students ask before a mock test.", "Những câu hỏi hay gặp trước khi thi thử."],
+  ["faq.subtitle", "Short answers about cost, timing, typing mode and how your voice is handled.", "Trả lời ngắn về chi phí, thời gian, chế độ gõ chữ và cách xử lý giọng nói của bạn."],
+  ["faq.what.q", "What is SayThi?", "SayThi là gì?"],
+  ["faq.what.a", "SayThi is a free practice tool for IELTS Speaking. You take a three-part mock test with 7 questions, answer by microphone or by typing, and get an estimated band with clear tips to improve.", "SayThi là công cụ luyện thi IELTS Speaking miễn phí. Bạn làm bài thi thử 3 phần với 7 câu hỏi, trả lời bằng micro hoặc gõ chữ, rồi nhận điểm ước lượng và gợi ý sửa cụ thể."],
+  ["faq.free.q", "Is the mock test free? Do I need an account?", "Thi thử có miễn phí không? Có cần tài khoản không?"],
+  ["faq.free.a", "Yes, it is free, and you do not need an account. Daily scoring limits keep the service fair for everyone.", "Có, miễn phí và không cần tài khoản. Giới hạn lượt chấm điểm mỗi ngày giúp dịch vụ công bằng cho mọi người."],
+  ["faq.duration.q", "How long does a mock test take?", "Một bài thi thử mất bao lâu?"],
+  ["faq.duration.a", "The full mock has 3 parts and 7 questions and takes about 8 minutes. The real IELTS Speaking test has about 12–14 questions. Quick practice takes about 4 minutes with 3 questions, one from each part.", "Bài thi đầy đủ gồm 3 phần, 7 câu hỏi, khoảng 8 phút (đề thi thật khoảng 12–14 câu). Luyện nhanh khoảng 4 phút với 3 câu, mỗi phần một câu."],
+  ["faq.typing.q", "Can I type my answers instead of speaking?", "Tôi có thể gõ chữ thay vì nói không?"],
+  ["faq.typing.a", "Yes. You can switch to typing on any question. Typing mode uses no audio, and the answer timer is off.", "Có. Ở mỗi câu, bạn có thể chuyển sang gõ chữ. Chế độ gõ không ghi âm và tắt đồng hồ trả lời."],
+  ["faq.official.q", "Is my band score an official result?", "Điểm band có phải kết quả chính thức không?"],
+  ["faq.official.a", "No. The band score is a practice estimate on four IELTS-style criteria. It is not an official result or a human examiner's score.", "Không. Điểm band là ước lượng luyện tập theo 4 tiêu chí IELTS Speaking. Đây không phải kết quả chính thức hay điểm của giám khảo."],
+  ["faq.audio.q", "What happens to my voice recording?", "Bản ghi âm của tôi được xử lý thế nào?"],
+  ["faq.audio.a", "Typing mode records no audio. In voice mode, your recording is transcribed and our server does not keep it after transcription. Your report stays in your browser. Read the Privacy Policy for details.", "Chế độ gõ chữ không ghi âm. Ở chế độ nói, bản ghi được chuyển thành chữ và máy chủ không giữ bản ghi sau khi chuyển xong. Báo cáo được lưu trong trình duyệt của bạn. Xem Chính sách quyền riêng tư để biết thêm."],
+
   // Test format section
   ["format.eyebrow", "The test format", "Cấu trúc bài thi"],
   ["format.title1", "Three parts.", "Ba phần."],

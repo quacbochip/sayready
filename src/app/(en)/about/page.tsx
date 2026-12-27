@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/legal";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About",
   description:
     "What SayThi is, how it works, and how to contact the team.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

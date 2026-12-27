@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { DeleteDataCard } from "@/components/DeleteDataCard";
 import { LegalPage } from "@/components/LegalPage";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "How SayThi handles voice recordings, transcripts, scores and limited technical data.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

@@ -43,7 +43,7 @@ export function HowItWorksSection(): ReactElement {
                   <span className={`grid h-11 w-11 place-items-center rounded-2xl ${step.tile}`}>
                     <Icon size={19} strokeWidth={2.1} aria-hidden />
                   </span>
-                  <span className="font-display text-2xl font-medium text-ink/20">
+                  <span className="font-display text-2xl font-medium text-muted">
                     {step.number}
                   </span>
                 </div>

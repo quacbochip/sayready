@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE_URL } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 
 /** Vietnamese guide pages: metadata, ordering and helpers. */
 
@@ -137,11 +137,14 @@ export function getGuide(slug: GuideSlug): Guide {
 
 export function buildGuideMetadata(slug: GuideSlug): Metadata {
   const guide = getGuide(slug);
-  return {
+  return buildPageMetadata({
     title: guide.metaTitle,
     description: guide.description,
-    alternates: { canonical: `${SITE_URL}/guides/${guide.slug}` },
-  };
+    path: `/guides/${guide.slug}`,
+    locale: "vi_VN",
+    type: "article",
+    updated: guide.updated,
+  });
 }
 
 export function formatGuideDate(isoDate: string): string {

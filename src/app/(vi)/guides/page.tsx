@@ -8,18 +8,19 @@ import { GuideViewTracker } from "@/components/guides/GuideViewTracker";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { formatGuideDate, GUIDES_LIST } from "@/lib/guides";
-import { SITE_URL } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
 import {
   buildGuidesIndexJsonLd,
   serializeJsonLd,
 } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Hướng dẫn luyện thi IELTS Speaking",
   description:
     "Hướng dẫn tiếng Việt cho IELTS Speaking Part 1, 2, 3: cấu trúc, cách trả lời, lỗi phát âm của người Việt, chủ đề cue card và bài thi VSTEP.",
-  alternates: { canonical: `${SITE_URL}/guides` },
-};
+  path: "/guides",
+  locale: "vi_VN",
+});
 
 export default function GuidesPage(): ReactElement {
   return (

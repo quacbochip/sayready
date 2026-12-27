@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 
-import { ReportView } from "@/components/ReportView";
 import { useI18n } from "@/lib/i18n/provider";
 import {
   getStoredReportSnapshot,
@@ -26,6 +26,13 @@ function ReportLoading() {
     </main>
   );
 }
+
+// The full report view, dictionary and band samples load only when a saved
+// report exists, so the empty report page stays light.
+const ReportView = dynamic(
+  () => import("@/components/ReportView").then((mod) => mod.ReportView),
+  { ssr: false, loading: () => <ReportLoading /> },
+);
 
 export function ReportPageClient() {
   const { t } = useI18n();

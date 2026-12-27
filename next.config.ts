@@ -22,6 +22,14 @@ const PUBLIC_PAGE_SOURCES = [
   "/guides/:slug*",
 ];
 
+// Font files never change their names, so browsers can keep them for a year.
+const FONT_HEADERS = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=31536000, immutable",
+  },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -32,6 +40,7 @@ const nextConfig: NextConfig = {
         source,
         headers: PUBLIC_PAGE_HEADERS,
       })),
+      { source: "/fonts/:path*", headers: FONT_HEADERS },
     ];
   },
   turbopack: {

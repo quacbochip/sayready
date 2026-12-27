@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/fraunces/wght-italic.css";
+import "../fonts.css";
 import "../globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { SkipLink } from "@/components/SkipLink";
 import { VisitTracker } from "@/components/VisitTracker";
 import { LanguageProvider } from "@/lib/i18n/provider";
+import { DEFAULT_SOCIAL_METADATA } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SayThi — IELTS-style speaking mock tests",
+    default: "SayThi — Check your speaking level free now",
     template: "%s | SayThi",
   },
   description:
     "Take a realistic IELTS-style speaking mock test, get an estimated band score on four criteria, and leave with clear tips to improve.",
   applicationName: "SayThi",
+  ...DEFAULT_SOCIAL_METADATA,
 };
 
 export const viewport: Viewport = {
