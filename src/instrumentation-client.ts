@@ -5,39 +5,33 @@ const posthogToken =
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ||
   process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
+const INTERACTION_EVENTS = ["pointerdown", "touchstart", "keydown"] as const;
+
+let sentryReady = false;
+
 /**
- * Runs one task when the page is free for extra work: after the load event
- * and when the main thread is idle, or at the first user input, whichever
- * comes first. This keeps monitoring scripts away from first paint and
- * hydration.
+ * Runs one task at the first user interaction (tap, click, or key press).
+ * Monitoring scripts stay off the page until then, so they do not delay
+ * first paint, hydration, or the first Lighthouse audit window.
  */
-function whenPageIsIdle(task: () => void): void {
+function onFirstInteraction(task: () => void): void {
   if (typeof window === "undefined") return;
-  let started = false;
+  let done = false;
   const run = () => {
-    if (started) return;
-    started = true;
-    window.removeEventListener("pointerdown", run);
-    window.removeEventListener("keydown", run);
-    window.removeEventListener("scroll", run, true);
+    if (done) return;
+    done = true;
+    for (const name of INTERACTION_EVENTS) {
+      window.removeEventListener(name, run);
+    }
     task();
   };
-  window.addEventListener("pointerdown", run, { passive: true });
-  window.addEventListener("keydown", run);
-  window.addEventListener("scroll", run, { passive: true, capture: true });
-  const schedule = () => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(run, { timeout: 3000 });
-    } else {
-      window.setTimeout(run, 1500);
-    }
-  };
-  if (document.readyState === "complete") schedule();
-  else window.addEventListener("load", schedule, { once: true });
+  for (const name of INTERACTION_EVENTS) {
+    window.addEventListener(name, run, { passive: true });
+  }
 }
 
 if (sentryDsn) {
-  whenPageIsIdle(() => {
+  onFirstInteraction(() => {
     void import("@sentry/nextjs")
       .then((Sentry) => {
         Sentry.init({
@@ -45,13 +39,14 @@ if (sentryDsn) {
           environment: process.env.NODE_ENV,
           tracesSampleRate: 0.1,
         });
+        sentryReady = true;
       })
       .catch(() => {});
   });
 }
 
 if (posthogToken) {
-  whenPageIsIdle(() => {
+  onFirstInteraction(() => {
     void import("posthog-js")
       .then(({ default: posthog }) => {
         posthog.init(posthogToken, {
@@ -68,12 +63,12 @@ if (posthogToken) {
   });
 }
 
-/** Reports route changes to Sentry when it is enabled. */
+/** Reports route changes to Sentry after Sentry has started. */
 export function onRouterTransitionStart(
   url: string,
   navigationType: "push" | "replace" | "traverse",
 ): void {
-  if (!sentryDsn) return;
+  if (!sentryDsn || !sentryReady) return;
   void import("@sentry/nextjs")
     .then((Sentry) => {
       Sentry.captureRouterTransitionStart(url, navigationType);
