@@ -1,19 +1,20 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { ReactNode } from "react";
+
+import { ClerkGate } from "@/components/clerk/ClerkGate";
 
 const publishableKey =
   process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
   process.env.CLERK_PUBLISHABLE_KEY;
 
 /**
- * Wraps the app with Clerk when keys are configured.
- * Without keys the app renders as before and shows no sign-in controls.
+ * Shares the Clerk publishable key with the sign-in controls.
+ * Clerk scripts load only after the visitor clicks Sign in or interacts with
+ * the page. Without keys the app shows no sign-in controls.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  if (!publishableKey) return <>{children}</>;
   return (
-    <ClerkProvider publishableKey={publishableKey} afterSignOutUrl="/">
+    <ClerkGate publishableKey={publishableKey || null}>
       {children}
-    </ClerkProvider>
+    </ClerkGate>
   );
 }

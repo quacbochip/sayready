@@ -1,36 +1,45 @@
 "use client";
 
-import { UserButton, useAuth, useClerk } from "@clerk/nextjs";
+import dynamic from "next/dynamic";
 
+import { useClerkGate } from "@/components/clerk/ClerkGate";
 import { captureEvent } from "@/lib/analytics";
+import { requestSignIn } from "@/lib/clerk-bridge";
 import { useI18n } from "@/lib/i18n/provider";
 
-const CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+// Clerk code and scripts load in a separate chunk only when Clerk is active.
+const ClerkControls = dynamic(
+  () =>
+    import("@/components/clerk/ClerkControls").then((mod) => mod.ClerkControls),
+  { ssr: false },
+);
 
-function ClerkControls() {
+const SIGN_IN_BUTTON =
+  "inline-flex whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream sm:px-3 sm:text-sm";
+
+/** Optional Clerk sign-in button and account menu for the header. */
+export function AuthControls() {
+  const { publishableKey, active, activate } = useClerkGate();
   const { t } = useI18n();
-  const { isLoaded, isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
 
-  if (!isLoaded) return null;
-  if (isSignedIn) return <UserButton />;
+  if (!publishableKey) return null;
+
+  if (active) {
+    return <ClerkControls publishableKey={publishableKey} />;
+  }
 
   return (
     <button
       type="button"
+      data-clerk-trigger=""
       onClick={() => {
         captureEvent("sign_in_clicked", { place: "header" });
-        openSignIn();
+        requestSignIn();
+        activate();
       }}
-      className="inline-flex whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-cream sm:px-3 sm:text-sm"
+      className={SIGN_IN_BUTTON}
     >
       {t("nav.signIn")}
     </button>
   );
-}
-
-/** Optional Clerk sign-in button and account menu for the header. */
-export function AuthControls() {
-  if (!CLERK_ENABLED) return null;
-  return <ClerkControls />;
 }
