@@ -5,21 +5,22 @@ const MIN_BLOB_BYTES = 1000;
 const REQUEST_TIMEOUT_MS = 45_000;
 
 /** Server transcription result used by the recorder hook. */
-export interface ServerTranscription {
-  transcript: string;
-  confidence: number | null;
-}
+export type ServerTranscriptionOutcome =
+  | { status: "ok"; transcript: string; confidence: number | null }
+  | { status: "bot_check_failed" }
+  | { status: "failed" };
 
 /**
  * Sends a recorded answer to the app's transcription endpoint.
- * Returns null for tiny blobs, failed requests, or empty transcripts.
+ * Reports a failed bot check apart from other failures, so the review step
+ * can tell the user to reload and try again.
  */
 export async function transcribeWithServer(
   blob: Blob,
   mimeType: string,
   durationSec: number,
-): Promise<ServerTranscription | null> {
-  if (blob.size <= MIN_BLOB_BYTES) return null;
+): Promise<ServerTranscriptionOutcome> {
+  if (blob.size <= MIN_BLOB_BYTES) return { status: "failed" };
 
   const controller = new AbortController();
   const timeout = window.setTimeout(
@@ -42,23 +43,32 @@ export async function transcribeWithServer(
       body: form,
       signal: controller.signal,
     });
-    if (!response.ok) return null;
+    if (response.status === 403) {
+      const data = (await response.json().catch(() => null)) as {
+        code?: unknown;
+      } | null;
+      if (data?.code === "bot_check_failed") {
+        return { status: "bot_check_failed" };
+      }
+      return { status: "failed" };
+    }
+    if (!response.ok) return { status: "failed" };
 
     const data = (await response.json()) as {
       transcript?: unknown;
       confidence?: unknown;
     };
     if (typeof data.transcript !== "string" || !data.transcript.trim()) {
-      return null;
+      return { status: "failed" };
     }
     const confidence =
       typeof data.confidence === "number" && Number.isFinite(data.confidence)
         ? data.confidence
         : null;
-    return { transcript: data.transcript.trim(), confidence };
+    return { status: "ok", transcript: data.transcript.trim(), confidence };
   } catch {
     // Fall back to the browser transcript.
-    return null;
+    return { status: "failed" };
   } finally {
     window.clearTimeout(timeout);
   }

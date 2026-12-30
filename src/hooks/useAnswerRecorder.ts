@@ -254,12 +254,13 @@ export function useAnswerRecorder(
     const serverResult =
       blob.size > 1000
         ? await transcribeWithServer(blob, blobType, duration)
-        : null;
+        : ({ status: "failed" } as const);
     if (token !== tokenRef.current) return;
 
-    const serverText = serverResult?.transcript ?? "";
-    const confidence = serverResult?.confidence ?? null;
-    const usedDeepgram = serverResult !== null;
+    const serverText = serverResult.status === "ok" ? serverResult.transcript : "";
+    const confidence = serverResult.status === "ok" ? serverResult.confidence : null;
+    const usedDeepgram = serverResult.status === "ok";
+    const botCheckFailed = serverResult.status === "bot_check_failed";
 
     // Give the browser recognizer a moment to deliver its final words.
     await new Promise((resolve) => window.setTimeout(resolve, 450));
@@ -283,7 +284,9 @@ export function useAnswerRecorder(
     });
 
     if (!finalText) {
-      setError(translate(lang, "mic.noWords"));
+      setError(
+        translate(lang, botCheckFailed ? "error.botCheck" : "mic.noWords"),
+      );
       setErrorKind(null);
       setNote(null);
     } else {
