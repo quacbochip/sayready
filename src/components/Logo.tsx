@@ -33,6 +33,12 @@ export function Logo({
       >
         SayThi<span className="text-accent">.</span>
       </span>
+      <span
+        title={t("logo.betaTitle")}
+        className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-accent ring-1 ring-accent/20"
+      >
+        {t("logo.beta")}
+      </span>
     </Link>
   );
 }

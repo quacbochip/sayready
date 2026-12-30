@@ -26,7 +26,9 @@ export default function AboutPage() {
           You answer speaking questions by voice or by typing. You get an
           estimated band on four IELTS-style criteria, answer-by-answer notes,
           and three practice drills based on what you need most. The core mock
-          test is free and you do not need an account.
+          test is free and you do not need an account. Typing mode scores your
+          writing, not your speech: pronunciation is not assessed from typed
+          answers and fluency is capped at 6.5.
         </p>
       </section>
 
@@ -38,10 +40,10 @@ export default function AboutPage() {
             official results. We say this on every report.
           </li>
           <li>
-            <strong>Voice privacy first.</strong> Typing uses no audio. Our
-            server does not keep your recording after transcription. A
-            temporary copy stays in your browser for playback. Deepgram
-            transcription uses data opt-out.
+            <strong>Voice privacy first.</strong> Audio is not stored unless you
+            opt in to teacher review. Typing uses no audio. Our server does not
+            keep your recording after transcription. A temporary copy stays in
+            your browser for playback. Deepgram transcription uses data opt-out.
           </li>
           <li>
             <strong>Original practice questions.</strong> Our built-in

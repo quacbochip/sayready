@@ -101,6 +101,7 @@ export function TestExperience() {
   const [inputMode, setInputMode] = useState<InputMode>("voice");
   const [handsFree, setHandsFree] = useState<boolean>(true);
   const [teacherReview, setTeacherReview] = useState(false);
+  const [micFallbackTyping, setMicFallbackTyping] = useState(false);
   const [draft, setDraft] = useState<TestDraft | null>(null);
   const [notes, setNotes] = useState("");
   const [prepRemaining, setPrepRemaining] = useState(0);
@@ -296,13 +297,13 @@ export function TestExperience() {
       setPrepRemaining(remaining);
       if (remaining <= 0) {
         notifyTimerEnd();
-        setStep("ready");
+        setStep(inputMode === "typed" ? "typed" : "ready");
       }
     };
     tick();
     const interval = window.setInterval(tick, 200);
     return () => window.clearInterval(interval);
-  }, [stage, step]);
+  }, [stage, step, inputMode]);
 
   // Move through the grading steps while the score is on its way.
   useEffect(() => {
@@ -341,9 +342,26 @@ export function TestExperience() {
   };
 
   const resetQuestionState = (next: Question, mode: InputMode = inputMode) => {
-    setStep(mode === "typed" ? "typed" : next.part === 2 ? "cue" : "ready");
+    // Part 2 always shows the preparation step, in typing mode too.
+    const typedPrep = mode === "typed" && next.part === 2;
+    if (typedPrep) {
+      const seconds = next.prepSeconds || 60;
+      prepEndsAtRef.current = Date.now() + seconds * 1000;
+      setPrepRemaining(seconds);
+    } else {
+      setPrepRemaining(0);
+    }
+    setStep(
+      typedPrep
+        ? "prep"
+        : mode === "typed"
+          ? "typed"
+          : next.part === 2
+            ? "cue"
+            : "ready",
+    );
     setNotes("");
-    setPrepRemaining(0);
+    setPrepRemaining(typedPrep ? next.prepSeconds || 60 : 0);
     setTypedText("");
     setTypedError(null);
     setAnswerError(null);
@@ -382,6 +400,7 @@ export function TestExperience() {
     clearTeacherAudio();
     clearTestDraft();
     setDraft(null);
+    setMicFallbackTyping(false);
     teacherUploadsRef.current = [];
     patchPreferences({ mode: selectedMode, testId: test.id });
     if (nextInputMode === "voice") {
@@ -797,6 +816,7 @@ export function TestExperience() {
   /** Switches to typing without losing what the candidate already answered. */
   const beginTyped = () => {
     chooseInputMode("typed");
+    if (recorder.errorKind !== null) setMicFallbackTyping(true);
     setTypedError(null);
     setAnswerError(null);
     if (recorder.phase === "recording") {
@@ -819,11 +839,22 @@ export function TestExperience() {
   };
 
   const handleBackToSpeaking = () => {
+    setMicFallbackTyping(false);
     chooseInputMode("voice");
     setStep("ready");
   };
 
+  /** Ends the Part 2 prep step: speaking in voice mode, writing in typing mode. */
+  const handleSkipPrep = () => {
+    if (inputMode === "typed") {
+      setStep("typed");
+      return;
+    }
+    handleBackToSpeaking();
+  };
+
   const handleStartRecording = () => {
+    setMicFallbackTyping(false);
     chooseInputMode("voice");
     setAnswerError(null);
     void recorder.startRecording();
@@ -887,6 +918,8 @@ export function TestExperience() {
   return (
     <TestRunning
       mode={mode}
+      typedMode={inputMode === "typed"}
+      micFallbackTyping={micFallbackTyping}
       untimed={inputMode === "typed" && mode === "quick"}
       testTitle={activeTest?.title}
       questions={activeQuestions}
@@ -906,7 +939,7 @@ export function TestExperience() {
       onQuit={handleQuit}
       onNotesChange={setNotes}
       onStartPrep={handleStartPrep}
-      onSkipPrep={handleBackToSpeaking}
+      onSkipPrep={handleSkipPrep}
       onBackToSpeaking={handleBackToSpeaking}
       onBeginTyped={beginTyped}
       onTypedTextChange={handleTypedTextChange}

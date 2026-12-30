@@ -103,10 +103,11 @@ export default function PrivacyPage() {
       <section>
         <h2>Voice and microphone</h2>
         <p>
-          <strong>Audio is not stored.</strong> When you speak, our server keeps
-          the recording in memory only long enough to make the transcript, then
-          deletes it right away. It is never written to disk, except for the
-          optional real teacher review you choose before the test. Teacher
+          <strong>Audio is not stored unless you opt in to teacher review.</strong>{" "}
+          When you speak, our server keeps the recording in memory only long
+          enough to make the transcript, then deletes it right away. It is
+          never written to disk, unless you opt in to the optional real teacher
+          review before the test. Teacher
           recordings are deleted automatically after 30 days. You can delete
           saved browser data and server data for this browser at any time with
           the button in <a href="#delete-my-data">Your choices and deletion</a>.
@@ -129,7 +130,7 @@ export default function PrivacyPage() {
             our server and stored in a private Backblaze B2 bucket. The bucket
             is not public; only our admin area can make short-lived playback
             links. We delete each recording automatically after 30 days. If you
-            do not tick the option, recordings are never stored.
+            do not tick the option, recordings are not stored.
           </li>
           <li>
             <strong>Browser speech recognition.</strong> While you speak, live

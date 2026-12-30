@@ -5,6 +5,7 @@ import {
   parseSetupPreferences,
   type SetupPreferences,
 } from "@/lib/setup-preferences";
+import { initialVoiceConsent } from "@/lib/test-session";
 import {
   DRAFT_MAX_AGE_MS,
   parseTestDraft,
@@ -32,6 +33,22 @@ describe("setup preferences", () => {
         JSON.stringify({ mode: "other", inputMode: "other", testId: 7 }),
       ),
     ).toEqual(DEFAULT_SETUP_PREFERENCES);
+  });
+
+  test("voice consent resets for every new test and retake", () => {
+    expect(initialVoiceConsent()).toBe(false);
+    const saved: SetupPreferences = {
+      mode: "full",
+      testId: "test-1",
+      handsFree: true,
+      teacherReview: false,
+      inputMode: "voice",
+    };
+    const restored = parseSetupPreferences(
+      JSON.stringify({ ...saved, voiceConsent: true, consent: true }),
+    );
+    expect(restored).toEqual(saved);
+    expect("voiceConsent" in restored).toBe(false);
   });
 });
 

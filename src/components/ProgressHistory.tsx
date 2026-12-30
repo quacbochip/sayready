@@ -445,6 +445,16 @@ function ProgressChart({
     return `${date.getDate()}/${date.getMonth() + 1}`;
   };
   const labelEvery = Math.max(1, Math.ceil(count / (compact ? 4 : 6)));
+  // Keep one x-axis label per date, with the last test always represented.
+  const dateTicks: { id: string; x: number; label: string }[] = [];
+  let lastTickDate = "";
+  rows.forEach((row, index) => {
+    if (index % labelEvery !== 0 && index !== count - 1) return;
+    const label = dateLabel(row.createdAt);
+    if (!label || label === lastTickDate) return;
+    lastTickDate = label;
+    dateTicks.push({ id: row.id, x: xFor(index), label });
+  });
 
   return (
     <svg
@@ -510,21 +520,18 @@ function ProgressChart({
           </g>
         );
       })}
-      {rows.map((row, index) => {
-        if (index % labelEvery !== 0 && index !== count - 1) return null;
-        return (
-          <text
-            key={row.id}
-            x={xFor(index)}
-            y={height - 8}
-            textAnchor="middle"
-            fontSize={fontSize}
-            fill="#57665d"
-          >
-            {dateLabel(row.createdAt)}
-          </text>
-        );
-      })}
+      {dateTicks.map((tick) => (
+        <text
+          key={tick.id}
+          x={tick.x}
+          y={height - 8}
+          textAnchor="middle"
+          fontSize={fontSize}
+          fill="#57665d"
+        >
+          {tick.label}
+        </text>
+      ))}
     </svg>
   );
 }

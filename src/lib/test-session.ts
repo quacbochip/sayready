@@ -7,6 +7,11 @@ export interface TestSession {
   startedAt: number;
 }
 
+/** Voice consent always starts off for every new test and every retake. */
+export function initialVoiceConsent(): boolean {
+  return false;
+}
+
 /** Makes a new test session with its own submission id. */
 export function createTestSession(now: number = Date.now()): TestSession {
   return {

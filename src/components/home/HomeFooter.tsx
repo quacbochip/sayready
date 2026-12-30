@@ -73,6 +73,11 @@ export function HomeFooter(): ReactElement {
             <Link href="/test" className="transition-colors hover:text-ink">
               {t("nav.startTestLong")}
             </Link>
+            {lang === "en" ? (
+              <span className="w-full text-xs text-muted/80">
+                {t("footer.guidesLangNote")}
+              </span>
+            ) : null}
           </nav>
         </div>
         <p className="mt-8 max-w-4xl border-t border-line pt-6 text-xs leading-relaxed text-muted">

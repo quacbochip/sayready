@@ -34,6 +34,10 @@ import { Logo } from "@/components/Logo";
 
 export interface TestRunningProps {
   mode: TestMode;
+  /** True when the candidate answers by typing. */
+  typedMode?: boolean;
+  /** True when typing is the fallback after a microphone error. */
+  micFallbackTyping?: boolean;
   /** True only for typing in quick practice; the full mock keeps the timer. */
   untimed?: boolean;
   testTitle?: string;
@@ -76,6 +80,8 @@ function sleep(ms: number): Promise<void> {
 /** One-screen natural conversation for the speaking test. */
 export function TestRunning({
   mode,
+  typedMode = false,
+  micFallbackTyping = false,
   untimed = false,
   questions,
   answers,
@@ -286,21 +292,22 @@ export function TestRunning({
   }, [question, questions, currentIndex, supported, prefetch]);
 
   useEffect(() => {
-    if (!handsFree || untimed) return;
+    if (!handsFree || untimed || typedMode) return;
     prefetchText(PART2_PREP_LINE);
     prefetchText(PART2_SPEAK_LINE);
-  }, [handsFree, untimed, prefetchText]);
+  }, [handsFree, untimed, typedMode, prefetchText]);
 
   // Stop the examiner voice before recording, transcribing or typing.
   useEffect(() => {
     if (
       recorder.phase === "recording" ||
       recorder.phase === "transcribing" ||
-      step === "typed"
+      step === "typed" ||
+      typedMode
     ) {
       stop();
     }
-  }, [recorder.phase, step, stop]);
+  }, [recorder.phase, step, typedMode, stop]);
 
   // Auto-record: wait a short gap, then start the mic without a tap.
   const autoRecord = useCallback(async (gen: number, delayMs: number) => {
@@ -400,7 +407,7 @@ export function TestRunning({
   // Start a new question (or switch back from typing to speaking).
   const flowKey = `${currentIndex}:${question.id}:${step === "typed" ? "typed" : "voice"}`;
   useEffect(() => {
-    if (step === "typed") {
+    if (step === "typed" || typedMode) {
       lastFlowKeyRef.current = flowKey;
       genRef.current += 1;
       voiceStopRef.current?.();
@@ -414,7 +421,7 @@ export function TestRunning({
     advancingRef.current = false;
     wrapNotifiedRef.current = false;
     void runVoiceFlow(gen, true);
-  }, [flowKey, step, runVoiceFlow]);
+  }, [flowKey, step, typedMode, runVoiceFlow]);
 
   // Stop the stall timer once recording starts or an error appears.
   useEffect(() => {
@@ -665,11 +672,13 @@ export function TestRunning({
 
   // Permission prompt is open or was closed without an answer: ask to allow.
   const micPrompt =
+    !typedMode &&
     step !== "typed" &&
     recorder.phase === "idle" &&
     (micStalled || recorder.errorKind === "prompt");
   // Only a real denial or another microphone error counts as blocked.
   const micBlocked =
+    !typedMode &&
     step !== "typed" &&
     recorder.phase === "idle" &&
     recorder.errorKind !== null &&
@@ -681,6 +690,8 @@ export function TestRunning({
     stage = "next_question";
   } else if (step === "typed") {
     stage = recorder.phase === "transcribing" ? "transcribing" : "idle";
+  } else if (step === "prep" && typedMode) {
+    stage = "prep";
   } else if (recorder.phase === "recording") {
     stage = "recording";
   } else if (recorder.phase === "transcribing") {
@@ -853,6 +864,15 @@ export function TestRunning({
 
       <ExaminerOrb state={orbState} statusText={statusText} timer={timer} />
 
+      {step === "typed" && micFallbackTyping ? (
+        <div
+          role="status"
+          className="shrink-0 border-b border-accent/20 bg-accent-soft px-4 py-2 text-center text-xs font-semibold text-ink"
+        >
+          {t("typed.micUnavailable")}
+        </div>
+      ) : null}
+
       <TranscriptPanel
         questions={questions}
         answers={answers}
@@ -867,6 +887,7 @@ export function TestRunning({
         answerError={answerError}
         handsFree={handsFree}
         untimed={untimed}
+        typedMode={typedMode}
         hideQuestionText={hideQuestionText}
         transcribeSlow={transcribeSlow}
         micStalled={micStalled}

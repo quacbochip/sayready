@@ -33,8 +33,8 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["setup.modeQuickName", "Quick practice", "Luyện nhanh"],
   ["setup.modeQuickShort", "Quick practice", "Luyện nhanh"],
   ["setup.modeQuickSummary", "One question from each part. A fast check before you have more time.", "Mỗi phần một câu. Kiểm tra nhanh khi bạn ít thời gian."],
-  ["setup.modeFullMinutes", "About 8 min", "Khoảng 8 phút"],
-  ["setup.modeQuickMinutes", "About 4 min", "Khoảng 4 phút"],
+  ["setup.modeFullMinutes", "Voice about 8 min · typing about 7 min", "Nói khoảng 8 phút · gõ chữ khoảng 7 phút"],
+  ["setup.modeQuickMinutes", "Voice about 5 min · typing about 4 min", "Nói khoảng 5 phút · gõ chữ khoảng 4 phút"],
   ["setup.flowLabel", "How you answer", "Cách trả lời"],
   ["setup.flowHandsFreeName", "Hands-free", "Tự động"],
   ["setup.flowHandsFreeSummary", "Recording works like the real test: it starts after the question and stops when you finish speaking. Part 2 gives the examiner's 1-minute cue and starts you when the minute ends.", "Cách ghi âm giống bài thi thật: bài tự ghi âm sau câu hỏi và tự dừng khi bạn nói xong. Phần 2 có câu nhắc chuẩn bị 1 phút và tự bắt đầu khi hết phút."],
@@ -71,7 +71,7 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["setup.point4.title", "Answer-by-answer notes", "Nhận xét từng câu"],
   ["setup.point4.text", "See your transcript and what to improve next.", "Xem lại câu trả lời và điều cần sửa."],
   ["setup.privacyLabel", "Privacy:", "Quyền riêng tư:"],
-  ["setup.privacyText", "Audio is not stored. Your recording stays in memory on our server only long enough to make the transcript, then it is deleted right away. A temporary copy stays in your browser for playback until you save the answer or leave the question. Typing records no audio. Reports stay in this browser. If you tick the real teacher option, your recordings are saved privately for up to 30 days and then deleted.", "Âm thanh không được lưu. Bản ghi chỉ nằm trong bộ nhớ máy chủ đủ lâu để chuyển thành chữ, rồi bị xóa ngay. Một bản tạm nằm trong trình duyệt để nghe lại, bị xóa khi bạn lưu câu trả lời hoặc rời câu hỏi. Gõ chữ không ghi âm. Báo cáo lưu trong trình duyệt này. Nếu bạn chọn tùy chọn giáo viên thật, bản ghi được lưu riêng tư tối đa 30 ngày rồi bị xóa."],
+  ["setup.privacyText", "Audio is not stored unless you opt in to teacher review. Your recording stays in memory on our server only long enough to make the transcript, then it is deleted right away. A temporary copy stays in your browser for playback until you save the answer or leave the question. Typing records no audio. Reports stay in this browser. If you tick the real teacher option, your recordings are saved privately for up to 30 days and then deleted.", "Âm thanh không được lưu trừ khi bạn chọn giáo viên thật. Bản ghi chỉ nằm trong bộ nhớ máy chủ đủ lâu để chuyển thành chữ, rồi bị xóa ngay. Một bản tạm nằm trong trình duyệt để nghe lại, bị xóa khi bạn lưu câu trả lời hoặc rời câu hỏi. Gõ chữ không ghi âm. Báo cáo lưu trong trình duyệt này. Nếu bạn chọn tùy chọn giáo viên thật, bản ghi được lưu riêng tư tối đa 30 ngày rồi bị xóa."],
 
   // Running header and progress
   ["run.quit", "End test", "Kết thúc bài thi"],
@@ -152,7 +152,7 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["prep.title", "Plan your long turn.", "Lên ý cho phần nói dài."],
   ["prep.timeLabel", "Preparation time", "Thời gian chuẩn bị"],
   ["prep.of", "of {time}", "/ {time}"],
-  ["prep.ready", "I'm ready — start speaking", "Tôi sẵn sàng — bắt đầu nói"],
+  ["prep.ready", "I'm ready — start", "Tôi sẵn sàng — bắt đầu"],
   ["prep.handsFreeHint", "The examiner will start you when the minute ends.", "Giám khảo sẽ ra hiệu bắt đầu khi hết phút."],
   ["prep.typeInstead", "Type instead", "Gõ thay vì nói"],
   ["prep.notesLabel", "Notes (optional)", "Ghi chú (không bắt buộc)"],
@@ -196,6 +196,9 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["typed.backToSpeaking", "Back to speaking", "Quay lại nói"],
   ["typed.saveLast", "Save & see my score", "Lưu & xem điểm"],
   ["typed.saveNext", "Save & continue", "Lưu & sang câu tiếp"],
+  ["typed.disclosure", "Typing is a writing-based estimate, not a speaking score. Fluency is capped at 6.5. Typed or pasted text is scored as writing, not speech.", "Gõ chữ là ước lượng dựa trên bài viết, không phải điểm nói. Fluency bị giới hạn ở 6.5. Chữ gõ hoặc dán được chấm như bài viết, không phải lời nói."],
+  ["typed.prepHint", "Make short notes. Writing starts when the minute ends.", "Ghi chú ngắn. Hết phút sẽ bắt đầu viết."],
+  ["typed.micUnavailable", "Mic unavailable — typing mode", "Micro không dùng được — chế độ gõ chữ"],
 
   // Microphone errors
   ["mic.blocked", "Microphone access is blocked. Allow microphone access in your browser, or type your answer instead.", "Quyền micro bị chặn. Hãy cho phép truy cập micro trong trình duyệt, hoặc gõ chữ thay thế."],
@@ -299,7 +302,7 @@ export const TEST_MESSAGES: [string, string, string][] = [
   ["run.wrapUpShort", "Wrap up your answer.", "Nói nốt ý của bạn."],
   ["run.timeUp", "Time is up", "Hết giờ"],
   ["run.prepStart", "Start 1-minute prep", "Bắt đầu 1 phút chuẩn bị"],
-  ["run.prepReady", "I'm ready — start speaking", "Tôi sẵn sàng — bắt đầu nói"],
+  ["run.prepReady", "I'm ready — start", "Tôi sẵn sàng — bắt đầu"],
   ["run.prepSkip", "Skip prep and speak", "Bỏ qua chuẩn bị và nói"],
   ["run.prepAutoHint", "Speaking starts automatically when the minute ends.", "Hết phút sẽ tự bắt đầu nói."],
   ["run.cueCardTitle", "Part 2 cue card", "Thẻ gợi ý Phần 2"],

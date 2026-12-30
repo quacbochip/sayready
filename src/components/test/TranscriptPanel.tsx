@@ -33,6 +33,7 @@ export interface TranscriptPanelProps {
   answerError: string | null;
   handsFree: boolean;
   untimed: boolean;
+  typedMode?: boolean;
   hideQuestionText: boolean;
   transcribeSlow: boolean;
   micStalled: boolean;
@@ -104,6 +105,7 @@ export function TranscriptPanel({
   answerError,
   handsFree,
   untimed,
+  typedMode = false,
   hideQuestionText,
   transcribeSlow,
   micStalled,
@@ -146,10 +148,12 @@ export function TranscriptPanel({
   ]);
 
   const micPrompt =
+    !typedMode &&
     step !== "typed" &&
     recorder.phase === "idle" &&
     (micStalled || recorder.errorKind === "prompt");
   const micBlocked =
+    !typedMode &&
     step !== "typed" &&
     recorder.phase === "idle" &&
     recorder.errorKind !== null &&
@@ -404,6 +408,9 @@ export function TranscriptPanel({
                       <span>{t("run.typedHintFull")}</span>
                     )}
                   </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+                    {t("typed.disclosure")}
+                  </p>
                   {typedError ? (
                     <p
                       role="alert"
@@ -485,7 +492,11 @@ export function TranscriptPanel({
                         {t("prep.title")}
                       </p>
                       <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                        {handsFree ? t("run.prepAutoHint") : t("cue.body")}
+                        {typedMode
+                          ? t("typed.prepHint")
+                          : handsFree
+                            ? t("run.prepAutoHint")
+                            : t("cue.body")}
                       </p>
                     </div>
                   </div>

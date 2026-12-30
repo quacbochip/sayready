@@ -101,7 +101,7 @@ export const WAVE_BARS: readonly number[] = [
 ];
 
 export const FORMAT_CHIPS: readonly FormatChip[] = [
-  { icon: Clock, label: "About 8 minutes" },
+  { icon: Clock, label: "8 min by voice · 7 min by typing" },
   { icon: Mic, label: "A working microphone" },
   { icon: NotebookPen, label: "Paper for Part 2 notes" },
 ];

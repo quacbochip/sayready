@@ -25,6 +25,7 @@ import { Logo } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n/provider";
 import { TEST_MODES, type TestMode } from "@/lib/questions";
 import type { AnswerInputMode } from "@/lib/setup-preferences";
+import { initialVoiceConsent } from "@/lib/test-session";
 import {
   TEST_SUBJECTS,
   normalizeSubject,
@@ -151,7 +152,7 @@ export function TestSetup({
   const selectedLevel = selectedTest
     ? testDifficulty(selectedTest.questions)
     : null;
-  const [voiceConsent, setVoiceConsent] = useState(false);
+  const [voiceConsent, setVoiceConsent] = useState(initialVoiceConsent);
   const [micState, setMicState] = useState<MicTestState>("idle");
   const [micError, setMicError] = useState<MicTestError | null>(null);
   const [micLevel, setMicLevel] = useState(0);
