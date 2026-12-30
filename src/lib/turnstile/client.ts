@@ -60,10 +60,14 @@ export async function getTurnstileToken(action: string): Promise<string> {
     const api = window.turnstile;
     if (!api) return "";
     return await new Promise<string>((resolve) => {
+      // Keep the widget inside the viewport. Turnstile does not finish a
+      // widget that sits off-screen, and interaction-only keeps it hidden
+      // unless Cloudflare needs the user to interact.
       const container = document.createElement("div");
       container.style.position = "fixed";
-      container.style.left = "-9999px";
-      container.style.top = "0";
+      container.style.right = "12px";
+      container.style.bottom = "12px";
+      container.style.zIndex = "80";
       document.body.appendChild(container);
       let widgetId = "";
       let done = false;
