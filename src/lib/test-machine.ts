@@ -121,12 +121,10 @@ export const PHASE_TIMEOUTS_MS: Record<TestPhase, number> = {
   mic_blocked: 0,
   mic_prompt: 0,
   error: 0,
-  scoring: 60_000,
+  // Scoring has no time limit: the page keeps checking until the server answers.
+  scoring: 0,
   report: 0,
 };
-
-/** Longest wait for the report before the screen offers a retry. */
-export const SCORING_TIMEOUT_MS = 60_000;
 
 /** How long after the soft limit a voice or typed answer hard-stops. */
 export const ANSWER_GRACE_SECONDS = 5;

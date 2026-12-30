@@ -6,9 +6,6 @@ import type { AnswerRecord } from "@/lib/types";
 /** Local storage key of a test that is waiting for its score. */
 export const PENDING_ASSESSMENT_KEY = "saythi:v1:pending-assessment";
 
-/** Longest wait for one score before the page stops and offers a retry. */
-export const MAX_SCORING_WAIT_MS = 60 * 1000;
-
 /** How old a pending score can be and still resume after a reload. */
 export const RESUMABLE_AGE_MS = 30 * 60 * 1000;
 

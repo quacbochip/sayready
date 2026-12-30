@@ -5,7 +5,6 @@ import {
   GOT_IT_AUTO_ADVANCE_MS,
   MAIN_FLOW,
   PHASE_TIMEOUTS_MS,
-  SCORING_TIMEOUT_MS,
   canTransition,
   hardAnswerSeconds,
   isWrapUpTime,
@@ -27,8 +26,7 @@ describe("test state machine", () => {
     expect(PHASE_TIMEOUTS_MS.examiner_speaking).toBeGreaterThan(0);
     expect(PHASE_TIMEOUTS_MS.waiting_to_record).toBeGreaterThan(0);
     expect(PHASE_TIMEOUTS_MS.transcribing).toBeGreaterThan(0);
-    expect(PHASE_TIMEOUTS_MS.scoring).toBe(SCORING_TIMEOUT_MS);
-    expect(SCORING_TIMEOUT_MS).toBe(60_000);
+    expect(PHASE_TIMEOUTS_MS.scoring).toBe(0);
     expect(recoveryActionFor("examiner_speaking")).toBe("stop_voice");
     expect(recoveryActionFor("mic_blocked")).toBe("retry_mic");
     expect(recoveryActionFor("error")).toBe("type_instead");

@@ -16,10 +16,7 @@ import {
   type PendingAssessment,
 } from "@/lib/pending-assessment";
 import { createScoringGate, createTestSession } from "@/lib/test-session";
-import {
-  hardAnswerSeconds,
-  SCORING_TIMEOUT_MS,
-} from "@/lib/test-machine";
+import { hardAnswerSeconds } from "@/lib/test-machine";
 import type { Question, TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
@@ -52,6 +49,23 @@ import { TestSetup } from "./test/TestSetup";
 import type { TestStage, TestStep } from "./test/types";
 
 type InputMode = AnswerInputMode;
+
+/** Waits before the next status check. Returns early when the tab is visible again. */
+function waitForNextPoll(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    let timer = 0;
+    const finish = () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      resolve();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") finish();
+    };
+    timer = window.setTimeout(finish, ms);
+    document.addEventListener("visibilitychange", onVisible);
+  });
+}
 
 /** Everything needed to score one finished test. */
 interface ScoringInput {
@@ -581,8 +595,9 @@ export function TestExperience() {
       let report: Report | null = null;
       let networkFailures = 0;
       let jobReplaced = false;
-      const deadline = Date.now() + SCORING_TIMEOUT_MS;
 
+      // There is no time limit: keep checking in the background until the
+      // server returns the report or an error.
       while (!stopped()) {
         if (!jobId) {
           jobId = await requestJob();
@@ -590,9 +605,7 @@ export function TestExperience() {
           remember({ ...pending, jobId, createdAt: Date.now() });
         }
         const activeJobId = jobId;
-        await new Promise<void>((resolve) =>
-          window.setTimeout(resolve, 3000),
-        );
+        await waitForNextPoll(3000);
         if (stopped()) return;
         let poll: Response;
         try {
@@ -649,11 +662,10 @@ export function TestExperience() {
             ? state.position
             : null,
         );
-        if (Date.now() >= deadline) break;
       }
 
       if (stopped()) return;
-      if (!report) throw new Error(t("grading.tooLong"));
+      if (!report) throw new Error(t("error.scoreGeneric"));
 
       const saved = saveStoredReport({
         report,

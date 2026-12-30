@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import { isSubmissionId, newSubmissionId } from "@/lib/assessment/submission-id";
 import {
-  MAX_SCORING_WAIT_MS,
   RESUMABLE_AGE_MS,
   parsePendingAssessment,
 } from "@/lib/pending-assessment";
@@ -101,10 +100,5 @@ describe("pending assessment", () => {
         now,
       ),
     ).toBeNull();
-  });
-
-  test("the scoring wait limit is 60 seconds", () => {
-    expect(MAX_SCORING_WAIT_MS).toBe(60 * 1000);
-    expect(MAX_SCORING_WAIT_MS).toBeLessThan(RESUMABLE_AGE_MS);
   });
 });
