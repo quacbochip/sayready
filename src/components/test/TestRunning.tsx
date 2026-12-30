@@ -684,6 +684,18 @@ export function TestRunning({
     recorder.errorKind !== null &&
     recorder.errorKind !== "prompt";
 
+  // Hands-free Part 2: prep ends, the examiner says the start line, then the
+  // mic opens. Hold the examiner status in that short gap so 
+  // "Ready when you are." never flashes between prep and listening.
+  const part2Handoff =
+    !typedMode &&
+    handsFree &&
+    !untimed &&
+    step === "ready" &&
+    question.part === 2 &&
+    recorder.phase === "idle" &&
+    !recorder.errorKind;
+
   // One explicit phase for the whole screen.
   let stage: TestPhase = "idle";
   if (advancing) {
@@ -708,7 +720,7 @@ export function TestRunning({
     stage = "error";
   } else if (waitingToRecord) {
     stage = "waiting_to_record";
-  } else if (speaking || step === "cue") {
+  } else if (speaking || step === "cue" || part2Handoff) {
     // Keep the examiner status during short pauses between examiner lines.
     stage = "examiner_speaking";
   }
