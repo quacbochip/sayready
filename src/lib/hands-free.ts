@@ -25,8 +25,8 @@ export const SILENCE_THRESHOLD_RMS = 0.02;
 /** How long the voice must stay loud before it counts as speech. */
 export const SPEECH_START_MS = 150;
 
-/** Quiet time after speech that stops the recording. */
-export const SILENCE_STOP_MS = 2200;
+/** Quiet time after speech that stops the recording (about 2.5 seconds). */
+export const SILENCE_STOP_MS = 2500;
 
 /** Stop time when the candidate says nothing at all after recording starts. */
 export const NO_SPEECH_STOP_MS = 7000;

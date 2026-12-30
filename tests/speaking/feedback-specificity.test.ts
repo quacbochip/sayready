@@ -214,7 +214,8 @@ describe("feedback specificity", () => {
   test("grammar tense names like 'present perfect' are not praise", () => {
     const local = localReportFor(SPOKEN_ANSWERS);
     const raw = makeRaw(SPOKEN_ANSWERS);
-    raw.criteria[2].tip = "Use the present perfect tense for past experiences.";
+    raw.criteria[2].tip =
+      "Use the present perfect tense for 'learned': 'I have learned'.";
     raw.criteria[0].summary = "A perfect answer with no errors.";
     const result = normalizeAiReport(raw, "quick", SPOKEN_ANSWERS, local);
 
@@ -222,7 +223,7 @@ describe("feedback specificity", () => {
       (criterion) => criterion.key === "grammar",
     );
     expect(grammar?.tip).toBe(
-      "Use the present perfect tense for past experiences.",
+      "Use the present perfect tense for 'learned': 'I have learned'.",
     );
 
     const fluency = result.criteria.find(
@@ -242,8 +243,11 @@ describe("feedback specificity", () => {
       grammar: 8.5,
       pronunciation: 8.5,
     };
+    const raw = makeRaw(SPOKEN_ANSWERS, bands, 8.5);
+    raw.criteria[0].summary =
+      "Your fluency is outstanding, with clear ideas about 'weekend' walks.";
     const result = normalizeAiReport(
-      makeRaw(SPOKEN_ANSWERS, bands, 8.5),
+      raw,
       "quick",
       SPOKEN_ANSWERS,
       local,
@@ -251,7 +255,9 @@ describe("feedback specificity", () => {
 
     expect(result.overall).toBe(8.5);
     const fluency = result.criteria.find((criterion) => criterion.key === "fluency");
-    expect(fluency?.summary).toBe("Your fluency is outstanding.");
+    expect(fluency?.summary).toBe(
+      "Your fluency is outstanding, with clear ideas about 'weekend' walks.",
+    );
     expect(result.headline).toBe("Outstanding performance.");
     expect(result.summary).toBe("Your answers were flawless and clear.");
     expect(result.strengths).toContain("Outstanding control of linking words.");

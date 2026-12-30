@@ -23,15 +23,8 @@ export function getMicrophoneErrorMessage(error: unknown): string {
   return "We could not start the microphone. Check your device settings, or type your answer instead.";
 }
 
-/** Gives a gentle sound and a light vibration when a timer runs out. Never throws. */
-export function notifyTimerEnd(): void {
-  try {
-    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(120);
-    }
-  } catch {
-    // Vibration can be blocked; the screen still moves on.
-  }
+/** Plays a short, quiet tone. Never throws. */
+function beep(frequency: number, durationMs: number, volume = 0.06): void {
   try {
     const AudioCtor =
       typeof window !== "undefined"
@@ -44,18 +37,50 @@ export function notifyTimerEnd(): void {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = "sine";
-    oscillator.frequency.value = 660;
+    oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.08, context.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.25);
+    gain.gain.exponentialRampToValueAtTime(volume, context.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      context.currentTime + durationMs / 1000,
+    );
     oscillator.connect(gain);
     gain.connect(context.destination);
     oscillator.start();
-    oscillator.stop(context.currentTime + 0.26);
+    oscillator.stop(context.currentTime + durationMs / 1000 + 0.02);
     window.setTimeout(() => {
       void context.close().catch(() => {});
-    }, 500);
+    }, durationMs + 300);
   } catch {
     // Sound is optional.
   }
+}
+
+/** Gives a gentle sound and a light vibration when a timer runs out. Never throws. */
+export function notifyTimerEnd(): void {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(120);
+    }
+  } catch {
+    // Vibration can be blocked; the screen still moves on.
+  }
+  beep(660, 260, 0.08);
+}
+
+/** Short cue before recording starts by itself. */
+export function notifyTurnStart(): void {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(40);
+    }
+  } catch {
+    // Vibration is optional.
+  }
+  beep(520, 110, 0.05);
+}
+
+/** Gentle cue when the soft answer limit is reached. */
+export function notifyWrapUp(): void {
+  beep(440, 180, 0.05);
 }

@@ -30,6 +30,43 @@ import { transcribeWithServer } from "@/lib/transcription-client";
 
 type RecorderPhase = "idle" | "recording" | "transcribing" | "review";
 
+/** Short reason code for a failed microphone start. */
+export type MicErrorKind =
+  | "blocked"
+  | "prompt"
+  | "notfound"
+  | "busy"
+  | "unsupported"
+  | "generic";
+
+/** Reads the browser permission state for the microphone, if supported. */
+async function micPermissionState(): Promise<PermissionState | null> {
+  try {
+    if (typeof navigator === "undefined" || !navigator.permissions?.query) {
+      return null;
+    }
+    const status = await navigator.permissions.query({
+      name: "microphone" as PermissionName,
+    });
+    return status.state;
+  } catch {
+    return null;
+  }
+}
+
+async function micErrorKind(error: unknown): Promise<MicErrorKind> {
+  const name = (error as { name?: string } | null)?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    // A denied permission stays "denied". A prompt that was closed without an
+    // answer stays "prompt", so only a real denial counts as blocked.
+    const state = await micPermissionState();
+    return state === "prompt" ? "prompt" : "blocked";
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") return "notfound";
+  if (name === "NotReadableError") return "busy";
+  return "generic";
+}
+
 const RESTART_DELAY_MS = 250;
 const MAX_NETWORK_RETRIES = 3;
 const FATAL_RECOGNITION_ERRORS = new Set([
@@ -70,6 +107,7 @@ export function useAnswerRecorder(
   const [liveFinal, setLiveFinal] = useState("");
   const [liveInterim, setLiveInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<MicErrorKind | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
@@ -171,6 +209,7 @@ export function useAnswerRecorder(
     setLiveFinal("");
     setLiveInterim("");
     setError(null);
+    setErrorKind(null);
     setNote(null);
     setAudioUrl(null);
     setAudioBlob(null);
@@ -245,9 +284,11 @@ export function useAnswerRecorder(
 
     if (!finalText) {
       setError(translate(lang, "mic.noWords"));
+      setErrorKind(null);
       setNote(null);
     } else {
       setError(null);
+      setErrorKind(null);
       setNote(
         translate(lang, serverText ? "mic.noteAi" : "mic.noteBrowser"),
       );
@@ -417,6 +458,7 @@ export function useAnswerRecorder(
     if (startingRef.current || mediaRecorderRef.current) return;
 
     setError(null);
+    setErrorKind(null);
     setNote(null);
     setTranscriptState("");
     setLiveFinal("");
@@ -436,6 +478,7 @@ export function useAnswerRecorder(
       typeof MediaRecorder === "undefined"
     ) {
       setError(translate(lang, "mic.unsupported"));
+      setErrorKind("unsupported");
       return;
     }
 
@@ -483,6 +526,7 @@ export function useAnswerRecorder(
         if (token !== tokenRef.current) return;
         cleanupResources(false);
         setError(translate(lang, "mic.stoppedUnexpected"));
+        setErrorKind("generic");
         setPhase("idle");
         setElapsed(0);
       };
@@ -501,9 +545,15 @@ export function useAnswerRecorder(
       recognitionWantedRef.current = true;
       startRecognitionSession();
     } catch (error) {
+      const kind = await micErrorKind(error);
       if (token === tokenRef.current) {
         cleanupResources(false);
-        setError(micErrorMessage(error, lang));
+        setError(
+          kind === "prompt"
+            ? translate(lang, "mic.promptAsked")
+            : micErrorMessage(error, lang),
+        );
+        setErrorKind(kind);
         setPhase("idle");
       }
     }
@@ -536,6 +586,7 @@ export function useAnswerRecorder(
       stoppingRef.current = false;
       setPhase("idle");
       setError(translate(lang, "mic.stopFailed"));
+      setErrorKind("generic");
     }
   }, [lang]);
 
@@ -607,9 +658,9 @@ export function useAnswerRecorder(
   }, [phase, finishRecording]);
 
   /** Asks for microphone permission early, so hands-free starts without a prompt. */
-  const warmUpMicrophone = useCallback(async () => {
+  const warmUpMicrophone = useCallback(async (): Promise<boolean> => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      return;
+      return false;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -620,8 +671,10 @@ export function useAnswerRecorder(
         },
       });
       stream.getTracks().forEach((track) => track.stop());
+      return true;
     } catch {
       // startRecording shows the real microphone error when it runs.
+      return false;
     }
   }, []);
 
@@ -632,6 +685,7 @@ export function useAnswerRecorder(
     setLiveFinal("");
     setLiveInterim("");
     setError(null);
+    setErrorKind(null);
     setNote(null);
     setAudioBlob(null);
   }, [cleanupResources]);
@@ -644,6 +698,7 @@ export function useAnswerRecorder(
     liveFinal,
     liveInterim,
     error,
+    errorKind,
     note,
     audioUrl,
     audioBlob,

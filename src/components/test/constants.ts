@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 /** Number of scoring steps shown while the test is being scored. */
-export const GRADING_STEP_COUNT = 5;
+export const GRADING_STEP_COUNT = 6;
 
 /** Static waveform heights used by the recording and transcribing panels. */
 export const RECORDING_BARS = [

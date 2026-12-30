@@ -103,8 +103,8 @@ describe("pending assessment", () => {
     ).toBeNull();
   });
 
-  test("the scoring wait limit is five minutes", () => {
-    expect(MAX_SCORING_WAIT_MS).toBe(5 * 60 * 1000);
+  test("the scoring wait limit is 60 seconds", () => {
+    expect(MAX_SCORING_WAIT_MS).toBe(60 * 1000);
     expect(MAX_SCORING_WAIT_MS).toBeLessThan(RESUMABLE_AGE_MS);
   });
 });

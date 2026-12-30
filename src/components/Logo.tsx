@@ -5,7 +5,13 @@ import { AudioLines } from "lucide-react";
 
 import { useI18n } from "@/lib/i18n/provider";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({
+  compact = false,
+  hideWordmarkOnMobile = false,
+}: {
+  compact?: boolean;
+  hideWordmarkOnMobile?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <Link
@@ -23,7 +29,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <span
         className={`font-display font-semibold leading-none tracking-[-0.025em] text-ink ${
           compact ? "text-[1.35rem]" : "text-[1.35rem] sm:text-[1.55rem]"
-        }`}
+        } ${hideWordmarkOnMobile ? "hidden sm:inline" : ""}`}
       >
         SayThi<span className="text-accent">.</span>
       </span>

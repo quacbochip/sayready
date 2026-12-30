@@ -9,6 +9,7 @@ import {
   roundHalf,
 } from "@/lib/report-utils";
 import { computeReportStats } from "@/lib/scoring";
+import { FILLER_WORDS, STOPWORDS } from "@/lib/scoring/constants";
 import type {
   AnswerFeedback,
   AnswerRecord,
@@ -41,6 +42,52 @@ function hasInflatedPraise(text: string, band: number | null): boolean {
   return HIGH_BAND_PRAISE_PATTERN.test(plain);
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** True when the text quotes or names a real word from the candidate. */
+function hasTranscriptEvidence(text: string, answers: AnswerRecord[]): boolean {
+  const transcripts = answers.map((answer) => answer.transcript).join(" ");
+  if (!transcripts.trim()) return true;
+  const lowerText = text.toLowerCase();
+  const lowerTranscripts = transcripts.toLowerCase();
+  for (const match of lowerText.matchAll(/["“]([^"”]{3,})["”]/g)) {
+    if (lowerTranscripts.includes(match[1].trim())) return true;
+  }
+  const tokens = transcripts.toLowerCase().match(/[a-z][a-z'-]{3,}/g) ?? [];
+  for (const token of new Set(tokens)) {
+    if (STOPWORDS.has(token) || FILLER_WORDS.has(token)) continue;
+    if (new RegExp(`\\b${escapeRegExp(token)}\\b`).test(lowerText)) return true;
+  }
+  return false;
+}
+
+/** True when a tip asks for something the candidate already did. */
+function contradictsTranscript(text: string, answers: AnswerRecord[]): boolean {
+  const transcript = answers
+    .map((answer) => answer.transcript)
+    .join(" ")
+    .toLowerCase();
+  if (
+    /\b(signpost|signposting|linking words?|linkers?|discourse markers?)\b/i.test(
+      text,
+    ) &&
+    /\b(for example|for instance|because|however|although|on the other hand|in addition|firstly|secondly|finally)\b/.test(
+      transcript,
+    )
+  ) {
+    return true;
+  }
+  if (
+    /\bexamples?\b/i.test(text) &&
+    /\b(for example|for instance|such as)\b/.test(transcript)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /** Reads a short AI text field and drops bare placeholder text such as "N/A". */
 function cleanText(value: unknown, max: number): string {
   const text = limitText(asString(value), max);
@@ -64,6 +111,7 @@ function normalizeCriteria(
   local: Report,
   hasSpoken: boolean,
   allTyped: boolean,
+  answers: AnswerRecord[],
 ): CriterionResult[] {
   const fallbackCriterion = localCriterion(local, "pronunciation");
 
@@ -91,19 +139,30 @@ function normalizeCriteria(
       }
       band = roundHalf(rawBand);
       // Typed answers show no spoken fluency. Keep the written score honest.
-      if (allTyped && criterion.key === "fluency" && band > 7) band = 7;
+      if (allTyped && criterion.key === "fluency" && band > 6.5) band = 6.5;
     }
     const aiSummary = cleanText(found.summary, 400);
     const aiTip = cleanText(found.tip, 400);
+    // Not-assessed pronunciation has no transcript word to quote.
+    const needsEvidence = !(
+      criterion.key === "pronunciation" && band === null
+    );
+    const summaryOk =
+      Boolean(aiSummary) &&
+      !hasInflatedPraise(aiSummary, band) &&
+      !contradictsTranscript(aiSummary, answers) &&
+      (!needsEvidence || hasTranscriptEvidence(aiSummary, answers));
+    const tipOk =
+      Boolean(aiTip) &&
+      !hasInflatedPraise(aiTip, band) &&
+      !contradictsTranscript(aiTip, answers) &&
+      (!needsEvidence || hasTranscriptEvidence(aiTip, answers));
     return {
       key: criterion.key,
       label: criterion.label,
       band,
-      summary:
-        aiSummary && !hasInflatedPraise(aiSummary, band)
-          ? aiSummary
-          : fallback.summary,
-      tip: aiTip && !hasInflatedPraise(aiTip, band) ? aiTip : fallback.tip,
+      summary: summaryOk ? aiSummary : fallback.summary,
+      tip: tipOk ? aiTip : fallback.tip,
     };
   });
 }
@@ -316,7 +375,13 @@ export function normalizeAiReport(
   );
   const allTyped =
     answers.length > 0 && answers.every((answer) => answer.source === "typed");
-  const criteria = normalizeCriteria(rawCriteria, local, hasSpoken, allTyped);
+  const criteria = normalizeCriteria(
+    rawCriteria,
+    local,
+    hasSpoken,
+    allTyped,
+    answers,
+  );
   const overall = averageBand(criteria.map((criterion) => criterion.band));
   const strengths = normalizeStrengths(
     Array.isArray(raw.strengths) ? raw.strengths : [],

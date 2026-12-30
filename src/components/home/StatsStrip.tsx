@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactElement } from "react";
 
+import { captureEvent } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/provider";
 import { recordSessionVisit } from "@/lib/stats-client";
 
@@ -26,6 +27,7 @@ export function StatsStrip(): ReactElement {
 
   useEffect(() => {
     let active = true;
+    captureEvent("landing_viewed", { page: "home" });
     (async () => {
       try {
         await recordSessionVisit();

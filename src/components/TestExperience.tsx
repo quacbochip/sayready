@@ -4,18 +4,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAnswerRecorder } from "@/hooks/useAnswerRecorder";
-import { newSubmissionId } from "@/lib/assessment/submission-id";
 import { notifyTimerEnd } from "@/lib/audio";
 import { clientIdHeaders } from "@/lib/client-id";
+import { logClientError, setErrorSessionId } from "@/lib/client-errors";
 import type { Lang } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import {
   clearPendingAssessment,
-  MAX_SCORING_WAIT_MS,
   readPendingAssessment,
   savePendingAssessment,
   type PendingAssessment,
 } from "@/lib/pending-assessment";
+import { createScoringGate, createTestSession } from "@/lib/test-session";
+import {
+  hardAnswerSeconds,
+  SCORING_TIMEOUT_MS,
+} from "@/lib/test-machine";
 import type { Question, TestMode } from "@/lib/questions";
 import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
@@ -116,6 +120,17 @@ export function TestExperience() {
     input: ScoringInput;
     pending: PendingAssessment;
   } | null>(null);
+  // Created on the client only (first interaction or effect), never during prerender.
+  const sessionRef = useRef<ReturnType<typeof createTestSession> | null>(null);
+  const scoringGateRef = useRef(createScoringGate());
+  const retakeRef = useRef(false);
+  const currentSession = () => {
+    if (!sessionRef.current) {
+      sessionRef.current = createTestSession();
+      setErrorSessionId(sessionRef.current.sessionId);
+    }
+    return sessionRef.current;
+  };
 
   const loadTests = async () => {
     try {
@@ -157,6 +172,7 @@ export function TestExperience() {
           const params = new URLSearchParams(window.location.search);
           if (params.get("mode") === "quick") resolvedMode = "quick";
           requestedTest = params.get("test") ?? "";
+          retakeRef.current = params.get("retake") === "1";
         } catch {
           // Ignore a missing location.
         }
@@ -186,9 +202,12 @@ export function TestExperience() {
   }, []);
 
   const question = activeQuestions[currentIndex] ?? activeQuestions[0];
-  const recorder = useAnswerRecorder(question?.answerSeconds ?? 30, lang, {
-    handsFree,
-  });
+  // Voice answers get the soft limit plus a 5-second grace. Part 2 keeps 2 min.
+  const recorder = useAnswerRecorder(
+    question ? hardAnswerSeconds(question.answerSeconds, question.part) : 30,
+    lang,
+    { handsFree },
+  );
   const isLastQuestion = currentIndex >= activeQuestions.length - 1;
   const answeredCount = answers.length;
 
@@ -331,7 +350,15 @@ export function TestExperience() {
     recorder.reset();
   };
 
-  const startTest = (selectedMode: TestMode) => {
+  const beginFreshSession = () => {
+    scoringGateRef.current.reset();
+    const session = createTestSession();
+    sessionRef.current = session;
+    setErrorSessionId(session.sessionId);
+    return session;
+  };
+
+  const startTest = (selectedMode: TestMode, forcedInputMode?: InputMode) => {
     const test =
       tests.find((item) => item.id === selectedTestId) ?? tests[0] ?? null;
     if (!test) return;
@@ -340,6 +367,10 @@ export function TestExperience() {
         ? quickQuestionsForTest(test.questions)
         : test.questions;
     if (questions.length === 0) return;
+    const nextInputMode = forcedInputMode ?? inputMode;
+    if (forcedInputMode) chooseInputMode(forcedInputMode);
+    // Every start or retake is a fresh session with its own submission id.
+    const session = beginFreshSession();
     setMode(selectedMode);
     setActiveTest({ id: test.id, title: test.title });
     setActiveQuestions(questions);
@@ -353,16 +384,24 @@ export function TestExperience() {
     setDraft(null);
     teacherUploadsRef.current = [];
     patchPreferences({ mode: selectedMode, testId: test.id });
-    if (inputMode === "voice" && handsFree) {
+    if (nextInputMode === "voice") {
       // Ask for microphone access on this tap, before the first question ends.
       void recorder.warmUpMicrophone();
     }
-    resetQuestionState(questions[0], inputMode);
+    resetQuestionState(questions[0], nextInputMode);
     setStage("running");
     captureEvent(
       selectedMode === "quick" ? "quick_started" : "mock_started",
-      { mode: selectedMode },
+      { mode: selectedMode, sessionId: session.sessionId },
     );
+    if (retakeRef.current) {
+      retakeRef.current = false;
+      captureEvent("retake_started", {
+        mode: selectedMode,
+        testId: test.id,
+        sessionId: session.sessionId,
+      });
+    }
     window.scrollTo(0, 0);
   };
 
@@ -425,6 +464,12 @@ export function TestExperience() {
 
   async function runAssessment(input: ScoringInput, resume?: PendingAssessment) {
     if (!input.testId) return;
+    const session = currentSession();
+    setErrorSessionId(session.sessionId);
+    // Idempotent per session: a double tap cannot send or score twice.
+    if (!scoringGateRef.current.tryStart(session.sessionId)) {
+      return;
+    }
     assessmentAbortRef.current?.abort();
     const controller = new AbortController();
     assessmentAbortRef.current = controller;
@@ -439,7 +484,7 @@ export function TestExperience() {
     window.scrollTo(0, 0);
 
     let pending: PendingAssessment = resume ?? {
-      submissionId: newSubmissionId(),
+      submissionId: session.submissionId,
       jobId: null,
       createdAt: Date.now(),
       mode: input.mode,
@@ -449,6 +494,7 @@ export function TestExperience() {
       answers: input.answers,
       lang: input.lang,
     };
+    setErrorSessionId(session.sessionId);
     const remember = (next: PendingAssessment) => {
       pending = next;
       scoringRef.current = { input, pending: next };
@@ -516,7 +562,7 @@ export function TestExperience() {
       let report: Report | null = null;
       let networkFailures = 0;
       let jobReplaced = false;
-      const deadline = Date.now() + MAX_SCORING_WAIT_MS;
+      const deadline = Date.now() + SCORING_TIMEOUT_MS;
 
       while (!stopped()) {
         if (!jobId) {
@@ -603,15 +649,20 @@ export function TestExperience() {
       clearPendingAssessment();
       clearTestDraft();
       scoringRef.current = null;
-      captureEvent("mock_completed", { mode: input.mode });
+      captureEvent("mock_completed", {
+        mode: input.mode,
+        sessionId: session.sessionId,
+      });
       router.push("/report");
     } catch (error) {
       if (stopped()) return;
+      logClientError(error, { area: "scoring" });
       // A reload after an error starts fresh; the retry button below still
       // uses this submission from memory.
       clearPendingAssessment();
       setGradingError(gradingErrorMessage(error, t));
     } finally {
+      scoringGateRef.current.finish(session.sessionId);
       if (assessmentAbortRef.current === controller) {
         assessmentAbortRef.current = null;
       }
@@ -622,6 +673,7 @@ export function TestExperience() {
   // submission up again instead of sending a new one.
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      currentSession();
       const prefs = readSetupPreferences();
       setHandsFree(prefs.handsFree);
       setTeacherReview(prefs.teacherReview);
@@ -735,6 +787,7 @@ export function TestExperience() {
   };
 
   const handleStartPrep = () => {
+    if (step === "prep") return;
     const seconds = question.prepSeconds || 60;
     prepEndsAtRef.current = Date.now() + seconds * 1000;
     setPrepRemaining(seconds);
@@ -834,9 +887,10 @@ export function TestExperience() {
   return (
     <TestRunning
       mode={mode}
-      untimed={inputMode === "typed"}
+      untimed={inputMode === "typed" && mode === "quick"}
       testTitle={activeTest?.title}
       questions={activeQuestions}
+      answers={answers}
       question={question}
       currentIndex={currentIndex}
       answeredCount={answeredCount}
@@ -852,6 +906,7 @@ export function TestExperience() {
       onQuit={handleQuit}
       onNotesChange={setNotes}
       onStartPrep={handleStartPrep}
+      onSkipPrep={handleBackToSpeaking}
       onBackToSpeaking={handleBackToSpeaking}
       onBeginTyped={beginTyped}
       onTypedTextChange={handleTypedTextChange}

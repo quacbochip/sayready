@@ -1,207 +1,250 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Clock, Square, Volume2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Clock, Eye, EyeOff, X } from "lucide-react";
 
-import { LanguageToggle } from "@/components/LanguageToggle";
-import { Logo } from "@/components/Logo";
 import { useExaminerVoice } from "@/hooks/useExaminerVoice";
+import { captureEvent } from "@/lib/analytics";
+import { notifyTurnStart, notifyWrapUp } from "@/lib/audio";
+import { examinerText } from "@/lib/examiner-text";
 import {
   ANSWER_START_DELAY_MS,
   PART2_PREP_LINE,
-  PART2_QUESTION_PAUSE_MS,
   PART2_SPEAK_LINE,
+  PART2_QUESTION_PAUSE_MS,
   RERECORD_START_DELAY_MS,
-  turnStateFor,
 } from "@/lib/hands-free";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Question, TestMode } from "@/lib/questions";
+import { countWords, formatTime } from "@/lib/report-utils";
+import type { AnswerRecord } from "@/lib/types";
+import {
+  GOT_IT_AUTO_ADVANCE_MS,
+  hardAnswerSeconds,
+  speechWatchdogMs,
+  withTimeout,
+  type TestPhase,
+} from "@/lib/test-machine";
 
-import { AnswerArea, type AnswerAreaProps } from "./AnswerArea";
-import { QuestionCard } from "./QuestionCard";
-import { TestProgress } from "./TestProgress";
-import { TurnBanner } from "./TurnBanner";
-import type { TestStep } from "./types";
+import { ControlBar } from "./ControlBar";
+import { ExaminerOrb, type OrbState, type OrbTimer } from "./ExaminerOrb";
+import { TranscriptPanel } from "./TranscriptPanel";
+import type { AnswerRecorderState, TestStep } from "./types";
+import { Logo } from "@/components/Logo";
 
-export interface TestRunningProps extends AnswerAreaProps {
+export interface TestRunningProps {
   mode: TestMode;
-  /** True when the candidate answers in typing mode, so timing labels say untimed. */
+  /** True only for typing in quick practice; the full mock keeps the timer. */
   untimed?: boolean;
   testTitle?: string;
   questions: Question[];
+  answers: AnswerRecord[];
+  question: Question;
   currentIndex: number;
   answeredCount: number;
+  step: TestStep;
+  recorder: AnswerRecorderState;
+  handsFree: boolean;
+  notes: string;
+  prepRemaining: number;
+  typedText: string;
+  typedError: string | null;
+  answerError: string | null;
+  isLastQuestion: boolean;
   onQuit: () => void;
+  onNotesChange: (value: string) => void;
+  onStartPrep: () => void;
+  onBackToSpeaking: () => void;
+  onBeginTyped: () => void;
+  onTypedTextChange: (value: string) => void;
+  onTranscriptChange: (value: string) => void;
+  onSaveTyped: () => void;
+  onSaveReview: () => void;
+  onRerecord: () => void;
+  onStartRecording: () => void;
+  onSkipPrep: () => void;
 }
 
 interface WakeLockLike {
   release: () => Promise<void>;
 }
 
-/** Active test screen with progress, turn banner, question card, and answer area. */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+/** One-screen natural conversation for the speaking test. */
 export function TestRunning({
   mode,
   untimed = false,
-  testTitle,
   questions,
+  answers,
   question,
   currentIndex,
-  answeredCount,
-  onQuit,
   step,
   recorder,
-  notes,
   handsFree,
+  notes,
+  prepRemaining,
+  typedText,
+  typedError,
+  answerError,
+  isLastQuestion,
+  onQuit,
+  onNotesChange,
   onStartPrep,
+  onBackToSpeaking,
+  onBeginTyped,
+  onTypedTextChange,
+  onTranscriptChange,
+  onSaveTyped,
+  onSaveReview,
+  onRerecord,
   onStartRecording,
-  ...answerAreaProps
+  onSkipPrep,
 }: TestRunningProps) {
   const { t } = useI18n();
-  const { supported, speaking, speak, say, stop, prefetch, prefetchText } =
+  const { supported, speaking, say, stop, prefetch, prefetchText } =
     useExaminerVoice();
-  const [questionVisible, setQuestionVisible] = useState(false);
-  // Typing mode has no voice to read the question, so each question starts
-  // visible there. This holds the one question index the reader hid.
-  const [hiddenTypedIndex, setHiddenTypedIndex] = useState<number | null>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const prevIndexRef = useRef(currentIndex);
-  const prevPanelRef = useRef(`${step}:${recorder.phase}`);
 
-  // Live values for the async hands-free flow.
+  const [hideQuestionText, setHideQuestionText] = useState(false);
+  const [totalElapsed, setTotalElapsed] = useState(0);
+  // Keyed UI flags: a new question resets them without extra effects.
+  const [waitingKey, setWaitingKey] = useState<string | null>(null);
+  const [stalledKey, setStalledKey] = useState<string | null>(null);
+  const [slowKey, setSlowKey] = useState<string | null>(null);
+  const [advanceKey, setAdvanceKey] = useState<string | null>(null);
+  const [pausedKey, setPausedKey] = useState<string | null>(null);
+  const [autoLeft, setAutoLeft] = useState<{ key: string; seconds: number } | null>(null);
+  const [typedTimer, setTypedTimer] = useState<{
+    key: string;
+    elapsed: number;
+    stopped: boolean;
+  } | null>(null);
+
+  const questionKey = `${currentIndex}:${question.id}`;
+  const waitingToRecord =
+    waitingKey === questionKey &&
+    recorder.phase === "idle" &&
+    !recorder.errorKind;
+  const micStalled =
+    stalledKey === questionKey &&
+    recorder.phase === "idle" &&
+    !recorder.errorKind;
+  const transcribeSlow =
+    slowKey === questionKey && recorder.phase === "transcribing";
+  const advancing =
+    advanceKey === questionKey && !answerError && !typedError;
+  const autoPaused = pausedKey === questionKey;
+  const typedElapsed =
+    !untimed && typedTimer?.key === questionKey ? typedTimer.elapsed : 0;
+  const typedStopped =
+    !untimed && typedTimer?.key === questionKey ? typedTimer.stopped : false;
+  const autoActive =
+    recorder.phase === "review" &&
+    step !== "typed" &&
+    handsFree &&
+    !autoPaused &&
+    countWords(recorder.transcript) >= 5;
+  const autoNextSeconds = autoActive
+    ? autoLeft?.key === questionKey
+      ? autoLeft.seconds
+      : Math.ceil(GOT_IT_AUTO_ADVANCE_MS / 1000)
+    : null;
+
+  // Latest values for async flows and timers.
+  const questionKeyRef = useRef(questionKey);
   const stepRef = useRef(step);
   const phaseRef = useRef(recorder.phase);
-  const speakingRef = useRef(speaking);
-  const flowDoneRef = useRef(false);
+  const errorKindRef = useRef(recorder.errorKind);
+  const transcriptRef = useRef(recorder.transcript);
+  const typedTextRef = useRef(typedText);
+  const handsFreeRef = useRef(handsFree);
+  const untimedRef = useRef(untimed);
+  const voiceSupportedRef = useRef(supported);
+  const voiceSayRef = useRef(say);
+  const voiceStopRef = useRef(stop);
+  const stopRecordingRef = useRef(recorder.stopRecording);
   const onStartPrepRef = useRef(onStartPrep);
+  const onSkipPrepRef = useRef(onSkipPrep);
   const onStartRecordingRef = useRef(onStartRecording);
-  const speakRef = useRef(speak);
-  const sayRef = useRef(say);
+  const onSaveReviewRef = useRef(onSaveReview);
+  const onSaveTypedRef = useRef(onSaveTyped);
+  const onRerecordRef = useRef(onRerecord);
 
-  // Keep the live values in step with each render for the async flow below.
   useEffect(() => {
+    questionKeyRef.current = questionKey;
     stepRef.current = step;
     phaseRef.current = recorder.phase;
-    speakingRef.current = speaking;
+    errorKindRef.current = recorder.errorKind;
+    transcriptRef.current = recorder.transcript;
+    typedTextRef.current = typedText;
+    handsFreeRef.current = handsFree;
+    untimedRef.current = untimed;
+    voiceSupportedRef.current = supported;
+    voiceSayRef.current = say;
+    voiceStopRef.current = stop;
+    stopRecordingRef.current = recorder.stopRecording;
     onStartPrepRef.current = onStartPrep;
+    onSkipPrepRef.current = onSkipPrep;
     onStartRecordingRef.current = onStartRecording;
-    speakRef.current = speak;
-    sayRef.current = say;
+    onSaveReviewRef.current = onSaveReview;
+    onSaveTypedRef.current = onSaveTyped;
+    onRerecordRef.current = onRerecord;
   });
 
-  // On phones, scroll the answer panel into view when its state changes, so
-  // the stop button or the transcript is not left below the screen.
-  useEffect(() => {
-    const panel = `${step}:${recorder.phase}`;
-    const questionChanged = prevIndexRef.current !== currentIndex;
-    prevIndexRef.current = currentIndex;
-    const panelChanged = prevPanelRef.current !== panel;
-    prevPanelRef.current = panel;
-    if (questionChanged || !panelChanged) return;
-    if (!window.matchMedia("(max-width: 1023px)").matches) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    answerRef.current?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  }, [currentIndex, step, recorder.phase]);
+  const genRef = useRef(0);
+  const lastFlowKeyRef = useRef("");
+  const stallTimerRef = useRef<number | null>(null);
+  const wrapNotifiedRef = useRef(false);
+  const typedWrapRef = useRef(false);
+  const typedAutoSavedRef = useRef(false);
+  const advancingRef = useRef(false);
+  const micEventRef = useRef("");
+  const mountedRef = useRef(true);
 
-  // The examiner reads each new question aloud in tap mode. In hands-free
-  // mode, the turn flow below reads it and starts the recording at the right
-  // moment. The next question gets its signed audio link early either way.
   useEffect(() => {
-    if (!supported) return;
-    const next = questions[currentIndex + 1];
-    if (next) prefetch(next);
-    if (handsFree || untimed) return;
-    void speakRef.current(question);
-  }, [question, questions, currentIndex, supported, prefetch, handsFree, untimed]);
-
-  // Warm the signed links for the fixed Part 2 examiner lines.
-  useEffect(() => {
-    if (!handsFree) return;
-    prefetchText(PART2_PREP_LINE);
-    prefetchText(PART2_SPEAK_LINE);
-  }, [handsFree, prefetchText]);
-
-  // Hands-free flow: listen to the question, run the Part 2 cue minute with
-  // the examiner's lines, then start recording without a tap. Typing mode
-  // never reads the question on its own: the reader taps Play when they want.
-  useEffect(() => {
-    if (!handsFree || untimed) return;
-    let cancelled = false;
-    flowDoneRef.current = false;
-    const sleep = (ms: number) =>
-      new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-    // Read the step again after each wait: TypeScript keeps old narrowing on
-    // the ref itself, but the step can change while this flow is waiting.
-    const currentStep = (): TestStep => stepRef.current;
-    const run = async () => {
-      try {
-        await speakRef.current(question);
-        if (cancelled || currentStep() === "typed") return;
-        if (question.part === 2 && currentStep() === "cue") {
-          await sleep(PART2_QUESTION_PAUSE_MS);
-          if (cancelled || currentStep() !== "cue") return;
-          await sayRef.current(PART2_PREP_LINE);
-          if (cancelled || currentStep() !== "cue") return;
-          onStartPrepRef.current();
-          while (!cancelled && currentStep() === "prep") {
-            await sleep(150);
-          }
-          if (cancelled || currentStep() !== "ready") return;
-          await sayRef.current(PART2_SPEAK_LINE);
-          if (cancelled) return;
-        } else {
-          await sleep(ANSWER_START_DELAY_MS);
-          if (cancelled) return;
-        }
-        if (
-          currentStep() === "ready" &&
-          phaseRef.current === "idle" &&
-          !speakingRef.current
-        ) {
-          onStartRecordingRef.current();
-        }
-      } finally {
-        if (!cancelled) flowDoneRef.current = true;
-      }
-    };
-    void run();
+    mountedRef.current = true;
     return () => {
-      cancelled = true;
-    };
-  }, [handsFree, untimed, question, currentIndex]);
-
-  // Hands-free: after a re-record, or after switching back from typing, start
-  // the microphone again without a tap.
-  useEffect(() => {
-    if (!handsFree || untimed) return;
-    if (step !== "ready" || recorder.phase !== "idle" || speaking) return;
-    if (!flowDoneRef.current) return;
-    const timer = window.setTimeout(() => {
-      if (
-        stepRef.current === "ready" &&
-        phaseRef.current === "idle" &&
-        !speakingRef.current
-      ) {
-        onStartRecordingRef.current();
+      mountedRef.current = false;
+      genRef.current += 1;
+      // Let the remounted flow (React Strict Mode) start the question again.
+      lastFlowKeyRef.current = "";
+      voiceStopRef.current?.();
+      if (stallTimerRef.current !== null) {
+        window.clearTimeout(stallTimerRef.current);
+        stallTimerRef.current = null;
       }
-    }, RERECORD_START_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [handsFree, untimed, step, recorder.phase, speaking, currentIndex, question.id]);
+    };
+  }, []);
 
-  // Stop the examiner voice before the microphone records or typing starts.
+  // Lock page scroll: only the transcript box scrolls during the test.
   useEffect(() => {
-    if (
-      recorder.phase === "recording" ||
-      recorder.phase === "transcribing" ||
-      untimed
-    ) {
-      stop();
-    }
-  }, [recorder.phase, untimed, stop]);
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    const prevOverscroll = body.style.overscrollBehavior;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, []);
 
-  // Keep the screen awake while the test is running.
+  // Header elapsed time.
+  useEffect(() => {
+    const startedAt = Date.now();
+    const interval = window.setInterval(() => {
+      setTotalElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Keep the screen awake while the test runs.
   useEffect(() => {
     const wakeLock = (
       navigator as unknown as {
@@ -235,117 +278,638 @@ export function TestRunning({
     };
   }, []);
 
-  // Part 2 notes stay faintly visible as a reference after the cue panel.
-  const showNotes = question.part === 2 && notes.trim() !== "" && step !== "cue";
-  const showQuestion = untimed
-    ? hiddenTypedIndex !== currentIndex
-    : questionVisible;
-  const toggleQuestion = () => {
-    if (untimed) {
-      setHiddenTypedIndex((current) =>
-        current === currentIndex ? null : currentIndex,
-      );
-    } else {
-      setQuestionVisible((current) => !current);
+  // Prefetch the next question and the fixed Part 2 examiner lines.
+  useEffect(() => {
+    if (!supported) return;
+    const next = questions[currentIndex + 1];
+    if (next) prefetch(next);
+  }, [question, questions, currentIndex, supported, prefetch]);
+
+  useEffect(() => {
+    if (!handsFree || untimed) return;
+    prefetchText(PART2_PREP_LINE);
+    prefetchText(PART2_SPEAK_LINE);
+  }, [handsFree, untimed, prefetchText]);
+
+  // Stop the examiner voice before recording, transcribing or typing.
+  useEffect(() => {
+    if (
+      recorder.phase === "recording" ||
+      recorder.phase === "transcribing" ||
+      step === "typed"
+    ) {
+      stop();
+    }
+  }, [recorder.phase, step, stop]);
+
+  // Auto-record: wait a short gap, then start the mic without a tap.
+  const autoRecord = useCallback(async (gen: number, delayMs: number) => {
+    if (gen !== genRef.current) return;
+    if (!handsFreeRef.current || untimedRef.current) return;
+    if (stepRef.current !== "ready" || phaseRef.current !== "idle") return;
+    const key = questionKeyRef.current;
+    setWaitingKey(key);
+    notifyTurnStart();
+    await sleep(delayMs);
+    if (!mountedRef.current || gen !== genRef.current) {
+      setWaitingKey(null);
+      return;
+    }
+    if (!handsFreeRef.current || untimedRef.current) {
+      setWaitingKey(null);
+      return;
+    }
+    if (stepRef.current !== "ready" || phaseRef.current !== "idle") {
+      setWaitingKey(null);
+      return;
+    }
+    onStartRecordingRef.current();
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current);
+    }
+    // If permission hangs or the mic never opens, show a recovery action.
+    stallTimerRef.current = window.setTimeout(() => {
+      stallTimerRef.current = null;
+      if (
+        mountedRef.current &&
+        gen === genRef.current &&
+        phaseRef.current === "idle" &&
+        !errorKindRef.current
+      ) {
+        setWaitingKey(null);
+        setStalledKey(key);
+      }
+    }, 12_000);
+  }, []);
+
+  // Voice flow for one question: read the question, handle Part 2, then
+  // auto-start recording in hands-free mode. Every wait is generation-guarded.
+  const runVoiceFlow = useCallback(
+    async (gen: number, speakQuestion: boolean) => {
+      const currentStep = (): TestStep => stepRef.current;
+      if (currentStep() === "typed") return;
+      const sayGuarded = async (text: string) => {
+        if (!voiceSupportedRef.current) return;
+        const result = await withTimeout(
+          voiceSayRef.current(text),
+          speechWatchdogMs(text) + 500,
+        );
+        if (!result.ok) voiceStopRef.current();
+      };
+
+      if (speakQuestion) {
+        await sayGuarded(examinerText(question));
+        if (gen !== genRef.current) return;
+        if (currentStep() === "typed") return;
+      }
+
+      if (question.part === 2) {
+        if (currentStep() === "cue" || currentStep() === "prep") {
+          if (currentStep() === "cue") {
+            await sleep(PART2_QUESTION_PAUSE_MS);
+            if (gen !== genRef.current || currentStep() === "typed") return;
+            if (currentStep() === "cue") {
+              await sayGuarded(PART2_PREP_LINE);
+              if (gen !== genRef.current || currentStep() === "typed") return;
+              if (currentStep() === "cue") onStartPrepRef.current();
+            }
+          }
+          // stepRef updates after the render that starts prep, so keep waiting
+          // while the step is still cue or prep. The flow must not exit here:
+          // it says the Part 2 line and starts auto-record once prep ends.
+          while (
+            gen === genRef.current &&
+            (currentStep() === "cue" || currentStep() === "prep")
+          ) {
+            await sleep(150);
+          }
+          if (gen !== genRef.current || currentStep() !== "ready") return;
+          await sayGuarded(PART2_SPEAK_LINE);
+          if (gen !== genRef.current || currentStep() !== "ready") return;
+        }
+      }
+
+      if (gen !== genRef.current) return;
+      if (currentStep() !== "ready") return;
+      if (!handsFreeRef.current || untimedRef.current) return;
+      await autoRecord(gen, ANSWER_START_DELAY_MS);
+    },
+    [question, autoRecord],
+  );
+
+  // Start a new question (or switch back from typing to speaking).
+  const flowKey = `${currentIndex}:${question.id}:${step === "typed" ? "typed" : "voice"}`;
+  useEffect(() => {
+    if (step === "typed") {
+      lastFlowKeyRef.current = flowKey;
+      genRef.current += 1;
+      voiceStopRef.current?.();
+      advancingRef.current = false;
+      return;
+    }
+    if (lastFlowKeyRef.current === flowKey) return;
+    lastFlowKeyRef.current = flowKey;
+    genRef.current += 1;
+    const gen = genRef.current;
+    advancingRef.current = false;
+    wrapNotifiedRef.current = false;
+    void runVoiceFlow(gen, true);
+  }, [flowKey, step, runVoiceFlow]);
+
+  // Stop the stall timer once recording starts or an error appears.
+  useEffect(() => {
+    if (recorder.phase === "recording" || recorder.errorKind) {
+      if (stallTimerRef.current !== null) {
+        window.clearTimeout(stallTimerRef.current);
+        stallTimerRef.current = null;
+      }
+    }
+  }, [recorder.phase, recorder.errorKind]);
+
+  // After a save error, let the user fix the answer again.
+  useEffect(() => {
+    if (advancing && (answerError || typedError)) {
+      advancingRef.current = false;
+    }
+  }, [advancing, answerError, typedError]);
+
+  // Show a recovery hint if transcription takes too long.
+  useEffect(() => {
+    if (recorder.phase !== "transcribing") return;
+    const key = questionKeyRef.current;
+    const timer = window.setTimeout(() => setSlowKey(key), 15_000);
+    return () => window.clearTimeout(timer);
+  }, [recorder.phase, currentIndex]);
+
+  // Microphone funnel events (no content).
+  useEffect(() => {
+    const key = `${currentIndex}:${question.id}`;
+    if (
+      recorder.phase === "recording" &&
+      micEventRef.current !== `ok:${key}`
+    ) {
+      micEventRef.current = `ok:${key}`;
+      captureEvent("mic_granted", { question: currentIndex + 1 });
+    }
+    if (
+      recorder.errorKind &&
+      recorder.errorKind !== "prompt" &&
+      micEventRef.current !== `blocked:${key}`
+    ) {
+      micEventRef.current = `blocked:${key}`;
+      captureEvent("mic_blocked", {
+        question: currentIndex + 1,
+        reason: recorder.errorKind,
+      });
+    }
+  }, [recorder.phase, recorder.errorKind, currentIndex, question.id]);
+
+  // Gentle wrap-up cue for spoken answers at the soft limit.
+  useEffect(() => {
+    if (question.part === 2) return;
+    if (recorder.phase !== "recording") return;
+    if (recorder.elapsed < question.answerSeconds) return;
+    if (wrapNotifiedRef.current) return;
+    wrapNotifiedRef.current = true;
+    notifyWrapUp();
+  }, [recorder.phase, recorder.elapsed, question.answerSeconds, question.part]);
+
+  // Typed answers use the real test timer in the full mock. Quick typing is
+  // the only untimed practice mode.
+  useEffect(() => {
+    typedWrapRef.current = false;
+    typedAutoSavedRef.current = false;
+    if (step !== "typed" || untimed) return;
+    const key = questionKeyRef.current;
+    const startedAt = Date.now();
+    const soft = question.answerSeconds;
+    const hard = hardAnswerSeconds(question.answerSeconds, question.part);
+    const interval = window.setInterval(() => {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      const capped = Math.min(elapsed, hard);
+      if (elapsed >= soft && !typedWrapRef.current) {
+        typedWrapRef.current = true;
+        notifyWrapUp();
+      }
+      const hitHard = elapsed >= hard;
+      if (hitHard && !typedAutoSavedRef.current) {
+        typedAutoSavedRef.current = true;
+        if (countWords(typedTextRef.current) >= 5 && !advancingRef.current) {
+          advancingRef.current = true;
+          setAdvanceKey(key);
+          onSaveTypedRef.current();
+        }
+      }
+      setTypedTimer({ key, elapsed: capped, stopped: hitHard });
+    }, 200);
+    return () => window.clearInterval(interval);
+  }, [
+    step,
+    untimed,
+    currentIndex,
+    question.id,
+    question.answerSeconds,
+    question.part,
+  ]);
+
+  // Hands-free: after "Got it", auto-advance after a short pause.
+  useEffect(() => {
+    if (recorder.phase !== "review" || step === "typed" || !handsFree) return;
+    if (autoPaused || countWords(recorder.transcript) < 5) return;
+    const key = questionKeyRef.current;
+    const end = Date.now() + GOT_IT_AUTO_ADVANCE_MS;
+    const interval = window.setInterval(() => {
+      const left = end - Date.now();
+      if (left <= 0) {
+        window.clearInterval(interval);
+        setAutoLeft({ key, seconds: 0 });
+        if (advancingRef.current) return;
+        advancingRef.current = true;
+        setAdvanceKey(key);
+        onSaveReviewRef.current();
+      } else {
+        setAutoLeft({ key, seconds: Math.ceil(left / 1000) });
+      }
+    }, 100);
+    return () => window.clearInterval(interval);
+  }, [
+    recorder.phase,
+    recorder.transcript,
+    handsFree,
+    step,
+    autoPaused,
+    currentIndex,
+  ]);
+
+  const cancelFlow = () => {
+    genRef.current += 1;
+    setWaitingKey(null);
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current);
+      stallTimerRef.current = null;
     }
   };
-  const turn = turnStateFor({ step, phase: recorder.phase, speaking });
+
+  const handleMicPress = () => {
+    const currentStep = (): TestStep => stepRef.current;
+    if (currentStep() === "typed" || phaseRef.current === "transcribing") {
+      return;
+    }
+    if (phaseRef.current === "recording") {
+      stopRecordingRef.current();
+      return;
+    }
+    if (currentStep() === "cue") {
+      onStartPrepRef.current();
+      return;
+    }
+    if (currentStep() === "prep") {
+      onSkipPrepRef.current();
+      return;
+    }
+    if (phaseRef.current === "review") return;
+    cancelFlow();
+    const gen = genRef.current;
+    const key = questionKeyRef.current;
+    setStalledKey(null);
+    voiceStopRef.current?.();
+    onStartRecordingRef.current();
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current);
+    }
+    stallTimerRef.current = window.setTimeout(() => {
+      stallTimerRef.current = null;
+      if (
+        mountedRef.current &&
+        gen === genRef.current &&
+        phaseRef.current === "idle" &&
+        !errorKindRef.current
+      ) {
+        setWaitingKey(null);
+        setStalledKey(key);
+      }
+    }, 12_000);
+  };
+
+  const handleRepeat = () => {
+    const currentStep = (): TestStep => stepRef.current;
+    if (currentStep() === "typed" || phaseRef.current !== "idle") return;
+    if (currentStep() === "prep") return;
+    cancelFlow();
+    const gen = genRef.current;
+    voiceStopRef.current?.();
+    setStalledKey(null);
+    setPausedKey(null);
+    void runVoiceFlow(gen, true);
+  };
+
+  const handleTypeInstead = () => {
+    cancelFlow();
+    setPausedKey(questionKey);
+    advancingRef.current = false;
+    setAdvanceKey(null);
+    setStalledKey(null);
+    voiceStopRef.current?.();
+    onBeginTyped();
+  };
+
+  const handleRerecord = () => {
+    cancelFlow();
+    setPausedKey(questionKey);
+    advancingRef.current = false;
+    setAdvanceKey(null);
+    onRerecord();
+    if (handsFreeRef.current && !untimedRef.current) {
+      const gen = genRef.current;
+      void (async () => {
+        await sleep(RERECORD_START_DELAY_MS);
+        if (gen !== genRef.current) return;
+        await autoRecord(gen, 0);
+      })();
+    }
+  };
+
+  const handleTranscriptChange = (value: string) => {
+    setPausedKey(questionKey);
+    advancingRef.current = false;
+    setAdvanceKey(null);
+    onTranscriptChange(value);
+  };
+
+  const handleTypedTextChange = (value: string) => {
+    setAdvanceKey(null);
+    onTypedTextChange(value);
+  };
+
+  const typedWords = countWords(typedText);
+  const canNext =
+    step === "typed"
+      ? typedWords >= 5
+      : recorder.phase === "review" && countWords(recorder.transcript) >= 5;
+
+  const handleNext = () => {
+    if (advancingRef.current) return;
+    if (stepRef.current === "typed") {
+      if (countWords(typedTextRef.current) < 5) return;
+      advancingRef.current = true;
+      setAdvanceKey(questionKey);
+      onSaveTypedRef.current();
+      return;
+    }
+    if (countWords(transcriptRef.current) < 5) return;
+    setPausedKey(questionKey);
+    advancingRef.current = true;
+    setAdvanceKey(questionKey);
+    onSaveReviewRef.current();
+  };
+
+  // Permission prompt is open or was closed without an answer: ask to allow.
+  const micPrompt =
+    step !== "typed" &&
+    recorder.phase === "idle" &&
+    (micStalled || recorder.errorKind === "prompt");
+  // Only a real denial or another microphone error counts as blocked.
+  const micBlocked =
+    step !== "typed" &&
+    recorder.phase === "idle" &&
+    recorder.errorKind !== null &&
+    recorder.errorKind !== "prompt";
+
+  // One explicit phase for the whole screen.
+  let stage: TestPhase = "idle";
+  if (advancing) {
+    stage = "next_question";
+  } else if (step === "typed") {
+    stage = recorder.phase === "transcribing" ? "transcribing" : "idle";
+  } else if (recorder.phase === "recording") {
+    stage = "recording";
+  } else if (recorder.phase === "transcribing") {
+    stage = "transcribing";
+  } else if (recorder.phase === "review") {
+    stage = "got_it";
+  } else if (step === "prep") {
+    stage = "prep";
+  } else if (micPrompt) {
+    stage = "mic_prompt";
+  } else if (micBlocked) {
+    stage = "mic_blocked";
+  } else if (recorder.error) {
+    stage = "error";
+  } else if (waitingToRecord) {
+    stage = "waiting_to_record";
+  } else if (speaking || step === "cue") {
+    // Keep the examiner status during short pauses between examiner lines.
+    stage = "examiner_speaking";
+  }
+
+  const orbState: OrbState =
+    stage === "recording"
+      ? "listening"
+      : stage === "transcribing" || stage === "next_question"
+        ? "thinking"
+        : stage === "examiner_speaking" || stage === "waiting_to_record"
+          ? "speaking"
+          : stage === "prep"
+            ? "prep"
+            : stage === "mic_prompt"
+              ? "prompt"
+              : stage === "mic_blocked" || stage === "error"
+                ? "blocked"
+                : "idle";
+
+  const statusByStage: Partial<Record<TestPhase, string>> = {
+    idle: t("run.statusIdle"),
+    examiner_speaking: t("run.statusExaminer"),
+    waiting_to_record: t("run.statusWaiting"),
+    recording: t("run.statusListening"),
+    transcribing: t("run.statusProcessing"),
+    got_it: t("run.statusGotIt"),
+    next_question: t("run.statusNext"),
+    prep: t("run.statusPrep"),
+    mic_blocked: t("run.statusBlocked"),
+    mic_prompt: t("run.statusPrompt"),
+    error: t("run.statusError"),
+  };
+  const statusText = statusByStage[stage] ?? t("run.statusIdle");
+
+  // Timer ring for the answer (voice or typed).
+  let timer: OrbTimer | null = null;
+  if (step !== "typed" && recorder.phase === "recording") {
+    const elapsed = recorder.elapsed;
+    const soft = question.answerSeconds;
+    const hard = hardAnswerSeconds(soft, question.part);
+    const wrap = question.part !== 2 && elapsed >= soft;
+    const remaining = Math.max(0, Math.ceil((wrap ? hard : soft) - elapsed));
+    timer = {
+      remaining,
+      total: soft,
+      wrap,
+      timeUp: elapsed >= hard,
+    };
+  } else if (step === "typed" && !untimed) {
+    const soft = question.answerSeconds;
+    const hard = hardAnswerSeconds(soft, question.part);
+    const wrap = typedElapsed >= soft;
+    const remaining = Math.max(0, Math.ceil((wrap ? hard : soft) - typedElapsed));
+    timer = {
+      remaining: typedStopped ? 0 : remaining,
+      total: soft,
+      wrap,
+      timeUp: typedStopped,
+    };
+  }
+
+  const progressIndex = Math.min(currentIndex, questions.length - 1);
 
   return (
-    <div className="min-h-screen bg-paper">
-      <header className="no-print sticky top-0 z-30 border-b border-line/70 bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[64px] max-w-6xl items-center justify-between gap-3 px-5 sm:h-[68px] sm:px-8">
-          <Logo compact />
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageToggle />
-            <span className="hidden max-w-[260px] items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-xs font-medium text-muted ring-1 ring-line sm:inline-flex">
-              <Clock size={13} aria-hidden />
-              <span className="truncate">
-                {testTitle ? `${testTitle} · ` : ""}
-                {mode === "full"
-                  ? t("setup.modeFullShort")
-                  : t("setup.modeQuickShort")}
-              </span>
+    <div className="fixed inset-x-0 top-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-paper text-ink">
+      <header className="shrink-0 border-b border-line/70 bg-paper/95 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-2 px-3 sm:h-14 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Logo compact hideWordmarkOnMobile />
+            <span className="shrink-0 rounded-full bg-sage px-2.5 py-1 text-[11px] font-bold text-ink/80">
+              {t(`run.part${question.part}`)}
+            </span>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t("run.progressDots")}
+            className="flex items-center gap-1.5"
+          >
+            {questions.map((item, index) => {
+              const done = index < progressIndex;
+              const active = index === progressIndex;
+              return (
+                <span
+                  key={item.id}
+                  role="img"
+                  aria-label={t("run.progressDotAria", {
+                    index: index + 1,
+                    total: questions.length,
+                  })}
+                  aria-current={active ? "step" : undefined}
+                  className={`h-2 rounded-full transition-all ${
+                    done
+                      ? "w-4 bg-ink/70"
+                      : active
+                        ? "w-6 bg-accent"
+                        : "w-2 bg-line"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <span
+              aria-label={t("run.elapsedAria", {
+                time: formatTime(totalElapsed),
+              })}
+              className="inline-flex items-center gap-1 rounded-full bg-cream px-2 py-1 text-[11px] font-semibold tabular-nums text-ink/70 sm:text-xs"
+            >
+              <Clock size={12} aria-hidden />
+              {formatTime(totalElapsed)}
             </span>
             <button
               type="button"
-              onClick={onQuit}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
+              onClick={() => setHideQuestionText((value) => !value)}
+              aria-pressed={hideQuestionText}
+              aria-label={
+                hideQuestionText
+                  ? t("run.showQuestionText")
+                  : t("run.hideQuestionText")
+              }
+              title={
+                hideQuestionText
+                  ? t("run.showQuestionText")
+                  : t("run.hideQuestionText")
+              }
+              className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold text-ink/70 ring-1 ring-line transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
-              <X size={14} aria-hidden />
-              {t("run.quit")}
+              {hideQuestionText ? (
+                <Eye size={15} aria-hidden />
+              ) : (
+                <EyeOff size={15} aria-hidden />
+              )}
+              <span className="hidden lg:inline">
+                {hideQuestionText
+                  ? t("run.showQuestionText")
+                  : t("run.hideQuestionText")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onQuit}
+              aria-label={t("run.quit")}
+              className="inline-flex h-10 items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold text-ink/70 ring-1 ring-line transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              <X size={15} aria-hidden />
+              <span className="hidden sm:inline">{t("run.quit")}</span>
             </button>
           </div>
         </div>
-        {supported && speaking ? (
-          <div className="border-t border-line/70 bg-ink text-paper">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-5 py-1.5 sm:px-8">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-paper/85">
-                <Volume2 size={13} aria-hidden />
-                {t("run.examinerSpeaking")}
-              </span>
-              <button
-                type="button"
-                onClick={stop}
-                className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink transition-colors hover:bg-cream"
-              >
-                <Square size={10} fill="currentColor" aria-hidden />
-                {t("run.stopVoice")}
-              </button>
-            </div>
-          </div>
-        ) : null}
       </header>
 
-      <main id="main-content" className="mx-auto max-w-6xl px-5 pb-20 pt-6 sm:px-8 sm:pt-8">
-        <TestProgress
-          questions={questions}
-          currentQuestion={question}
-          currentIndex={currentIndex}
-          answeredCount={answeredCount}
-        />
+      <ExaminerOrb state={orbState} statusText={statusText} timer={timer} />
 
-        <TurnBanner turn={turn} handsFree={handsFree} />
+      <TranscriptPanel
+        questions={questions}
+        answers={answers}
+        currentIndex={currentIndex}
+        question={question}
+        step={step}
+        recorder={recorder}
+        notes={notes}
+        prepRemaining={prepRemaining}
+        typedText={typedText}
+        typedError={typedError}
+        answerError={answerError}
+        handsFree={handsFree}
+        untimed={untimed}
+        hideQuestionText={hideQuestionText}
+        transcribeSlow={transcribeSlow}
+        micStalled={micStalled}
+        typedStopped={typedStopped}
+        onToggleQuestionText={() => setHideQuestionText((value) => !value)}
+        onNotesChange={onNotesChange}
+        onStartPrep={onStartPrep}
+        onSkipPrep={onSkipPrep}
+        onBeginTyped={handleTypeInstead}
+        onTypedTextChange={handleTypedTextChange}
+        onTranscriptChange={handleTranscriptChange}
+        onStartRecording={handleMicPress}
+      />
 
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
-          <div>
-            <QuestionCard
-              question={question}
-              untimed={untimed}
-              notes={notes}
-              showNotes={showNotes}
-              questionVisible={showQuestion}
-              speechSupported={supported}
-              examinerSpeaking={speaking}
-              onToggleQuestion={toggleQuestion}
-              onSpeak={() => {
-                if (speaking) {
-                  stop();
-                } else {
-                  void speak(question);
-                }
-              }}
-            />
-          </div>
-
-          <div ref={answerRef} className="scroll-mt-20">
-            <AnswerArea
-              question={question}
-              step={step}
-              recorder={recorder}
-              handsFree={handsFree}
-              notes={notes}
-              onStartPrep={onStartPrep}
-              onStartRecording={onStartRecording}
-              {...answerAreaProps}
-            />
-          </div>
-        </div>
-
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted">
-          {t("run.breath")}
-        </p>
-      </main>
+      <ControlBar
+        orbState={orbState}
+        step={step}
+        recorderPhase={recorder.phase}
+        errorKind={recorder.errorKind}
+        handsFree={handsFree}
+        untimed={untimed}
+        isLastQuestion={isLastQuestion}
+        canNext={canNext}
+        autoNextSeconds={autoNextSeconds}
+        micBlocked={micBlocked}
+        micPrompt={micPrompt}
+        waitingToRecord={waitingToRecord}
+        onMicPress={handleMicPress}
+        onTypeInstead={handleTypeInstead}
+        onBackToSpeaking={onBackToSpeaking}
+        onRepeat={handleRepeat}
+        onNext={handleNext}
+        onRerecord={handleRerecord}
+        onStartPrep={onStartPrep}
+        onSkipPrep={onSkipPrep}
+      />
+      <span className="sr-only" aria-live="polite">
+        {mode === "quick" ? "quick practice" : "full mock"} ·{" "}
+        {t("run.progressDotAria", {
+          index: currentIndex + 1,
+          total: questions.length,
+        })}
+      </span>
     </div>
   );
 }

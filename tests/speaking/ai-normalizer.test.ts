@@ -445,7 +445,7 @@ describe("AI report normalizer", () => {
       ],
     });
     const result = normalizeAiReport(raw, "quick", TYPED_ANSWERS, local);
-    expect(bandOf(result, "fluency")).toBe(7);
+    expect(bandOf(result, "fluency")).toBe(6.5);
     expect(bandOf(result, "pronunciation")).toBeNull();
   });
 });

@@ -142,7 +142,7 @@ export const CORE_MESSAGES: [string, string, string][] = [
   // Final CTA
   ["cta.eyebrow", "Your turn", "Đến lượt bạn"],
   ["cta.title", "Your next test starts with one answer.", "Bài thi tiếp theo bắt đầu bằng một câu trả lời."],
-  ["cta.subtitle", "No sign-up. Find a quiet spot, check your microphone, and speak. You'll have a full report in a few minutes.", "Không cần đăng ký. Chọn chỗ yên tĩnh, kiểm tra micro, rồi nói. Bạn nhận báo cáo đầy đủ sau vài phút."],
+  ["cta.subtitle", "No sign-up. Find a quiet spot, check your microphone, and speak. You'll have a full report in about 20 seconds.", "Không cần đăng ký. Chọn chỗ yên tĩnh, kiểm tra micro, rồi nói. Bạn nhận báo cáo đầy đủ sau khoảng 20 giây."],
   ["cta.button", "Start a free mock test", "Bắt đầu thi thử miễn phí"],
   ["cta.fullShort", "Full mock", "Thi đầy đủ"],
   ["cta.quickShort", "Quick practice", "Luyện nhanh"],

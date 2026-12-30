@@ -13,6 +13,7 @@ import {
   fetchSignedAudioUrl,
 } from "@/lib/audio-client";
 import { examinerText } from "@/lib/examiner-text";
+import { speechWatchdogMs } from "@/lib/test-machine";
 import { questionAudioKey } from "@/lib/question-audio";
 import type { Question } from "@/lib/questions";
 
@@ -25,6 +26,9 @@ const PREFERRED_VOICES = [
   /Daniel/i,
   /Samantha/i,
 ];
+
+const SPEECH_START_DELAY_MS = 60;
+const AUDIO_READY_MARGIN_MS = 3000;
 
 function subscribeToNothing(): () => void {
   return () => {};
@@ -45,8 +49,8 @@ function getServerSpeechSupported(): boolean {
 /**
  * Reads examiner text aloud. It plays the pre-made MP3 file through a
  * short-lived signed link when it can, and falls back to the browser speech
- * synthesizer on any failure. Each read resolves when the sound ends or is
- * stopped, so the hands-free flow can wait for it.
+ * synthesizer on any failure. Every read resolves when the sound ends, is
+ * stopped, or reaches its watchdog time, so the test can never wait forever.
  */
 export function useExaminerVoice() {
   const supported = useSyncExternalStore(
@@ -58,9 +62,24 @@ export function useExaminerVoice() {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const timerRef = useRef<number | null>(null);
+  const watchdogRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef(0);
   const finishRef = useRef<(() => void) | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const clearWatchdog = useCallback(() => {
+    if (watchdogRef.current !== null) {
+      window.clearTimeout(watchdogRef.current);
+      watchdogRef.current = null;
+    }
+  }, []);
 
   const finish = useCallback(() => {
     const resolve = finishRef.current;
@@ -99,42 +118,86 @@ export function useExaminerVoice() {
     return () => synth.removeEventListener?.("voiceschanged", onVoicesChanged);
   }, [supported, pickVoice]);
 
-  const stop = useCallback(() => {
+  /** Clears every pending timer, sound and promise without resolving twice. */
+  const cleanup = useCallback(() => {
     playTokenRef.current += 1;
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    clearTimer();
+    clearWatchdog();
     const audio = audioRef.current;
     if (audio) {
       audio.onended = null;
       audio.onerror = null;
+      audio.onloadedmetadata = null;
+      audio.ondurationchange = null;
       audio.pause();
       audioRef.current = null;
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Speech cancel is best-effort only.
+      }
     }
     utteranceRef.current = null;
     setSpeaking(false);
     finish();
-  }, [finish]);
+  }, [clearTimer, clearWatchdog, finish]);
+
+  const stop = useCallback(() => {
+    cleanup();
+  }, [cleanup]);
+
+  /** Ends the current read when the token is still the active one. */
+  const complete = useCallback(
+    (token: number) => {
+      if (token !== playTokenRef.current) return;
+      clearWatchdog();
+      const audio = audioRef.current;
+      if (audio) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onloadedmetadata = null;
+        audio.ondurationchange = null;
+        audioRef.current = null;
+      }
+      utteranceRef.current = null;
+      setSpeaking(false);
+      finish();
+    },
+    [clearWatchdog, finish],
+  );
+
+  /** Watchdog: finish the read even when no ended event ever arrives. */
+  const armWatchdog = useCallback(
+    (token: number, ms: number) => {
+      clearWatchdog();
+      watchdogRef.current = window.setTimeout(() => {
+        watchdogRef.current = null;
+        if (token !== playTokenRef.current) return;
+        cleanup();
+      }, ms);
+    },
+    [clearWatchdog, cleanup],
+  );
 
   const speakWithBrowser = useCallback(
-    (text: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        setSpeaking(false);
-        finish();
+    (text: string, token: number) => {
+      if (
+        typeof window === "undefined" ||
+        !("speechSynthesis" in window) ||
+        typeof SpeechSynthesisUtterance === "undefined"
+      ) {
+        complete(token);
         return;
       }
       const synth = window.speechSynthesis;
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
+      clearTimer();
+      try {
+        synth.cancel();
+      } catch {
+        // Ignore a synth that is already idle.
       }
-      synth.cancel();
-
-      const token = playTokenRef.current;
       const utterance = new SpeechSynthesisUtterance(text);
       const voice = voiceRef.current ?? pickVoice();
       voiceRef.current = voice;
@@ -146,32 +209,27 @@ export function useExaminerVoice() {
       }
       utterance.rate = 0.95;
       utterance.pitch = 1;
-      const done = () => {
-        if (
-          token === playTokenRef.current &&
-          utteranceRef.current === utterance
-        ) {
-          utteranceRef.current = null;
-          setSpeaking(false);
-          finish();
-        }
-      };
-      utterance.onend = done;
-      utterance.onerror = done;
-
       utteranceRef.current = utterance;
       setSpeaking(true);
+      armWatchdog(token, speechWatchdogMs(text));
+      utterance.onend = () => complete(token);
+      utterance.onerror = () => complete(token);
       // Chrome needs a short pause after cancel() before the next utterance.
       timerRef.current = window.setTimeout(() => {
         timerRef.current = null;
-        synth.speak(utterance);
-      }, 60);
+        if (token !== playTokenRef.current) return;
+        try {
+          synth.speak(utterance);
+        } catch {
+          complete(token);
+        }
+      }, SPEECH_START_DELAY_MS);
     },
-    [pickVoice, finish],
+    [armWatchdog, clearTimer, complete, pickVoice],
   );
 
   const playMp3 = useCallback(
-    (text: string, url: string) => {
+    (text: string, url: string, token: number) => {
       const audio = new Audio(url);
       audio.preload = "auto";
       let fellBack = false;
@@ -179,20 +237,25 @@ export function useExaminerVoice() {
         if (fellBack || audioRef.current !== audio) return;
         fellBack = true;
         audioRef.current = null;
-        speakWithBrowser(text);
+        if (token !== playTokenRef.current) return;
+        speakWithBrowser(text, token);
       };
-      audio.onended = () => {
-        if (audioRef.current !== audio) return;
-        audioRef.current = null;
-        setSpeaking(false);
-        finish();
+      const useDuration = () => {
+        if (token !== playTokenRef.current) return;
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          armWatchdog(token, audio.duration * 1000 + AUDIO_READY_MARGIN_MS);
+        }
       };
+      audio.onloadedmetadata = useDuration;
+      audio.ondurationchange = useDuration;
+      audio.onended = () => complete(token);
       audio.onerror = fallback;
       audioRef.current = audio;
       setSpeaking(true);
+      armWatchdog(token, speechWatchdogMs(text));
       void audio.play().catch(fallback);
     },
-    [speakWithBrowser, finish],
+    [armWatchdog, complete, speakWithBrowser],
   );
 
   // Fetches a signed audio link ahead of time, so a later tap can start the
@@ -215,51 +278,38 @@ export function useExaminerVoice() {
     (rawText: string): Promise<void> => {
       if (typeof window === "undefined") return Promise.resolve();
       const text = rawText.trim();
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-      playTokenRef.current += 1;
-      const token = playTokenRef.current;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      const previousAudio = audioRef.current;
-      if (previousAudio) {
-        previousAudio.onended = null;
-        previousAudio.onerror = null;
-        previousAudio.pause();
-        audioRef.current = null;
-      }
-      finish();
       if (!text) return Promise.resolve();
-
+      cleanup();
+      const token = playTokenRef.current;
       const done = new Promise<void>((resolve) => {
         finishRef.current = resolve;
       });
 
       if (typeof Audio === "undefined") {
-        speakWithBrowser(text);
+        speakWithBrowser(text, token);
         return done;
       }
 
       const key = questionAudioKey(text);
       const ready = cachedSignedAudioUrl("questions", key);
-      setSpeaking(true);
+      armWatchdog(token, speechWatchdogMs(text));
       if (ready) {
-        playMp3(text, ready);
+        playMp3(text, ready, token);
         return done;
       }
 
+      setSpeaking(true);
       void fetchSignedAudioUrl("questions", key).then((url) => {
         if (token !== playTokenRef.current) return;
         if (url) {
-          playMp3(text, url);
+          playMp3(text, url, token);
           return;
         }
-        speakWithBrowser(text);
+        speakWithBrowser(text, token);
       });
       return done;
     },
-    [finish, playMp3, speakWithBrowser],
+    [armWatchdog, cleanup, playMp3, speakWithBrowser],
   );
 
   const speak = useCallback(
@@ -270,23 +320,27 @@ export function useExaminerVoice() {
   useEffect(() => {
     return () => {
       playTokenRef.current += 1;
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
+      clearTimer();
+      clearWatchdog();
       const audio = audioRef.current;
       if (audio) {
         audio.onended = null;
         audio.onerror = null;
+        audio.onloadedmetadata = null;
+        audio.ondurationchange = null;
         audio.pause();
         audioRef.current = null;
       }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // Ignore cleanup errors.
+        }
       }
       finishRef.current = null;
     };
-  }, []);
+  }, [clearTimer, clearWatchdog]);
 
   return { supported, speaking, speak, say, stop, prefetch, prefetchText };
 }

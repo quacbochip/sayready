@@ -12,6 +12,7 @@ import {
   DIVERSITY_BAND_POINTS,
 } from "./constants";
 import { getCopy } from "./copy";
+import { criterionEvidence } from "./evidence";
 import { average, bandFromPoints, sum, vaguePenaltyFor } from "./math";
 import type { ReportSignals } from "./report-signals";
 import type { AnswerMetrics } from "./types";
@@ -69,11 +70,17 @@ export function scoreCriteria(
     totalMarkers / answerCount,
     COHESION_BAND_POINTS,
   );
-  let fluency =
-    0.55 * avgLengthBand +
-    0.25 * paceBand +
-    0.2 * cohesionBand -
-    fillerPenalty;
+  const allTyped =
+    answers.length > 0 && answers.every((answer) => answer.source === "typed");
+  // Typed answers have no hesitation or pace data, so written Fluency uses
+  // only length and cohesion, with a 6.5 cap. It stays a typing-based estimate.
+  let fluency = allTyped
+    ? 0.65 * avgLengthBand + 0.35 * cohesionBand - fillerPenalty
+    : 0.55 * avgLengthBand +
+      0.25 * paceBand +
+      0.2 * cohesionBand -
+      fillerPenalty;
+  if (allTyped) fluency = Math.min(fluency, 6.5);
   if (totalWords < 20) fluency = Math.min(fluency, 3.0);
   if (totalWords < 45) fluency = Math.min(fluency, 4.5);
   if (totalWords < 80) fluency = Math.min(fluency, 5.5);
@@ -100,7 +107,7 @@ export function scoreCriteria(
   const complexPerSentence = totalComplex / Math.max(1, totalSentences);
   const avgSentenceLength = totalWords / Math.max(1, totalSentences);
   const complexityBand =
-    3.8 +
+    4.5 +
     2.7 * Math.min(1, complexPerSentence) +
     1.0 * Math.min(1, Math.max(0, (avgSentenceLength - 7) / 13));
   const errorRate = (allErrors.length / safeTotalWords) * 100;
@@ -164,12 +171,19 @@ export function scoreCriteria(
   const criteria: CriterionResult[] = CRITERIA.map((criterion) => {
     const band = rawBands[criterion.key];
     const copy = getCopy(criterion.key, band, lang);
+    const evidence = criterionEvidence(
+      criterion.key,
+      band,
+      answers,
+      metrics,
+      lang,
+    );
     return {
       key: criterion.key,
       label: criterion.label,
       band,
-      summary: copy.summary,
-      tip: copy.tip,
+      summary: evidence?.summary ?? copy.summary,
+      tip: evidence?.tip ?? copy.tip,
     };
   });
 

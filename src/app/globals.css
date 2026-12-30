@@ -81,6 +81,60 @@ summary::-webkit-details-marker {
   animation-duration: 1.2s;
 }
 
+.orb-core {
+  box-shadow: 0 10px 24px -16px rgba(20, 38, 31, 0.55);
+}
+
+.orb-ring {
+  animation: orb-ring 2.2s ease-out infinite;
+}
+
+.orb-ring-delay {
+  animation-delay: 0.7s;
+}
+
+.orb-speaking {
+  animation: orb-breathe 1.8s ease-in-out infinite;
+}
+
+.orb-bar {
+  transform-origin: center;
+  animation: orb-bar 0.9s ease-in-out infinite;
+}
+
+@keyframes orb-ring {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes orb-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 @keyframes wave {
   0%,
   100% {
@@ -131,6 +185,9 @@ summary::-webkit-details-marker {
   .animate-ping,
   .animate-spin,
   .wave-bar,
+  .orb-bar,
+  .orb-ring,
+  .orb-speaking,
   .grading-bar {
     animation: none;
   }

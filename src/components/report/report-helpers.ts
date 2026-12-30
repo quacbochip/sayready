@@ -27,6 +27,7 @@ export function retakeHref(mode: string, testId?: string): string {
   const params = new URLSearchParams();
   params.set("mode", mode === "quick" ? "quick" : "full");
   if (testId) params.set("test", testId);
+  params.set("retake", "1");
   return `/test?${params.toString()}`;
 }
 

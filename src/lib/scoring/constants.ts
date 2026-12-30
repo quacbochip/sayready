@@ -51,6 +51,19 @@ export const DISCOURSE_PATTERNS: RegExp[] = [
   /\bthe reason is\b/gi,
   /\bon balance\b/gi,
   /\bin the long run\b/gi,
+  /\bto be honest\b/gi,
+  /\bto be fair\b/gi,
+  /\bon top of that\b/gi,
+  /\bthat said\b/gi,
+  /\blet's not forget\b/gi,
+  /\bcome the weekend\b/gi,
+  /\bi suppose\b/gi,
+  /\bi'd say\b/gi,
+  /\bthen there's\b/gi,
+  /\ball in all\b/gi,
+  /\bat the same time\b/gi,
+  /\bfirst thing\b/gi,
+  /\bin the week\b/gi,
 ];
 
 export const COMPLEX_PATTERNS: RegExp[] = [
@@ -76,10 +89,19 @@ export const COMPLEX_PATTERNS: RegExp[] = [
   /\btherefore\b/gi,
   /\bthat's why\b/gi,
   /\bthe reason is\b/gi,
+  /\bwhether\b/gi,
+  /\bonce\b/gi,
+  /\bas well as\b/gi,
+  /\beven if\b/gi,
+  /\bgiven that\b/gi,
+  /\bprovided that\b/gi,
+  /\bin case\b/gi,
+  /\bno matter\b/gi,
+  /\bas if\b/gi,
 ];
 
 export const ADVANCED_WORDS: ReadonlySet<string> = new Set(
-  `ability accessible accomplish accurate achieve achievement acquire adapt adequate adjust advantage affordable ambition ambitious analyse anxiety apparent appreciate approach appropriate aspect assess assist attitude authentic automatic awareness beneficial benefit broaden capable capability career challenge challenging circumstance communicate competitive concentrate confidence confident considerable consistent constantly contribute convenient creative critical crucial cultural curiosity curious decline dedicate demanding determined disadvantage discipline discover diverse effective efficient eliminate emerge emotional encourage engage enhance enormous ensure environment essential establish eventually evidence expand expectation experience experiment expert explore expose factor fascinating flexible focus frequent frustrating fundamental generate gradually grasp hesitate identify ignore impact improve independent influence initiative innovative insight interact involve isolate knowledge maintain master memorable method mindset motivate motivation negative nervous obstacle opportunity option organise overcome particular passion patient perform permanent persist perspective persuade practical prefer pressure prevent priority process productive professional progress promote propose pursue quality react realize reasonable recognize recommend reduce reflect regular relate reliable remarkable remind require research resource responsibility responsible rewarding routine rural schedule significant solution specific strategy strength stressful structure struggle succeed success support surround sustainable tackle technique temporary theoretical tolerate traditional transfer transform typical unique urban valuable variety various vary virtual volunteer willing worthwhile overwhelming intensive interactive distraction instant convenient affordable`.split(
+  `ability accessible accomplish accurate achieve achievement acquire adapt adequate adjust advantage affordable ambition ambitious analyse anxiety apparent appreciate approach appropriate aspect assess assist attitude authentic automatic awareness beneficial benefit broaden capable capability career challenge challenging circumstance communicate competitive concentrate confidence confident considerable consistent constantly contribute convenient creative critical crucial cultural curiosity curious decline dedicate demanding determined disadvantage discipline discover diverse effective efficient eliminate emerge emotional encourage engage enhance enormous ensure environment essential establish eventually evidence expand expectation experience experiment expert explore expose factor fascinating flexible focus frequent frustrating fundamental generate gradually grasp hesitate identify ignore impact improve independent influence initiative innovative insight interact involve isolate knowledge maintain master memorable method mindset motivate motivation negative nervous obstacle opportunity option organise overcome particular passion patient perform permanent persist perspective persuade practical prefer pressure prevent priority process productive professional progress promote propose pursue quality react realize reasonable recognize recommend reduce reflect regular relate reliable remarkable remind require research resource responsibility responsible rewarding routine rural schedule significant solution specific strategy strength stressful structure struggle succeed success support surround sustainable tackle technique temporary theoretical tolerate traditional transfer transform typical unique urban valuable variety various vary virtual volunteer willing worthwhile overwhelming intensive interactive distraction instant convenient affordable spacious located atmosphere pleasant benches crowded community backgrounds indoorsy compact fancy decent ritual corridor handful hectic headspace peaceful recharge crammed greenery leveller wonderfully pensioners entertaining streaming negotiable`.split(
     /\s+/,
   ),
 );
@@ -105,6 +127,29 @@ export const ADVANCED_PHRASES: AdvancedPhrase[] = [
   { phrase: "come up with", display: "come up with" },
   { phrase: "look up to", display: "look up to" },
   { phrase: "take advantage of", display: "take advantage of" },
+  { phrase: "stone's throw", display: "a stone's throw" },
+  { phrase: "hard to beat", display: "hard to beat" },
+  { phrase: "worn out", display: "worn out" },
+  { phrase: "low key", display: "low-key" },
+  { phrase: "get out and about", display: "get out and about" },
+  { phrase: "switch off", display: "switch off" },
+  { phrase: "a handful of", display: "a handful of" },
+  { phrase: "high rise", display: "high-rise" },
+  { phrase: "non negotiable", display: "non-negotiable" },
+  { phrase: "social leveller", display: "social leveller" },
+  { phrase: "curl up", display: "curl up" },
+  { phrase: "clock off", display: "clock off" },
+  { phrase: "a couple of", display: "a couple of" },
+  { phrase: "plenty of", display: "plenty of" },
+  { phrase: "a number of", display: "a number of" },
+  { phrase: "walking distance", display: "walking distance" },
+  { phrase: "around the corner", display: "around the corner" },
+  { phrase: "fresh air", display: "fresh air" },
+  { phrase: "clear my head", display: "clear my head" },
+  { phrase: "slow down", display: "slow down" },
+  { phrase: "open to everyone", display: "open to everyone" },
+  { phrase: "something of a", display: "something of a" },
+  { phrase: "put off", display: "put off" },
 ];
 
 export const GRAMMAR_CHECKS: GrammarCheck[] = [

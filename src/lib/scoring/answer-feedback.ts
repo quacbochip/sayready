@@ -2,7 +2,7 @@ import type { Lang } from "../i18n";
 import { QUESTIONS, type Question } from "../questions";
 import type { AnswerFeedback, AnswerRecord } from "../types";
 import { buildAnswerNote } from "./copy";
-import { UPGRADE_BY_PART } from "./copy-data";
+import { buildAnswerUpgrade } from "./evidence";
 import {
   buildInlineDrill,
   buildInlineHighlights,
@@ -41,7 +41,7 @@ export function buildAnswerFeedback(
       questionId: answer.questionId,
       band: metric.answerBand,
       note: buildAnswerNote(metric, answer, part, metric.advancedHits, lang),
-      upgrade: UPGRADE_BY_PART[part],
+      upgrade: buildAnswerUpgrade(answer, metric, part),
       ...(highlights.length > 0 ? { highlights } : {}),
       ...(pronunciation ? { pronunciation } : {}),
       ...(drill ? { drill } : {}),

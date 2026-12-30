@@ -1,4 +1,5 @@
 import { setAnalyticsClient } from "@/lib/analytics";
+import { logClientError, setClientErrorSink } from "@/lib/client-errors";
 
 const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 const posthogToken =
@@ -40,6 +41,9 @@ if (sentryDsn) {
           tracesSampleRate: 0.1,
         });
         sentryReady = true;
+        setClientErrorSink((error, context) => {
+          Sentry.captureException(error, { extra: context });
+        });
       })
       .catch(() => {});
   });
@@ -60,6 +64,19 @@ if (posthogToken) {
         setAnalyticsClient(posthog);
       })
       .catch(() => {});
+  });
+}
+
+// Client errors carry the test session id and short area labels only.
+// They never include audio, transcripts or answer text.
+if (typeof window !== "undefined") {
+  window.addEventListener("error", (event) => {
+    logClientError(event.error ?? new Error(event.message), {
+      area: "window_error",
+    });
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    logClientError(event.reason, { area: "unhandled_rejection" });
   });
 }
 

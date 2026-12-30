@@ -6,14 +6,14 @@ import type {
 } from "../types";
 import type { GrammarError } from "./types";
 
-interface VocabUpgrade {
+export interface VocabUpgrade {
   said: string;
   better: string;
   gloss: string;
 }
 
 /** Band 6.0-level swaps for common band 5.0 phrases. Gloss is always Vietnamese. */
-const VOCAB_UPGRADES: VocabUpgrade[] = [
+export const VOCAB_UPGRADES: VocabUpgrade[] = [
   { said: "very good", better: "really useful", gloss: "thật sự hữu ích" },
   { said: "very bad", better: "quite poor", gloss: "khá kém" },
   { said: "very big", better: "quite large", gloss: "khá lớn" },

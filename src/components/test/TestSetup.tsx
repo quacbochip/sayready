@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,12 +16,15 @@ import {
   Clock,
   Lightbulb,
   Mic,
+  RotateCcw,
+  Type,
 } from "lucide-react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n/provider";
 import { TEST_MODES, type TestMode } from "@/lib/questions";
+import type { AnswerInputMode } from "@/lib/setup-preferences";
 import {
   TEST_SUBJECTS,
   normalizeSubject,
@@ -51,7 +60,18 @@ export interface TestSetupProps {
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onRetry: () => void;
-  onStart: (mode: TestMode) => void;
+  onStart: (mode: TestMode, inputMode?: AnswerInputMode) => void;
+}
+
+type MicTestState = "idle" | "testing" | "ok" | "error";
+type MicTestError = "blocked" | "notfound" | "busy" | "unsupported" | "generic";
+
+function micTestErrorKind(error: unknown): MicTestError {
+  const name = (error as { name?: string } | null)?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") return "blocked";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") return "notfound";
+  if (name === "NotReadableError") return "busy";
+  return "generic";
 }
 
 /** Arrow, Home and End keys move the choice inside a radio group. */
@@ -132,8 +152,122 @@ export function TestSetup({
     ? testDifficulty(selectedTest.questions)
     : null;
   const [voiceConsent, setVoiceConsent] = useState(false);
+  const [micState, setMicState] = useState<MicTestState>("idle");
+  const [micError, setMicError] = useState<MicTestError | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const micContextRef = useRef<AudioContext | null>(null);
+  const micRafRef = useRef<number | null>(null);
+  const micStopTimerRef = useRef<number | null>(null);
+  const micMountedRef = useRef(true);
+
+  const stopMicTest = useCallback((resetLevel = true) => {
+    if (micRafRef.current !== null) {
+      window.cancelAnimationFrame(micRafRef.current);
+      micRafRef.current = null;
+    }
+    if (micStopTimerRef.current !== null) {
+      window.clearTimeout(micStopTimerRef.current);
+      micStopTimerRef.current = null;
+    }
+    micStreamRef.current?.getTracks().forEach((track) => track.stop());
+    micStreamRef.current = null;
+    if (micContextRef.current) {
+      void micContextRef.current.close().catch(() => {});
+      micContextRef.current = null;
+    }
+    if (resetLevel) setMicLevel(0);
+  }, []);
+
+  useEffect(() => {
+    micMountedRef.current = true;
+    return () => {
+      micMountedRef.current = false;
+      stopMicTest();
+    };
+  }, [stopMicTest]);
+
+  const startMicTest = async () => {
+    stopMicTest();
+    setMicError(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setMicState("error");
+      setMicError("unsupported");
+      return;
+    }
+    setMicState("testing");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      if (!micMountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      micStreamRef.current = stream;
+      const AudioCtor =
+        window.AudioContext ??
+        (
+          window as unknown as { webkitAudioContext?: typeof AudioContext }
+        ).webkitAudioContext;
+      if (AudioCtor) {
+        try {
+          const context = new AudioCtor();
+          micContextRef.current = context;
+          const source = context.createMediaStreamSource(stream);
+          const analyser = context.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          void context.resume?.().catch(() => {});
+          const samples = new Float32Array(analyser.fftSize);
+          const loop = () => {
+            if (!micMountedRef.current || !micContextRef.current) return;
+            analyser.getFloatTimeDomainData(samples);
+            let sum = 0;
+            for (const value of samples) sum += value * value;
+            const rms = Math.sqrt(sum / samples.length);
+            setMicLevel(Math.min(1, rms * 6));
+            micRafRef.current = window.requestAnimationFrame(loop);
+          };
+          micRafRef.current = window.requestAnimationFrame(loop);
+        } catch {
+          // The meter is optional; permission still works.
+        }
+      }
+      setMicState("ok");
+      micStopTimerRef.current = window.setTimeout(() => {
+        stopMicTest();
+      }, 8000);
+    } catch (error) {
+      if (!micMountedRef.current) return;
+      stopMicTest();
+      setMicState("error");
+      setMicError(micTestErrorKind(error));
+    }
+  };
+
+  const micErrorText = (kind: MicTestError | null) => {
+    if (kind === "blocked") return t("setup.micTestBlocked");
+    if (kind === "notfound") return t("setup.micTestNotFound");
+    if (kind === "busy") return t("setup.micTestBusy");
+    if (kind === "unsupported") return t("mic.unsupported");
+    return t("setup.micTestGeneric");
+  };
+
   const canStart =
     !loading && !error && Boolean(selectedTest) && voiceConsent;
+  const continueByTyping = () => {
+    if (!canStart) return;
+    stopMicTest();
+    onStart(mode, "typed");
+  };
 
   return (
     <div className="min-h-screen bg-paper">
@@ -423,6 +557,9 @@ export function TestSetup({
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   {t("setup.flowHint")}
                 </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  {t("setup.typedQuickNote")}
+                </p>
               </div>
 
               <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
@@ -436,6 +573,91 @@ export function TestSetup({
                   <li>{t("setup.before3")}</li>
                   <li>{t("setup.before4")}</li>
                 </ul>
+              </div>
+
+              <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <Mic size={16} className="text-accent" aria-hidden />
+                      {t("setup.micTestTitle")}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      {t("setup.micTestBody")}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void startMicTest()}
+                    disabled={micState === "testing"}
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-paper px-4 py-2.5 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-60"
+                  >
+                    <Mic size={14} aria-hidden />
+                    {micState === "testing"
+                      ? t("setup.micTestTesting")
+                      : micState === "ok" || micState === "error"
+                        ? t("setup.micTestAgain")
+                        : t("setup.micTestButton")}
+                  </button>
+                </div>
+                <div aria-live="polite" className="mt-3">
+                  {micState === "testing" ? (
+                    <p className="text-xs leading-relaxed text-muted">
+                      {t("setup.micTestTesting")}
+                    </p>
+                  ) : null}
+                  {micState === "ok" ? (
+                    <div>
+                      <p className="text-xs font-semibold text-ink">
+                        {t("setup.micTestOk")}
+                      </p>
+                      <div
+                        role="meter"
+                        aria-label={t("setup.micTestTitle")}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(micLevel * 100)}
+                        className="mt-2 h-2.5 overflow-hidden rounded-full bg-line"
+                      >
+                        <div
+                          className="h-full rounded-full bg-accent transition-[width] duration-75"
+                          style={{ width: `${Math.round(micLevel * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                  {micState === "error" ? (
+                    <div>
+                      <p className="text-xs leading-relaxed text-accent" role="alert">
+                        {micErrorText(micError)}
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void startMicTest()}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-white"
+                        >
+                          <RotateCcw size={14} aria-hidden />
+                          {t("setup.micTestAgain")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={continueByTyping}
+                          disabled={!canStart}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-ink-2 disabled:opacity-50"
+                        >
+                          <Type size={14} aria-hidden />
+                          {t("setup.continueTyping")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {micState === "idle" ? (
+                    <p className="text-xs leading-relaxed text-muted">
+                      {t("setup.micNotTestedHint")}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               <div className="mt-5 rounded-[1.6rem] bg-cream/80 p-5 ring-1 ring-line sm:p-6">
@@ -476,17 +698,30 @@ export function TestSetup({
                     {t("setup.teacherText")}
                   </span>
                 </label>
+                <p className="mt-4 border-t border-line/70 pt-3 text-xs leading-relaxed text-muted">
+                  {t("setup.consentResetNote")}{" "}
+                  <Link
+                    href="/privacy#delete-my-data"
+                    className="font-semibold text-accent underline-offset-2 hover:underline"
+                  >
+                    {t("setup.deleteData")}
+                  </Link>
+                </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => onStart(mode)}
+                onClick={() =>
+                  micState === "error" ? continueByTyping() : onStart(mode)
+                }
                 disabled={!canStart}
                 className={`${PRIMARY} mt-6 w-full py-4 text-base sm:w-auto sm:min-w-[270px]`}
               >
-                {mode === "full"
-                  ? t("setup.startFull")
-                  : t("setup.startQuick")}
+                {micState === "error"
+                  ? t("setup.continueTyping")
+                  : mode === "full"
+                    ? t("setup.startFull")
+                    : t("setup.startQuick")}
                 <ArrowRight size={17} aria-hidden />
               </button>
               <p className="mt-3 text-xs leading-relaxed text-muted">
@@ -538,6 +773,12 @@ export function TestSetup({
                       className="font-semibold text-paper underline-offset-2 hover:underline"
                     >
                       {t("footer.privacy")}
+                    </Link>{" "}
+                    <Link
+                      href="/privacy#delete-my-data"
+                      className="font-semibold text-paper underline-offset-2 hover:underline"
+                    >
+                      {t("setup.deleteData")}
                     </Link>
                   </p>
                 </div>

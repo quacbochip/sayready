@@ -80,15 +80,16 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Analytics and error reports.</strong> When enabled, we use
-            PostHog to count page views and test events (mock started, quick
-            practice started, question answered, test quit, mock completed,
-            report viewed, report shared, report printed, retake clicked,
-            report emailed, teacher review requested, sign-in clicked, guide opened,
-            guide test-link
-            clicked). We do not send your transcripts, question text or answers
-            to PostHog. When enabled, Sentry receives
-            error reports and technical details such as browser type and the
-            page address where an error occurred. Both stay off when not
+            PostHog to count page views and test events (landing, mock started,
+            quick practice started, microphone granted or blocked, question
+            answered, test quit, mock completed, report viewed, report shared,
+            report printed, retake clicked, report emailed, teacher review
+            requested, sign-in clicked, guide opened, guide test-link clicked).
+            We do not send your transcripts, question text or answers to
+            PostHog. When enabled, Sentry receives error reports with a test
+            session ID, a short area label and technical details such as
+            browser type and the page address. Client error logs never include
+            audio, transcripts or answer text. Both stay off when not
             configured.
           </li>
           <li>
@@ -101,6 +102,15 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Voice and microphone</h2>
+        <p>
+          <strong>Audio is not stored.</strong> When you speak, our server keeps
+          the recording in memory only long enough to make the transcript, then
+          deletes it right away. It is never written to disk, except for the
+          optional real teacher review you choose before the test. Teacher
+          recordings are deleted automatically after 30 days. You can delete
+          saved browser data and server data for this browser at any time with
+          the button in <a href="#delete-my-data">Your choices and deletion</a>.
+        </p>
         <ul>
           <li>
             <strong>Typing mode collects no audio.</strong> If you type your
@@ -226,7 +236,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
+      <section id="delete-my-data" className="scroll-mt-24">
         <h2>Your choices and deletion</h2>
         <ul>
           <li>

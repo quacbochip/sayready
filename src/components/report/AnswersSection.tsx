@@ -1,7 +1,14 @@
 "use client";
 
-import type { ReactElement } from "react";
-import { ChevronDown, MessageCircle, Mic, Sparkles, Type } from "lucide-react";
+import { useState, type ReactElement } from "react";
+import {
+  BookOpen,
+  ChevronDown,
+  MessageCircle,
+  Mic,
+  Sparkles,
+  Type,
+} from "lucide-react";
 
 import { useI18n } from "@/lib/i18n/provider";
 import { formatBand, formatTime } from "@/lib/report-utils";
@@ -81,6 +88,18 @@ export function AnswersSection({
   answerByQuestion,
 }: AnswersSectionProps): ReactElement {
   const { t } = useI18n();
+  // Dictionary lookup is opt-in for each answer, so the report stays light.
+  const [lookupAnswers, setLookupAnswers] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const toggleLookup = (questionId: string) => {
+    setLookupAnswers((current) => {
+      const next = new Set(current);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
+  };
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3">
@@ -113,6 +132,7 @@ export function AnswersSection({
           const hasInlineFixes = segments.some(
             (segment) => segment.highlight !== undefined,
           );
+          const lookupEnabled = lookupAnswers.has(answer.questionId);
           return (
             <details
               key={answer.questionId}
@@ -216,12 +236,26 @@ export function AnswersSection({
                       ) : (
                         <>
                           <Type size={11} aria-hidden />
-                          {t("report.typedAnswer")} · {t("typed.untimed")}
+                          {t("report.typedAnswer")} ·{" "}
+                          {t("report.writtenEstimate")}
                         </>
                       )}
                     </span>
                   </div>
-                  <blockquote className="mt-2.5 rounded-2xl bg-paper p-4 text-[15px] leading-relaxed text-ink/80 ring-1 ring-line">
+                  <div className="mt-2.5 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => toggleLookup(answer.questionId)}
+                      aria-pressed={lookupEnabled}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${lookupEnabled ? "bg-ink text-paper" : "bg-paper text-ink/70 ring-1 ring-line hover:bg-cream"}`}
+                    >
+                      <BookOpen size={12} aria-hidden />
+                      {lookupEnabled
+                        ? t("report.lookupWordsOff")
+                        : t("report.lookupWordsOn")}
+                    </button>
+                  </div>
+                  <blockquote className="mt-2 rounded-2xl bg-paper p-4 text-[15px] leading-relaxed text-ink/80 ring-1 ring-line">
                     &ldquo;
                     {segments.map((segment, segmentIndex) =>
                       segment.highlight ? (
@@ -240,7 +274,11 @@ export function AnswersSection({
                         </span>
                       ) : (
                         <span key={segmentIndex}>
-                          <ClickableText text={segment.text} />
+                          {lookupEnabled ? (
+                            <ClickableText text={segment.text} />
+                          ) : (
+                            segment.text
+                          )}
                         </span>
                       ),
                     )}
