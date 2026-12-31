@@ -16,7 +16,7 @@ export function StrengthsSection({
 }: StrengthsSectionProps): ReactElement {
   const { t } = useI18n();
   return (
-    <section className="print-card mt-10 rounded-[2rem] bg-cream p-6 ring-1 ring-line sm:p-8">
+    <section className="print-card mt-8 rounded-[2rem] bg-cream p-5 ring-1 ring-line sm:mt-10 sm:p-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-accent">

@@ -63,7 +63,7 @@ export function LatestReport() {
         : t("report.progressNoChange");
 
   return (
-    <section aria-label={t("last.label")} className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+    <section aria-label={t("last.label")} className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-10">
       <div className="animate-fade-up flex flex-col gap-4 rounded-[1.75rem] bg-cream p-5 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-center gap-4">
           <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink text-paper">

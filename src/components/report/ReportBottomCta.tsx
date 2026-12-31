@@ -22,7 +22,7 @@ export function ReportBottomCta({
 }): ReactElement {
   const { t } = useI18n();
   return (
-    <section className="no-print mt-10 overflow-hidden rounded-[2rem] bg-cream p-7 ring-1 ring-line sm:p-9">
+    <section className="no-print mt-8 overflow-hidden rounded-[2rem] bg-cream p-5 ring-1 ring-line sm:mt-10 sm:p-9">
       <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">

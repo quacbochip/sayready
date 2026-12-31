@@ -14,7 +14,7 @@ export function HowItWorksSection(): ReactElement {
     { number: "03", icon: Lightbulb, title: t("how.step3.title"), body: t("how.step3.body"), tile: "bg-lime text-ink" },
   ];
   return (
-    <section id="how-it-works" className="scroll-mt-24 py-20 sm:py-24">
+    <section id="how-it-works" className="scroll-mt-24 py-12 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex items-center gap-3">
           <span aria-hidden className="h-px w-8 bg-accent" />
@@ -31,7 +31,7 @@ export function HowItWorksSection(): ReactElement {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {steps.map((step) => {
             const Icon = step.icon;
             return (

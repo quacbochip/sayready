@@ -20,7 +20,7 @@ export function CoachTakeCard({
 }: CoachTakeCardProps): ReactElement {
   const { t } = useI18n();
   return (
-    <div className="print-card flex flex-col rounded-[2.25rem] bg-cream p-7 ring-1 ring-line sm:p-8">
+    <div className="print-card flex flex-col rounded-[2.25rem] bg-cream p-6 ring-1 ring-line sm:p-8">
       <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-accent">
         <Sparkles size={14} aria-hidden />
         {t("report.coachTake")}

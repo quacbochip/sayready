@@ -27,7 +27,7 @@ export function HomeHero(): ReactElement {
         className="pointer-events-none absolute -right-32 top-40 h-[28rem] w-[28rem] rounded-full bg-accent-soft/70 blur-3xl"
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-10 sm:px-8 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 sm:gap-14 sm:px-8 sm:pb-16 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:pb-24 lg:pt-20">
         <div className="animate-fade-up">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2.5 rounded-full bg-cream px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/75 ring-1 ring-line">
@@ -42,7 +42,7 @@ export function HomeHero(): ReactElement {
             </span>
           </div>
 
-          <h1 className="mt-6 font-display text-[2.35rem] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[3.5rem] lg:text-[4.2rem]">
+          <h1 className="mt-5 font-display text-[2.35rem] sm:mt-6 font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[3.5rem] lg:text-[4.2rem]">
             <span className="block">{t("hero.title1")}</span>{" "}
             <span className="block">{t("hero.title2")}</span>{" "}
             <span className="relative mt-1 inline-block italic text-accent">
@@ -50,11 +50,11 @@ export function HomeHero(): ReactElement {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-xl text-[1.06rem] leading-relaxed text-muted sm:text-lg">
+          <p className="mt-5 max-w-xl text-[1.06rem] leading-relaxed text-muted sm:mt-7 sm:text-lg">
             {t("hero.subtitle")}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/test"
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(20,38,31,0.7)] transition-all hover:-translate-y-0.5 hover:bg-ink-2"

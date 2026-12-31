@@ -29,7 +29,7 @@ export function ScoreOverviewCard({
   const missing = report.criteria.filter((criterion) => criterion.band === null);
   const assessedCount = report.criteria.length - missing.length;
   return (
-    <div className="print-card relative overflow-hidden rounded-[2.25rem] bg-ink p-7 text-paper sm:p-8">
+    <div className="print-card relative overflow-hidden rounded-[2.25rem] bg-ink p-6 text-paper sm:p-8">
       <div
         aria-hidden
         className="bg-grain pointer-events-none absolute inset-0 opacity-20"
@@ -49,7 +49,7 @@ export function ScoreOverviewCard({
         </div>
 
         <div className="mt-5 flex items-end gap-3">
-          <span className="font-display text-[6.7rem] font-medium leading-[0.78] tracking-[-0.05em] sm:text-[7.4rem]">
+          <span className="font-display text-[5.4rem] font-medium leading-[0.78] tracking-[-0.05em] sm:text-[7.4rem]">
             {formatBand(report.overall)}
           </span>
           <span className="pb-2 text-sm text-paper/70">/ 9.0</span>
@@ -83,7 +83,7 @@ export function ScoreOverviewCard({
           {t("report.cefrRule")}
         </p>
 
-        <div className="mt-auto pt-8">
+        <div className="mt-auto pt-6 sm:pt-8">
           <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-paper/70">
             <span>Band 0</span>
             <span>Band 9</span>

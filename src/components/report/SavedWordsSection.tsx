@@ -91,7 +91,7 @@ export function SavedWordsSection(): ReactElement | null {
   const words = useSavedWords();
   if (words.length === 0) return null;
   return (
-    <section className="no-print mt-12" data-saved-words-section>
+    <section className="no-print mt-8 sm:mt-12" data-saved-words-section>
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">

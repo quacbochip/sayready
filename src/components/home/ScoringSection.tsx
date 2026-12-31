@@ -15,7 +15,7 @@ export function ScoringSection(): ReactElement {
     { icon: AudioLines, title: t("hero.criterion.pronunciation"), body: t("scoring.card4.body"), tile: "bg-ink text-lime" },
   ];
   return (
-    <section id="scoring" className="scroll-mt-24 py-20 sm:py-24">
+    <section id="scoring" className="scroll-mt-24 py-12 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
@@ -35,7 +35,7 @@ export function ScoringSection(): ReactElement {
           </span>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((card, index) => {
             const Icon = card.icon;
             return (

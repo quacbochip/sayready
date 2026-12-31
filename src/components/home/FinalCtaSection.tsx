@@ -12,7 +12,7 @@ import { WAVE_BARS } from "./home-content";
 export function FinalCtaSection(): ReactElement {
   const { t } = useI18n();
   return (
-    <section className="pb-20 sm:pb-24">
+    <section className="pb-12 sm:pb-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="relative overflow-hidden rounded-[2.25rem] bg-ink px-6 py-10 text-paper sm:rounded-[2.75rem] sm:px-12 sm:py-14 lg:px-16">
           <div aria-hidden className="bg-grain pointer-events-none absolute inset-0 opacity-20" />

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
+import { ChevronDown } from "lucide-react";
 
 import { FAQ_ITEMS } from "@/lib/faq";
 import { useI18n } from "@/lib/i18n/provider";
@@ -12,7 +13,7 @@ export function FaqSection(): ReactElement {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="border-t border-line py-20 sm:py-24"
+      className="border-t border-line py-12 sm:py-24"
     >
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
         <div className="flex items-center gap-3">
@@ -31,19 +32,27 @@ export function FaqSection(): ReactElement {
           {t("faq.subtitle")}
         </p>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          {FAQ_ITEMS.map((item) => (
-            <article
+        <div className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5">
+          {FAQ_ITEMS.map((item, index) => (
+            <details
               key={item.id}
-              className="rounded-[1.75rem] bg-cream p-6 ring-1 ring-line"
+              open={index === 0}
+              className="group rounded-[1.5rem] bg-cream ring-1 ring-line open:ring-ink/15 sm:rounded-[1.75rem]"
             >
-              <h3 className="font-display text-xl font-semibold leading-snug tracking-[-0.015em] text-ink">
-                {t(item.questionKey)}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[1.5rem] p-5 sm:rounded-[1.75rem] sm:p-6">
+                <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-ink sm:text-xl">
+                  {t(item.questionKey)}
+                </h3>
+                <ChevronDown
+                  size={18}
+                  className="shrink-0 text-muted transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-muted sm:px-6 sm:pb-6">
                 {t(item.answerKey)}
               </p>
-            </article>
+            </details>
           ))}
         </div>
       </div>

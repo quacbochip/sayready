@@ -101,7 +101,7 @@ export function AnswersSection({
     });
   };
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
@@ -118,7 +118,7 @@ export function AnswersSection({
       </div>
       <WordLookup />
 
-      <div className="mt-7 space-y-3">
+      <div className="mt-6 space-y-3 sm:mt-7">
         {entries.map((entry, index) => {
           const { question, answer } = entry;
           const feedback = answerByQuestion.get(answer.questionId);

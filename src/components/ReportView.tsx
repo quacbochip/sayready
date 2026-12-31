@@ -161,7 +161,7 @@ export function ReportView({
   return (
     <DictionaryProvider>
     <div className="min-h-screen bg-paper">
-      <main id="main-content" className="print-main mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <main id="main-content" className="print-main mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
         <ReportTopActions
           mode={mode}
           testId={report.testId}
@@ -175,7 +175,7 @@ export function ReportView({
           dateLabel={dateLabel}
           untimed={allTyped}
         />
-        <section className="mt-7 grid items-stretch gap-5 lg:grid-cols-[0.82fr_1.18fr]">
+        <section className="mt-6 grid items-stretch gap-4 sm:mt-7 sm:gap-5 lg:grid-cols-[0.82fr_1.18fr]">
           <ScoreOverviewCard report={report} mode={mode} untimed={allTyped} />
           <CoachTakeCard
             report={report}

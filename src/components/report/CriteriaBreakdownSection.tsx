@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import {
   AudioLines,
   BookOpen,
+  ChevronDown,
   Info,
   Lightbulb,
   ListChecks,
@@ -63,7 +64,7 @@ export function CriteriaBreakdownSection({
         })
       : t("report.criteriaSubtitle");
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
@@ -79,7 +80,7 @@ export function CriteriaBreakdownSection({
         </p>
       </div>
 
-      <div className="mt-7 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:mt-7 md:grid-cols-2">
         {criteria.map((criterion) => {
           const Icon = CRITERION_ICONS[criterion.key];
           const tile = CRITERION_STYLES[criterion.key];
@@ -88,7 +89,7 @@ export function CriteriaBreakdownSection({
           return (
             <article
               key={criterion.key}
-              className={`print-card flex h-full flex-col rounded-[1.85rem] bg-cream p-6 ring-1 sm:p-7 ${
+              className={`print-card flex h-full flex-col rounded-[1.85rem] bg-cream p-5 ring-1 sm:p-7 ${
                 isFocus ? "ring-2 ring-accent/35" : "ring-line"
               }`}
             >
@@ -145,21 +146,26 @@ export function CriteriaBreakdownSection({
                 </p>
               ) : null}
 
-              <div className="mt-auto pt-5">
-                <div className="flex items-start gap-2.5 rounded-2xl bg-paper p-4 text-sm leading-relaxed text-ink/80 ring-1 ring-line">
-                  <Lightbulb
+              <details className="group mt-auto pt-4 sm:pt-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl bg-paper p-4 text-sm font-semibold text-ink ring-1 ring-line">
+                  <span className="inline-flex items-center gap-2">
+                    <Lightbulb
+                      size={16}
+                      className="shrink-0 text-accent"
+                      aria-hidden
+                    />
+                    {t("report.coachTip")}
+                  </span>
+                  <ChevronDown
                     size={16}
-                    className="mt-0.5 shrink-0 text-accent"
+                    className="shrink-0 text-muted transition-transform group-open:rotate-180"
                     aria-hidden
                   />
-                  <p>
-                    <span className="font-semibold text-ink">
-                      {t("report.coachTip")}
-                    </span>{" "}
-                    {criterion.tip}
-                  </p>
-                </div>
-              </div>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-ink/80">
+                  {criterion.tip}
+                </p>
+              </details>
             </article>
           );
         })}

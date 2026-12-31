@@ -22,8 +22,8 @@ export function TestFormatSection(): ReactElement {
     timing: t(`format.timing${part}`),
   }));
   return (
-    <section id="format" className="scroll-mt-24 border-y border-line bg-cream py-20 sm:py-24">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+    <section id="format" className="scroll-mt-24 border-y border-line bg-cream py-12 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:gap-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div>
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px w-8 bg-accent" />

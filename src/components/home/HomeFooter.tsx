@@ -13,7 +13,7 @@ export function HomeFooter(): ReactElement {
   const { lang, t } = useI18n();
   return (
     <footer className="border-t border-line bg-cream/50">
-      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="flex flex-col gap-7 md:flex-row md:items-start md:justify-between">
           <div className="max-w-md">
             <Logo />

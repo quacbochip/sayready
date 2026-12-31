@@ -17,7 +17,7 @@ export function PracticePlanSection({
 }: PracticePlanSectionProps): ReactElement {
   const { t } = useI18n();
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div className="flex items-center gap-3">
         <span aria-hidden className="h-px w-8 bg-accent" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
@@ -33,11 +33,11 @@ export function PracticePlanSection({
         </p>
       </div>
 
-      <div className="mt-7 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:mt-7 lg:grid-cols-3">
         {tips.map((tip, index) => (
           <article
             key={tip.title}
-            className="print-card relative flex h-full flex-col overflow-hidden rounded-[1.85rem] bg-ink p-6 text-paper sm:p-7"
+            className="print-card relative flex h-full flex-col overflow-hidden rounded-[1.85rem] bg-ink p-5 text-paper sm:p-7"
           >
             <div
               aria-hidden
@@ -58,7 +58,7 @@ export function PracticePlanSection({
               <p className="mt-3 text-sm leading-relaxed text-paper/70">
                 {tip.detail}
               </p>
-              <div className="mt-auto pt-6">
+              <div className="mt-auto pt-5 sm:pt-6">
                 <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
                   <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-lime">
                     <NotebookPen size={13} aria-hidden />
