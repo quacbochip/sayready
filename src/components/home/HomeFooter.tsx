@@ -79,7 +79,7 @@ export function HomeFooter(): ReactElement {
               {t("nav.startTestLong")}
             </Link>
             {lang === "en" ? (
-              <span className="w-full text-xs text-muted/80">
+              <span className="w-full text-xs text-muted">
                 {t("footer.guidesLangNote")}
               </span>
             ) : null}
