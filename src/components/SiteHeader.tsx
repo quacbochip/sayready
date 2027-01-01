@@ -37,7 +37,10 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <AuthControls />
-          <LanguageToggle />
+          {/* Hidden on small phones so the Start test button fits. */}
+          <span className="hidden sm:inline-flex">
+            <LanguageToggle />
+          </span>
           <Link
             href="/test"
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-2.5 py-2.5 text-xs font-semibold text-paper transition-all hover:bg-ink-2 sm:px-5 sm:text-sm"
