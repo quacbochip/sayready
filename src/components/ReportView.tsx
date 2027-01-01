@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import Link from "next/link";
 
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useReportPrint } from "@/hooks/useReportPrint";
 import { captureEvent } from "@/lib/analytics";
 import { formatDateLang, levelLabelForBand } from "@/lib/i18n";
@@ -230,6 +231,10 @@ export function ReportView({
               {CONTACT_EMAIL}
             </a>
           </p>
+          {/* The header hides the switch on small phones, so it lives here. */}
+          <div className="no-print mt-1 sm:hidden">
+            <LanguageToggle />
+          </div>
         </div>
         <ReportBottomCta mode={mode} testId={report.testId} />
       </main>

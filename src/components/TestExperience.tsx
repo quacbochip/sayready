@@ -18,7 +18,11 @@ import {
 import { createScoringGate, createTestSession } from "@/lib/test-session";
 import { hardAnswerSeconds } from "@/lib/test-machine";
 import type { Question, TestMode } from "@/lib/questions";
-import { quickQuestionsForTest, type PublicTest } from "@/lib/tests/schema";
+import {
+  pickRetakeTestId,
+  quickQuestionsForTest,
+  type PublicTest,
+} from "@/lib/tests/schema";
 import { countWords } from "@/lib/report-utils";
 import { captureEvent } from "@/lib/analytics";
 import { saveStoredReport } from "@/lib/report-store";
@@ -191,12 +195,31 @@ export function TestExperience() {
         } catch {
           // Ignore a missing location.
         }
-        const resolvedTestId =
+        let resolvedTestId =
           requestedTest && loaded.some((test) => test.id === requestedTest)
             ? requestedTest
             : prefs.testId && loaded.some((test) => test.id === prefs.testId)
               ? prefs.testId
               : (loaded[0]?.id ?? "");
+        if (retakeRef.current) {
+          // A retake moves to another test of the same subject, so the topics vary.
+          const varied = pickRetakeTestId(loaded, resolvedTestId);
+          if (varied !== resolvedTestId) {
+            resolvedTestId = varied;
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("retake");
+              url.searchParams.delete("test");
+              window.history.replaceState(
+                null,
+                "",
+                `${url.pathname}${url.search}`,
+              );
+            } catch {
+              // The setup screen still shows the new test if the URL stays.
+            }
+          }
+        }
         setMode(resolvedMode);
         setTests(loaded);
         setTestsError(null);

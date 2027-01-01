@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 
 import { FontPreloads } from "@/components/FontPreloads";
 import { ReportPageClient } from "@/components/ReportPageClient";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getInitialLang } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,11 +14,12 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/report",
 });
 
-export default function ReportPage() {
+export default async function ReportPage(): Promise<ReactElement> {
+  const lang = await getInitialLang("en");
   return (
     <>
       <SiteHeader />
-      <FontPreloads />
+      <FontPreloads lang={lang} />
       <div className="flex-1">
         <ReportPageClient />
       </div>

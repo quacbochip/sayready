@@ -128,6 +128,24 @@ function parsePart(value: unknown): Part | null {
   return null;
 }
 
+/** Picks another test for a retake, so the next test has new topics. */
+export function pickRetakeTestId(
+  tests: readonly PublicTest[],
+  currentId: string,
+): string {
+  const first = tests[0];
+  if (!first) return "";
+  const start = tests.findIndex((test) => test.id === currentId);
+  if (tests.length === 1 || start < 0) return first.id;
+  const subject = normalizeSubject(tests[start]!.subject);
+  // Prefer the next test with the same subject, then rotate through all tests.
+  for (let step = 1; step < tests.length; step += 1) {
+    const candidate = tests[(start + step) % tests.length]!;
+    if (normalizeSubject(candidate.subject) === subject) return candidate.id;
+  }
+  return tests[(start + 1) % tests.length]!.id;
+}
+
 /** Returns the short practice sample for a test: one question per part. */
 export function quickQuestionsForTest(questions: Question[]): Question[] {
   return ([1, 2, 3] as const)

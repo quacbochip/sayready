@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 
 import { FontPreloads } from "@/components/FontPreloads";
 import { TestExperience } from "@/components/TestExperience";
+import { getInitialLang } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -11,10 +13,11 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/test",
 });
 
-export default function TestPage() {
+export default async function TestPage(): Promise<ReactElement> {
+  const lang = await getInitialLang("en");
   return (
     <>
-      <FontPreloads italic />
+      <FontPreloads italic lang={lang} />
       <TestExperience />
     </>
   );

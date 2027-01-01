@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { formatDateLang } from "@/lib/i18n";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
@@ -20,6 +21,10 @@ export function HomeFooter(): ReactElement {
             <p className="mt-4 text-sm leading-relaxed text-muted">
               {t("footer.tagline")}
             </p>
+            {/* The header hides the switch on small phones, so it lives here. */}
+            <div className="mt-4 sm:hidden">
+              <LanguageToggle />
+            </div>
           </div>
           <nav
             aria-label={t("nav.footer")}

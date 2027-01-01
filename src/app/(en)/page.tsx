@@ -12,6 +12,7 @@ import { StatsStrip } from "@/components/home/StatsStrip";
 import { TestFormatSection } from "@/components/home/TestFormatSection";
 import { LatestReport } from "@/components/LatestReport";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getInitialLang } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildHomeJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
@@ -25,10 +26,11 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 /** Landing page for the SayThi IELTS-style speaking mock test. */
-export default function Home(): ReactElement {
+export default async function Home(): Promise<ReactElement> {
+  const lang = await getInitialLang("en");
   return (
     <>
-      <FontPreloads italic />
+      <FontPreloads italic lang={lang} />
       <SiteHeader />
       <main id="main-content" className="flex-1 overflow-hidden">
         <HomeHero />
